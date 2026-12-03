@@ -11,7 +11,7 @@
 .ob-progress-of { color: var(--muted); font-size: 0.95rem; }
 .ob-progress-meta { color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
 .ob-progress-bar { height: 0.5rem; background: rgba(255, 255, 255, 0.08); border-radius: 999px; overflow: hidden; }
-.ob-progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), #c99a4a); border-radius: 999px; transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+.ob-progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-deep)); border-radius: 999px; transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
 .ob-progress-hint { margin: 0.55rem 0 0; font-size: 0.84rem; color: var(--muted); }
 
 .ob-pill { display: inline-block; padding: 0.12rem 0.5rem; border-radius: 999px; border: 1px solid var(--border); text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.06em; font-weight: 600; }
@@ -29,10 +29,10 @@
 .ob-back { appearance: none; border: none; background: transparent; color: var(--muted); font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; padding: 0.25rem 0.4rem; }
 .ob-back:hover:not(:disabled) { color: var(--text); }
 .ob-rate-bad { background: rgba(240, 113, 120, 0.1); border-color: rgba(240, 113, 120, 0.35); }
-.ob-rate-bad .ob-rate-label { color: #ffb4b8; }
+.ob-rate-bad .ob-rate-label { color: var(--danger); }
 .ob-rate-ok { background: rgba(255, 255, 255, 0.03); }
 .ob-rate-good { background: rgba(120, 180, 140, 0.1); border-color: rgba(120, 180, 140, 0.35); }
-.ob-rate-good .ob-rate-label { color: #b8e0c4; }
+.ob-rate-good .ob-rate-label { color: var(--success); }
 .ob-rate-fav { background: linear-gradient(145deg, rgba(232, 194, 122, 0.2), rgba(201, 154, 74, 0.12)); border-color: rgba(232, 194, 122, 0.42); }
 .ob-rate-fav .ob-rate-label { color: var(--accent-strong); }
 
@@ -62,7 +62,7 @@
 .ob-tile-btn { appearance: none; min-width: 0; height: 2.35rem; padding: 0; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(20, 22, 30, 0.72); color: #fff; font: inherit; font-size: 1.05rem; line-height: 1; cursor: pointer; display: grid; place-items: center; transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease; }
 .ob-tile-btn:hover { transform: translateY(-1px); border-color: rgba(255, 255, 255, 0.5); }
 .ob-tile-btn:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
-.ob-tile-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #1a1208; }
+.ob-tile-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 /* Once a poster is answered, the other three step back. */
 .ob-tile-rated .ob-tile-btn[aria-pressed="false"] { opacity: 0.55; }
 

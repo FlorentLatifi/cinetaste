@@ -111,14 +111,14 @@
 .password-strength-top { display: flex; flex-direction: column; gap: 0.35rem; }
 .password-strength-label { font-size: 0.82rem; color: var(--muted); }
 .password-strength-label strong[data-score="1"] { color: var(--danger); }
-.password-strength-label strong[data-score="2"] { color: #e8b86a; }
+.password-strength-label strong[data-score="2"] { color: var(--warning); }
 .password-strength-label strong[data-score="3"],
 .password-strength-label strong[data-score="4"] { color: var(--accent-strong); }
 .password-strength-bar { height: 0.35rem; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
 .password-strength-fill { display: block; height: 100%; border-radius: 999px; transition: width 0.2s ease, background 0.2s ease; background: var(--danger); }
-.password-strength-fill[data-score="2"] { background: #e8b86a; }
+.password-strength-fill[data-score="2"] { background: var(--warning); }
 .password-strength-fill[data-score="3"],
-.password-strength-fill[data-score="4"] { background: linear-gradient(90deg, var(--accent), #c99a4a); }
+.password-strength-fill[data-score="4"] { background: linear-gradient(90deg, var(--accent), var(--accent-deep)); }
 .password-strength-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.2rem; font-size: 0.78rem; color: var(--muted); }
 .password-strength-checks li[data-met="true"] { color: var(--accent-strong); }
 
