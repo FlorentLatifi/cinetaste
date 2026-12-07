@@ -1,9 +1,14 @@
 version: 2
+# Every entry waits 7 days before proposing a new release (cooldown), so a
+# hijacked release is usually pulled before it reaches us. Security updates
+# ignore the cooldown and still arrive at once.
 updates:
   - package-ecosystem: pip
     directory: /backend
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     groups:
       backend-minor:
@@ -13,6 +18,8 @@ updates:
     directory: /frontend
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     groups:
       frontend-minor:
@@ -22,3 +29,5 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
