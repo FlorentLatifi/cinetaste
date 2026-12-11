@@ -28,7 +28,7 @@ python -c "import secrets; print(secrets.token_urlsafe(48))"
 
 ## 1. Backend on Render (blueprint)
 
-**Production:** `render.yaml` → service `cinetaste-api` (database on Neon, see `DATABASE_URL`)  
+**Production:** `render.yaml` → service `cinetaste-api-eu` in Frankfurt, next to the Neon database (see `DATABASE_URL`). Keep the two in one region: a slate makes dozens of round trips, and across the Atlantic each costs ~150 ms  
 **Staging:** `render.staging.yaml` → services `*-staging` (see §9d)
 
 1. Open [Render](https://render.com) → **New** → **Blueprint**
