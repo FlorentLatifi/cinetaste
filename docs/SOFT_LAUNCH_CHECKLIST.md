@@ -4,34 +4,50 @@ What has to be true before CineTaste is opened to people who are not on the
 team. Section 1 needs accounts and secrets, so only the owner can do it; the
 rest is already in the code and is listed so it can be checked, not redone.
 
+A box is ticked only with evidence, and the evidence is dated. Last check:
+2026-12-11, against the live site, the GitHub repository and the Vercel project.
+
 ## 1. Owner actions (before inviting anyone)
 
-- [ ] **Database that lasts.** Render deletes free databases after 30 days, so
+- [x] **Database that lasts.** Render deletes free databases after 30 days, so
       the API uses Neon's free Postgres (no expiry, pgvector included): paste
       its connection string, pooling off, as `DATABASE_URL` on the API and as
-      the `DATABASE_URL` repository secret. Add a `BACKUP_PASSPHRASE`
-      repository secret (keep a copy in a password manager), run Actions →
-      Backup once, and drill one restore —
-      [RUNBOOK.md](RUNBOOK.md#5-database-backup-and-restore).
+      the `DATABASE_URL` repository secret.
+      *2026-12-11: `/api/v1/ready` reports `"database":"ok"`; the repository
+      secret `DATABASE_URL` exists.*
+- [x] **Backups.** A `BACKUP_PASSPHRASE` repository secret (keep a copy in a
+      password manager), then Actions → Backup once.
+      *2026-12-11: the secret exists; the last three Backup runs (11-29,
+      12-06, 12-09) succeeded.*
+- [ ] **Restore drill.** Restore one Backup artifact into a scratch database
+      and write the date in
+      [RUNBOOK.md](RUNBOOK.md#5-database-backup-and-restore). The only drill
+      recorded (2026-09-24) predates the move to Neon.
 - [ ] **Email.** Set `BREVO_API_KEY` and `EMAIL_FROM` on the API (Render's free
       plan blocks SMTP; see [DEPLOY.md](DEPLOY.md)). Check that
       *Forgot password* delivers a mail, **then** set
       `REQUIRE_EMAIL_VERIFICATION=true`. With it on, sign-up is verify-first:
       no account exists until the mailed link is opened with the chosen
       password (see [DEPLOY.md](DEPLOY.md#requiring-a-confirmed-email)).
-- [ ] **Contact address.** Set `VITE_CONTACT_EMAIL` in the Vercel project and
+- [x] **Contact address.** Set `VITE_CONTACT_EMAIL` in the Vercel project and
       redeploy. The privacy and terms pages show it; without it they link to the
       GitHub issue tracker.
-- [ ] **Site URL.** `frontend/.env.production` sets `VITE_SITE_URL`, which link
+      *2026-12-11: the live build contains a contact address.*
+- [x] **Site URL.** `frontend/.env.production` sets `VITE_SITE_URL`, which link
       previews (WhatsApp, Facebook, X, Slack) use for the share image. Update it
-      if the site moves to its own domain.
-- [ ] **Catalog.** Repository secrets `DATABASE_URL` and `TMDB_API_KEY`, then
+      if the site moves to its own domain. It is also the only host that loads
+      visitor analytics.
+      *2026-12-11: the live `og:image` is
+      `https://cinetaste-rho.vercel.app/og-image.jpg` and answers 200
+      `image/jpeg`.*
+- [x] **Catalog.** Repository secrets `DATABASE_URL` and `TMDB_API_KEY`, then
       Actions → Catalog → `seed-only`, then `popular`. `/api/v1/ready` must say
       `"catalog":"ok"`.
       Both runs end by storing catalog percentiles, which "Hidden gem"
       needs; on a catalog filled before them, run `seed-only` once
       ([DEPLOY.md](DEPLOY.md)).
-- [ ] **Monitoring.** Repository variables `API_BASE_URL` and `APP_BASE_URL`
+      *2026-12-11: both secrets exist and `/ready` says `"catalog":"ok"`.*
+- [x] **Monitoring.** Repository variables `API_BASE_URL` and `APP_BASE_URL`
       switch on the Uptime workflow. It is scheduled every 10 minutes
       (`*/10` in `uptime.yml`), but GitHub runs scheduled workflows on a
       best-effort basis: the recent scheduled runs landed roughly every 3–9
@@ -39,8 +55,16 @@ rest is already in the code and is listed so it can be checked, not redone.
       keeps the free API from sleeping.
       `SENTRY_DSN` (API) and `VITE_SENTRY_DSN` (SPA) are optional; the CSP
       already allows Sentry.
+      *2026-12-11: both variables are set and point at the live hosts; the
+      last three Uptime runs succeeded. No Sentry DSN is set (optional).*
+- [x] **Visitor counts.** Vercel Web Analytics on (Hobby: 50,000 events a
+      month, 30 days of history, no charge; collection pauses at the cap).
+      Guests store nothing server-side, so this is the only count of how many
+      people open `/` and `/try`. Export what you need within 30 days.
+      *2026-12-11: enabled in the Vercel project.*
 - [x] **TMDb logo** at `frontend/public/tmdb.svg`. The required wording is
       already in the footer; the mark appears once the file exists.
+      *2026-12-11: the live `/tmdb.svg` answers 200 `image/svg+xml`.*
 - [ ] **Own domain (optional).** Add it to `TRUSTED_HOSTS`, `CORS_ORIGINS` and
       `PUBLIC_APP_URL` on the API and to `VITE_SITE_URL` before pointing DNS.
 
@@ -71,6 +95,15 @@ rest is already in the code and is listed so it can be checked, not redone.
 | Account → Delete | Landing page confirms the deletion; signing in again fails |
 | Unknown URL | Real 404 page |
 | Share the site link in a chat | Preview card with the CineTaste image |
+
+**2026-12-11, automated at iPhone 13 size against the live site:** the guest
+rows passed (landing, *Try it now* → three ratings → *Show my picks* → picks
+with reasons, *Want to watch* counted "1 saved", *Keep my picks* shown), and an
+unknown URL shows the 404 page. The share-image file answers, but a real chat
+preview was not tried. The only console errors were the expected 401s from
+`/auth/refresh` for a visitor who is not signed in. Still to do by hand: every
+row from *Keep my picks → sign up* on, because each one needs a real account
+and a real mailbox.
 
 ## 4. Automated gates
 

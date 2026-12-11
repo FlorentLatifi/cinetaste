@@ -88,7 +88,7 @@ export function PrivacyPage() {
           One: <code>ct_refresh</code>, which keeps you signed in. It is
           httpOnly, scoped to the authentication routes, and cannot be read by
           JavaScript. There is no advertising or analytics cookie, and no
-          third-party tracker.
+          third-party tracker; the visitor counts below use no cookie.
         </p>
         <p>
           Your theme, contrast and streaming-region choices are kept in your
@@ -108,8 +108,21 @@ export function PrivacyPage() {
 
           <dt>Hosting</dt>
           <dd>
-            The API and database run on Render; the web app is served by Vercel.
-            Both see ordinary request metadata such as IP addresses.
+            The API runs on Render, the database on Neon, and the web app is
+            served by Vercel. They see ordinary request metadata such as IP
+            addresses.
+          </dd>
+
+          <dt>Visitor counts</dt>
+          <dd>
+            Vercel Web Analytics counts page views: which page, the referring
+            site, your approximate location (country, region, city), operating
+            system, browser and device type. It uses no cookie and cannot follow
+            you to other sites; a visit is recognised only by a hash of the
+            request, discarded after 24 hours. Query strings and fragments are
+            removed before anything is sent, so the one-time token in a reset or
+            confirmation link never leaves the page. If your browser sends Do
+            Not Track or Global Privacy Control, nothing is counted.
           </dd>
 
           <dt>Error reporting</dt>
