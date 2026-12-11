@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import App from "./App";
+import { loadAnalytics } from "./analytics";
 import { wakeApi } from "./api/wake";
 import { AuthProvider } from "./features/auth/AuthContext";
 import { initColorScheme } from "./features/theme/colorScheme";
@@ -29,6 +30,7 @@ import "./styles/forced-colors.css";
 // First, before anything renders: the API may need most of a minute to wake.
 wakeApi();
 initColorScheme();
+loadAnalytics();
 
 void initFrontendObservability().finally(() => {
   createRoot(document.getElementById("root")!).render(
