@@ -30,4 +30,4 @@ python-dotenv==1.2.4
 
 # Observability (optional at runtime — no-op without SENTRY_DSN)
 # No extras since 3.0: the integrations ship in the base package.
-sentry-sdk==3.0.0
+sentry-sdk==3.0.2
