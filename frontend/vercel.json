@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://cinetaste-api.onrender.com/api/:path*"
+      "destination": "https://cinetaste-api-eu.onrender.com/api/:path*"
     },
     {
       "source": "/((?!api/|assets/).*)",
