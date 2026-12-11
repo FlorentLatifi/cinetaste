@@ -4,6 +4,28 @@ What this application defends against, how, and what it deliberately does not
 try to do. Written after a full audit of the codebase; every claim below points
 at code or a test rather than at an intention.
 
+## Report a vulnerability
+
+Please report security problems privately, not in a public issue:
+
+- **GitHub:** [Report a vulnerability](https://github.com/FlorentLatifi/cinetaste/security/advisories/new)
+  (the repository's *Security* tab). Only the maintainer sees the report.
+- The same link is in [`/.well-known/security.txt`](https://cinetaste-rho.vercel.app/.well-known/security.txt).
+
+A useful report says what an attacker can do, the steps or request that show
+it, and the page or endpoint involved. Please test only with accounts you
+created yourself, and don't read, change or delete other people's data.
+
+What to expect: CineTaste is run by one person, so there is no bounty and no
+24-hour team. You will get an answer within 7 days, and a note when the fix is
+live. If you want credit, say how you want to be named; you will be credited
+once the fix is out.
+
+Out of scope: denial of service and load tests (the app runs on free plans,
+so a flood only takes it down for everyone), reports that only list missing
+headers or software versions without a way to use them, and the hosting
+platforms themselves (Vercel, Render, Neon), which have their own programs.
+
 ## Threat model
 
 CineTaste holds an email address, a password hash, and a record of what someone
