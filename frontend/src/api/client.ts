@@ -2,7 +2,7 @@ import * as authApi from "./auth";
 import { captureFrontendError } from "../observability";
 import { clearLegacyTokenStorage, getAccessToken, setAccessToken } from "./tokenStore";
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "/api/v1";
+export const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "/api/v1";
 
 /**
  * A request with no deadline can hang forever, and `fetch` has none by
