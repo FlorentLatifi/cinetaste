@@ -5,7 +5,13 @@
 
 services:
   - type: web
-    name: cinetaste-api
+    # Next to the database. Neon runs in AWS Europe Central 1 (Frankfurt), and
+    # the first service ran in Render's default region, Oregon: every query
+    # crossed the Atlantic (~150-190 ms a round trip), which made a guest slate
+    # take ~7 s. Render can't move a service between regions, so this is a new
+    # service with a new name; keep the region in step with Neon's.
+    name: cinetaste-api-eu
+    region: frankfurt
     runtime: docker
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
