@@ -5,14 +5,21 @@
 // It follows the fastest possible visitor: no reading time, three ratings, and
 // "Show my picks". Nothing is stored server-side in guest mode.
 //
-//   node scripts/measure-cold-start.mjs [base-url]
+//   node scripts/measure-cold-start.mjs [base-url] [share-url]
+//
+// A protected Vercel preview needs a share link (`?_vercel_share=...`) as the
+// second argument. It is fetched without rendering, only to get the access
+// cookie, so the measured visit still starts with an empty cache.
 import { chromium } from "@playwright/test";
 
 const baseUrl = process.argv[2] ?? "https://cinetaste-rho.vercel.app";
+const shareUrl = process.argv[3];
 const TIMEOUT_MS = 180_000;
 
 const browser = await chromium.launch();
-const page = await browser.newPage();
+const context = await browser.newContext();
+if (shareUrl) await context.request.get(shareUrl);
+const page = await context.newPage();
 page.setDefaultTimeout(TIMEOUT_MS);
 
 const start = Date.now();
