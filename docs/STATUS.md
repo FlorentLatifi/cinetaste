@@ -1,6 +1,6 @@
 # CineTaste status
 
-Last updated: 2026-12-09 (GitHub security switches turned on, CodeQL's false alarms dismissed, workflow hardening merged in [#79](https://github.com/FlorentLatifi/cinetaste/pull/79)); the rest was checked on 2026-12-06 against the live app, GitHub and CI. **Live; soft launch not recorded yet.** The MVP in [PRODUCT.md](PRODUCT.md) is built and deployed: the app at https://cinetaste-rho.vercel.app, the API at https://cinetaste-api.onrender.com (`/api/v1/ready` ok, catalog loaded). CI is green on master. Nothing is in progress: the last changes were the workflow hardening (2026-12-09), the launch fixes (2026-11-22) and a light-mode contrast fix (2026-12-03).
+Last updated: 2026-12-11 (time to first pick measured on the live site, wake-up request added in `perf/wake-api`; before that, 2026-12-09: GitHub security switches turned on, CodeQL's false alarms dismissed, workflow hardening merged in [#79](https://github.com/FlorentLatifi/cinetaste/pull/79)); the rest was checked on 2026-12-06 against the live app, GitHub and CI. **Live; soft launch not recorded yet.** The MVP in [PRODUCT.md](PRODUCT.md) is built and deployed: the app at https://cinetaste-rho.vercel.app, the API at https://cinetaste-api.onrender.com (`/api/v1/ready` ok, catalog loaded). CI is green on master. Nothing is in progress: the last changes were the workflow hardening (2026-12-09), the launch fixes (2026-11-22) and a light-mode contrast fix (2026-12-03).
 
 ## Next
 
@@ -34,7 +34,8 @@ Last updated: 2026-12-09 (GitHub security switches turned on, CodeQL's false ala
 
 ## Known problems
 
-- **Free tiers.** The API sleeps when idle and answers the first request after about 50 s; the landing page doesn't wait for it, and GitHub runs the Uptime schedule only every 3–9 hours, so it won't keep the API awake. Neon's 0.5 GB holds about 30,000 titles at today's density ([DEPLOY.md](DEPLOY.md)).
+- **Slow first pick, even with the API awake.** Measured on 2026-12-10 with `frontend/scripts/measure-cold-start.mjs` (fastest possible guest: landing → `/try` → three ratings): 13–16 s to the first recommendation in three runs. About 7 s is `POST /guest/recommendations` and 2–3 s `GET /guest/cards`, which runs twice (landing posters, then the deck). Being profiled next.
+- **Free tiers.** Render's free API is meant to sleep after 15 idle minutes and take about 50 s to answer again, but in all three runs above (the last after 6 hours with no Uptime ping) it answered at once, so a cold start could not be measured. Every page load already reaches the API (`/auth/refresh`, landing posters), and since `perf/wake-api` `/` and `/try` also send one `/health` per tab session before rendering. GitHub runs the Uptime schedule only every 3–9 hours, so it won't keep the API awake. Neon's 0.5 GB holds about 30,000 titles at today's density ([DEPLOY.md](DEPLOY.md)).
 - **No Redis in production** (`/ready` says `"cache":"memory"`): fine for one instance; add Redis before running a second.
 - **The November quality audit never reached master.** `docs/QUALITY_AUDIT.md` exists only on `florent/fervent-keller-0l0j9b`. Most of that branch's code reached master through later PRs, but the doc, a `Server-Timing` header and these findings did not: no `HEAD` on `/health` and `/ready`, most pages keep the tab title "CineTaste", and CI doesn't run `ruff format --check`.
 - **The frontend has no `lint` or `typecheck` script** (`npm run build` runs `tsc -b`).
