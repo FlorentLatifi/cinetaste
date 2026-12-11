@@ -29,4 +29,5 @@ httpx==0.29.0
 python-dotenv==1.2.4
 
 # Observability (optional at runtime — no-op without SENTRY_DSN)
-sentry-sdk[fastapi]==2.75.0
+# No extras since 3.0: the integrations ship in the base package.
+sentry-sdk==3.0.0

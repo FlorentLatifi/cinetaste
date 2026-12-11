@@ -14,6 +14,23 @@ logger = logging.getLogger(__name__)
 
 _sentry_enabled = False
 
+# What Sentry may collect on its own. sentry-sdk 3.0 dropped
+# ``send_default_pii=False`` and collects user identity, request bodies and
+# more by default; a login body carries the password. Everything that can
+# identify a person is off, and headers are kept only when they help debugging
+# (X-Forwarded-For holds the visitor's IP, so it is not on the list).
+DATA_COLLECTION: dict[str, Any] = {
+    "user_info": False,
+    "cookies": {"mode": "off"},
+    "http_headers": {
+        "request": {"mode": "allowlist", "terms": ["user-agent", "content-type", "accept"]}
+    },
+    "http_bodies": [],
+    "url_query_params": {"mode": "off"},
+    "database_query_data": False,
+    "stack_frame_variables": False,
+}
+
 
 def sentry_enabled() -> bool:
     return _sentry_enabled
@@ -43,12 +60,18 @@ def init_observability(settings: Settings) -> None:
         environment=settings.app_env,
         release=settings.sentry_release or None,
         traces_sample_rate=max(0.0, min(float(settings.sentry_traces_sample_rate), 1.0)),
-        send_default_pii=False,
+        data_collection=DATA_COLLECTION,
         integrations=[
-            StarletteIntegration(transaction_style="endpoint"),
-            FastApiIntegration(transaction_style="endpoint"),
+            StarletteIntegration(),
+            FastApiIntegration(),
             SqlalchemyIntegration(),
-            LoggingIntegration(level=logging.INFO, event_level=logging.ERROR),
+            # level=None: no Sentry Logs. In 3.0 ``level`` turned from the
+            # breadcrumb threshold into "ship every log record at or above
+            # this", which would send each INFO line (timings, request ids)
+            # and spend the free quota. Errors still become events.
+            LoggingIntegration(
+                level=None, breadcrumb_level=logging.INFO, event_level=logging.ERROR
+            ),
         ],
     )
     _sentry_enabled = True
@@ -61,7 +84,7 @@ def capture_exception(exc: BaseException, **context: Any) -> None:
     try:
         import sentry_sdk
 
-        with sentry_sdk.push_scope() as scope:
+        with sentry_sdk.new_scope() as scope:
             for key, value in context.items():
                 if value is not None:
                     scope.set_extra(str(key), value)
