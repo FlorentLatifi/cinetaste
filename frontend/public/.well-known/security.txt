@@ -1,0 +1,7 @@
+# Report a security problem in CineTaste privately, not in a public issue.
+# How reports are handled: see Policy.
+Contact: https://github.com/FlorentLatifi/cinetaste/security/advisories/new
+Expires: 2027-12-10T00:00:00.000Z
+Preferred-Languages: en, sq
+Canonical: https://cinetaste-rho.vercel.app/.well-known/security.txt
+Policy: https://github.com/FlorentLatifi/cinetaste/blob/master/docs/SECURITY.md#report-a-vulnerability
