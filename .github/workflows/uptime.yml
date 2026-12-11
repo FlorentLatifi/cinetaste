@@ -9,7 +9,7 @@ name: Uptime
 #
 # Set these repository variables to switch it on (Settings → Secrets and
 # variables → Actions → Variables):
-#   API_BASE_URL  e.g. https://cinetaste-api.onrender.com
+#   API_BASE_URL  e.g. https://cinetaste-api-eu.onrender.com
 #   APP_BASE_URL  e.g. https://cinetaste.vercel.app
 # Until they exist every run skips and reports why, so this is quiet before the
 # first deploy instead of crying wolf.
