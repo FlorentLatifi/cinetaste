@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import App from "./App";
+import { wakeApi } from "./api/wake";
 import { AuthProvider } from "./features/auth/AuthContext";
 import { initColorScheme } from "./features/theme/colorScheme";
 import { initFrontendObservability } from "./observability";
@@ -25,6 +26,8 @@ import "./styles/account.css";
 import "./styles/legal.css";
 import "./styles/forced-colors.css";
 
+// First, before anything renders: the API may need most of a minute to wake.
+wakeApi();
 initColorScheme();
 
 void initFrontendObservability().finally(() => {
