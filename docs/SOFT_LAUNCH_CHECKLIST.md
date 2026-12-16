@@ -23,12 +23,17 @@ A box is ticked only with evidence, and the evidence is dated. Last check:
       and write the date in
       [RUNBOOK.md](RUNBOOK.md#5-database-backup-and-restore). The only drill
       recorded (2026-09-24) predates the move to Neon.
-- [ ] **Email.** Set `BREVO_API_KEY` and `EMAIL_FROM` on the API (Render's free
+- [x] **Email.** Set `BREVO_API_KEY` and `EMAIL_FROM` on the API (Render's free
       plan blocks SMTP; see [DEPLOY.md](DEPLOY.md)). Check that
       *Forgot password* delivers a mail, **then** set
       `REQUIRE_EMAIL_VERIFICATION=true`. With it on, sign-up is verify-first:
       no account exists until the mailed link is opened with the chosen
       password (see [DEPLOY.md](DEPLOY.md#requiring-a-confirmed-email)).
+      *2026-12-16: the first resets failed with Brevo `401 unrecognised IP`
+      after the move to Frankfurt; with the Frankfurt ranges authorised, the
+      API logged `email_sent` and the reset worked. Verification is on: a new
+      sign-up was confirmed from its mail and continued to onboarding.
+      Owner-tested.*
 - [x] **Contact address.** Set `VITE_CONTACT_EMAIL` in the Vercel project and
       redeploy. The privacy and terms pages show it; without it they link to the
       GitHub issue tracker.
