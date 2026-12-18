@@ -1,6 +1,6 @@
 # Web
-fastapi==0.165.1
-uvicorn[standard]==0.55.0
+fastapi==0.167.0
+uvicorn[standard]==0.56.0
 python-multipart==0.0.34
 
 # Settings & validation
@@ -9,7 +9,7 @@ pydantic-settings==2.16.4
 email-validator==2.4.0
 
 # Database
-SQLAlchemy[asyncio]==2.1.9
+SQLAlchemy[asyncio]==2.1.10
 asyncpg==0.32.0
 alembic==1.20.1
 pgvector==0.5.1
@@ -30,4 +30,4 @@ python-dotenv==1.2.4
 
 # Observability (optional at runtime — no-op without SENTRY_DSN)
 # No extras since 3.0: the integrations ship in the base package.
-sentry-sdk==3.0.0
+sentry-sdk==3.1.0
