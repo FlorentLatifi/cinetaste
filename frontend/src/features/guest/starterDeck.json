@@ -1,0 +1,242 @@
+[
+  {
+    "id": "5d36ada4-4c20-4640-8565-52b78895fb4b",
+    "name": "The Shawshank Redemption",
+    "release_date": "1994-09-23",
+    "poster_path": "/9cqNxx0GxF0bflZmeSMuL5tnGzr.jpg"
+  },
+  {
+    "id": "bcfc9e21-a54e-4941-821d-47129ceb204c",
+    "name": "Spirited Away",
+    "release_date": "2001-07-20",
+    "poster_path": "/jUo8cNmU400WtZiJss45HNXlQ2e.jpg"
+  },
+  {
+    "id": "5348c174-1eba-4676-ad9c-31f1c3f170ff",
+    "name": "The Dark Knight",
+    "release_date": "2008-07-16",
+    "poster_path": "/qJ2tW6WMUDux911r6m7haRef0WH.jpg"
+  },
+  {
+    "id": "03231555-2ae5-4873-8f2d-00f99b5a5667",
+    "name": "Parasite",
+    "release_date": "2019-05-30",
+    "poster_path": "/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg"
+  },
+  {
+    "id": "fc2aa17e-d7ab-470d-b073-5113a48c8b94",
+    "name": "Pulp Fiction",
+    "release_date": "1994-09-10",
+    "poster_path": "/vQWk5YBFWF4bZaofAbv0tShwBvQ.jpg"
+  },
+  {
+    "id": "6626b108-1423-4720-b131-9a109340fedc",
+    "name": "Amélie",
+    "release_date": "2001-04-25",
+    "poster_path": "/nSxDa3M9aMvGVLoItzWTepQ5h5d.jpg"
+  },
+  {
+    "id": "047b26cc-014e-4eea-a865-0a076a61aec9",
+    "name": "Get Out",
+    "release_date": "2017-02-24",
+    "poster_path": "/tFXcEccSQMf3lfhfXKSU9iRBpa3.jpg"
+  },
+  {
+    "id": "d214ab84-3f1b-4d83-8b92-a688cd5573f0",
+    "name": "Mad Max: Fury Road",
+    "release_date": "2015-05-13",
+    "poster_path": "/ulcAi4dKpAjHwYGS08vNyx9H6I9.jpg"
+  },
+  {
+    "id": "5f18590c-84eb-4d06-8445-47dd7fed784f",
+    "name": "The Godfather",
+    "release_date": "1972-03-14",
+    "poster_path": "/3bhkrj58Vtu7enYsRolD1fZdja1.jpg"
+  },
+  {
+    "id": "f3cf60d1-29b4-4b8a-accb-a5cb947bcb86",
+    "name": "La La Land",
+    "release_date": "2016-12-01",
+    "poster_path": "/uDO8zWDhfWwoFdKS4fzkUJt0Rf0.jpg"
+  },
+  {
+    "id": "e9dc1a1f-368a-4759-8a40-d223c22f5c37",
+    "name": "Inception",
+    "release_date": "2010-07-15",
+    "poster_path": "/ljsZTbVsrQSqZgWeep2B1QiDKuh.jpg"
+  },
+  {
+    "id": "4ec28229-7dd8-4598-8abe-7970d773f14c",
+    "name": "City of God",
+    "release_date": "2002-08-30",
+    "poster_path": "/k7eYdWvhYQyRQoU2TB2A2Xu2TfD.jpg"
+  },
+  {
+    "id": "6f7e0737-2cb7-41e8-9297-cd90933b8475",
+    "name": "The Grand Budapest Hotel",
+    "release_date": "2014-02-08",
+    "poster_path": "/eWdyYQreja6JGCzqHWXpWHDrrPo.jpg"
+  },
+  {
+    "id": "6779df77-ff95-41f9-8461-8b87e2a3d3c0",
+    "name": "Whiplash",
+    "release_date": "2014-10-10",
+    "poster_path": "/7fn624j5lj3xTme2SgiLCeuedmO.jpg"
+  },
+  {
+    "id": "3d40d0c1-4f86-48cf-9c45-78cf2c58bc42",
+    "name": "2001: A Space Odyssey",
+    "release_date": "1968-04-02",
+    "poster_path": "/ve72VxNqjGM69Uky4WTo2bK6rfq.jpg"
+  },
+  {
+    "id": "af25497e-125e-443b-acc3-30dfaa253846",
+    "name": "Fight Club",
+    "release_date": "1999-10-15",
+    "poster_path": "/jSziioSwPVrOy9Yow3XhWIBDjq1.jpg"
+  },
+  {
+    "id": "7e06cc67-2cf3-4198-aa5c-cbf3d61fb956",
+    "name": "Her",
+    "release_date": "2013-12-18",
+    "poster_path": "/eCOtqtfvn7mxGl6nfmq4b1exJRc.jpg"
+  },
+  {
+    "id": "5563433c-0ea7-48ad-b7c6-296ba0042779",
+    "name": "The Matrix",
+    "release_date": "1999-03-31",
+    "poster_path": "/dXNAPwY7VrqMAo51EKhhCJfaGb5.jpg"
+  },
+  {
+    "id": "2183c87f-dda4-44b1-997f-5ef2e1a05a38",
+    "name": "Pan's Labyrinth",
+    "release_date": "2006-10-11",
+    "poster_path": "/khBQ6nN5FLfg9XgPXIZDkABJjqo.jpg"
+  },
+  {
+    "id": "69537bca-873f-45fb-a239-4b728393b0fc",
+    "name": "Eternal Sunshine of the Spotless Mind",
+    "release_date": "2004-03-19",
+    "poster_path": "/5MwkWH9tYHv3mV9OdYTMR5qreIz.jpg"
+  },
+  {
+    "id": "91ab3160-dd43-4f9a-9f0b-e33245e86275",
+    "name": "Portrait of a Lady on Fire",
+    "release_date": "2019-09-06",
+    "poster_path": "/2LquGwEhbg3soxSCs9VNyh5VJd9.jpg"
+  },
+  {
+    "id": "e163b964-fc47-4150-8f68-f9a5bb7d0621",
+    "name": "Everything Everywhere All at Once",
+    "release_date": "2022-03-24",
+    "poster_path": "/u68AjlvlutfEIcpmbYpKcdi09ut.jpg"
+  },
+  {
+    "id": "8a76bba8-1a7e-4847-a77a-e37d29f288ff",
+    "name": "The Silence of the Lambs",
+    "release_date": "1991-02-14",
+    "poster_path": "/uS9m8OBk1A8eM9I042bx8XXpqAq.jpg"
+  },
+  {
+    "id": "16bd5d06-0748-4977-aaf9-e65e66e762a6",
+    "name": "Arrival",
+    "release_date": "2016-11-10",
+    "poster_path": "/pEzNVQfdzYDzVK0XqxERIw2x2se.jpg"
+  },
+  {
+    "id": "99e6da27-6e76-4357-915f-975bd6d17c65",
+    "name": "Moonlight",
+    "release_date": "2016-10-21",
+    "poster_path": "/qLnfEmPrDjJfPyyddLJPkXmshkp.jpg"
+  },
+  {
+    "id": "3c6ca285-9efc-4204-92ec-e81cde4d171d",
+    "name": "Superbad",
+    "release_date": "2007-08-17",
+    "poster_path": "/ek8e8txUyUwd2BNqj6lFEerJfbq.jpg"
+  },
+  {
+    "id": "d616eee8-6ccf-4b74-b96e-1b10ae278ecc",
+    "name": "The Thing",
+    "release_date": "1982-06-25",
+    "poster_path": "/tzGY49kseSE9QAKk47uuDGwnSCu.jpg"
+  },
+  {
+    "id": "c2d751d1-e397-4f38-a19d-851cfa400991",
+    "name": "Casablanca",
+    "release_date": "1943-01-15",
+    "poster_path": "/lGCEKlJo2CnWydQj7aamY7s1S7Q.jpg"
+  },
+  {
+    "id": "78151583-442f-429d-8d89-74b0642ee603",
+    "name": "Seven Samurai",
+    "release_date": "1954-04-26",
+    "poster_path": "/lOMGc8bnSwQhS4XyE1S99uH8NXf.jpg"
+  },
+  {
+    "id": "3e1f0b18-6127-4c3a-8fe3-ab2495e92c33",
+    "name": "Oldboy",
+    "release_date": "2003-11-21",
+    "poster_path": "/pWDtjs568ZfOTMbURQBYuT4Qxka.jpg"
+  },
+  {
+    "id": "af33d2da-656f-482a-9d40-16971e537f73",
+    "name": "The Big Lebowski",
+    "release_date": "1998-03-06",
+    "poster_path": "/3bv6WAp6BSxxYvB5ozKFUYuRA8C.jpg"
+  },
+  {
+    "id": "133d95b1-373d-470d-b19f-314c3f66831e",
+    "name": "There Will Be Blood",
+    "release_date": "2007-12-26",
+    "poster_path": "/fa0RDkAlCec0STeMNAhPaF89q6U.jpg"
+  },
+  {
+    "id": "d308f220-4e0c-4ec9-9851-a1c89ed0b65d",
+    "name": "Ratatouille",
+    "release_date": "2007-06-28",
+    "poster_path": "/t3vaWRPSf6WjDSamIkKDs1iQWna.jpg"
+  },
+  {
+    "id": "9256a4bf-a50c-4f48-930c-ba29cfcbeb06",
+    "name": "Interstellar",
+    "release_date": "2014-11-04",
+    "poster_path": "/yQvGrMoipbRoddT0ZR8tPoR7NfX.jpg"
+  },
+  {
+    "id": "c5a32938-c495-4329-b261-e60ab188b56f",
+    "name": "Green Book",
+    "release_date": "2018-11-16",
+    "poster_path": "/7BsvSuDQuoqhWmU2fL7W2GOcZHU.jpg"
+  },
+  {
+    "id": "9f620818-a430-4b47-b9d4-a045e4fe8622",
+    "name": "Princess Mononoke",
+    "release_date": "1997-07-12",
+    "poster_path": "/cMYCDADoLKLbB83g4WnJegaZimC.jpg"
+  },
+  {
+    "id": "ff16bc45-9981-46a5-8737-10f5244ce97a",
+    "name": "Dune",
+    "release_date": "2021-09-15",
+    "poster_path": "/v1tRXZ4JtD2Iv6fjkPvT4GiwslV.jpg"
+  },
+  {
+    "id": "2befc1a2-6ac4-429b-80a0-ec1cf00c54bb",
+    "name": "The Social Network",
+    "release_date": "2010-10-01",
+    "poster_path": "/n0ybibhJtQ5icDqTp8eRytcIHJx.jpg"
+  },
+  {
+    "id": "072c947a-5b14-40dc-bf39-cfa468c0b1e5",
+    "name": "No Country for Old Men",
+    "release_date": "2007-11-09",
+    "poster_path": "/6d5XOczc226jECq0LIX0siKtgHR.jpg"
+  },
+  {
+    "id": "3db69607-d7ff-455c-92c9-5e3055e5d696",
+    "name": "The Prestige",
+    "release_date": "2006-10-19",
+    "poster_path": "/Ag2B2KHKQPukjH7WutmgnnSNurZ.jpg"
+  }
+]

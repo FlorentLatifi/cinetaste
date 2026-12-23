@@ -4,9 +4,12 @@ What to do when something is wrong, written while nothing is. Every command
 here has been run against this project's schema at least once.
 
 Deploy topology: the API is a Docker service on Render, the SPA is on Vercel,
-Postgres is Render's managed instance. `backend/entrypoint.sh` runs
-`alembic upgrade head` on every boot and then starts uvicorn with a single
-worker, so migrations apply once per deploy and never race each other.
+Postgres is on Neon. On every boot `backend/entrypoint.sh` runs
+`app.scripts.serve`: it waits up to 30 seconds for the database, runs
+`alembic upgrade head`, then starts uvicorn with a single worker in the same
+process, so migrations never race each other. Render's health check asks
+`/health`, which needs no database; `/ready` is for people and the Uptime
+workflow.
 
 ---
 
@@ -19,7 +22,10 @@ Work outwards. Each step tells you whether to stop.
 curl -sS https://<api-host>/api/v1/health
 #    {"status":"ok",...}  -> the process is up, go to step 2
 #    connection refused   -> the service is down or asleep; check Render logs
-#    ~50s then a response -> it was asleep, not broken (free tier)
+#    ~35s then a response -> it was asleep, not broken (free tier)
+#    502 at once          -> Render has no running instance: read the
+#                            x-render-routing response header, its logs, and
+#                            status.render.com
 
 # 2. Can it reach its dependencies?
 curl -sS https://<api-host>/api/v1/ready
@@ -93,7 +99,7 @@ usually fine, new code against an old schema is not.
 
 Alembic wraps each migration in a transaction on Postgres, so a failure rolls
 that migration back and leaves `alembic_version` at the previous revision. The
-container then crash-loops, because `entrypoint.sh` will not start uvicorn
+container then crash-loops, because `app.scripts.serve` will not start uvicorn
 after a failed `upgrade`.
 
 ```bash
@@ -184,7 +190,12 @@ psql -d cinetaste_restored -c 'SELECT count(*) FROM titles WHERE embedding IS NO
 psql -d cinetaste_restored -c 'SELECT version_num FROM alembic_version'
 ```
 
-The last one matters: if `version_num` is older than the code you are about to
+If you refilled an empty database instead of restoring a dump, every title has a
+new id. Refresh the films the site shows while the API wakes
+(`node scripts/snapshot-starter-deck.mjs` in `frontend/`) and commit the result;
+the Catalog workflow fails until you do.
+
+The `version_num` check matters: if `version_num` is older than the code you are about to
 run, `alembic upgrade head` on the next boot will bring it forward — which is
 what you want, as long as you knew it was going to happen.
 

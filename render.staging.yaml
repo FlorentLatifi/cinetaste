@@ -18,7 +18,7 @@ services:
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
     plan: free
-    healthCheckPath: /api/v1/ready
+    healthCheckPath: /api/v1/health  # not /ready: see render.yaml
     # Auto-deploy from master is fine for a personal beta; pin a staging branch if preferred.
     envVars:
       - key: APP_ENV

@@ -44,7 +44,7 @@ python -c "import secrets; print(secrets.token_urlsafe(48))"
 CREATE EXTENSION IF NOT EXISTS vector;
 ```
 
-Migrations run automatically via `entrypoint.sh` (`alembic upgrade head`), including the **HNSW** index on `titles.embedding` for ANN candidate generation.
+Migrations run automatically at start (`entrypoint.sh` → `app.scripts.serve` → `alembic upgrade head`), including the **HNSW** index on `titles.embedding` for ANN candidate generation.
 
 After a large catalog ingest, optional (usually automatic on first queries):
 
@@ -54,7 +54,7 @@ SELECT indexname FROM pg_indexes WHERE tablename = 'titles' AND indexname LIKE '
 ```
 
 6. Liveness: `https://<api-host>/api/v1/health` (process up)  
-7. Readiness: `https://<api-host>/api/v1/ready` — returns **503** if DB (or Redis in production) is down; use this for load balancers  
+7. Readiness: `https://<api-host>/api/v1/ready` — returns **503** if the database is down. For people and the Uptime workflow. Point platform health checks at `/health`: a probe on `/ready` takes the whole API out when the database hiccups, and keeps a scale-to-zero database awake  
 
 ### Where to watch
 
@@ -113,6 +113,15 @@ Set `PUBLIC_APP_URL` to your SPA origin so reset links are correct.
 
 When both are set, Brevo is used. A failed send logs
 `email_send_failed provider=… reason=…` with the provider's answer.
+
+**Brevo only accepts API calls from authorised IPs** (*Security → Authorised
+IPs*), and Render's outbound IPs depend on the region. Every send from a new
+region fails with `401 … unrecognised IP address` until that region's ranges are
+added; *Forgot password* then answers "Could not send reset email". Copy the
+ranges from the service's *Connect → Outbound* menu. For `cinetaste-api-eu`
+(Frankfurt) they are `74.220.51.0/24` and `74.220.59.0/24`. Add ranges, not the
+single IP in the error: the ranges are shared, and the address inside them can
+change. Keep the IP check on; it makes a leaked key useless anywhere else.
 
 Without a provider, `POST /auth/forgot-password` returns **503** in staging and
 production rather than pretending to send. Reset tokens are never written to
@@ -562,7 +571,7 @@ Ensure `CORS_ORIGINS` in `.env.staging` includes `http://localhost:5173` (and an
 
 ### 9b. Seed / migrate
 
-Migrations run on API start (`entrypoint.sh` → `alembic upgrade head`).
+Migrations run on API start (`entrypoint.sh` → `app.scripts.serve`).
 
 Optional catalog (with `TMDB_API_KEY` set):
 

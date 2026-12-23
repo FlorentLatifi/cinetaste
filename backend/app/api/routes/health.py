@@ -28,6 +28,9 @@ async def _catalog_state(conn) -> str:
     return "ok" if has_embeddings else "unembedded"
 
 
+# HEAD as well as GET on both: uptime monitors and `curl -I` use it, and a 405
+# reads as an outage. Hidden from the schema, which would only repeat the GET.
+@router.head("/health", response_model=None, include_in_schema=False)
 @router.get("/health", response_model=HealthResponse)
 async def health() -> HealthResponse:
     """Liveness: process is up. Does not check dependencies."""
@@ -35,6 +38,7 @@ async def health() -> HealthResponse:
     return HealthResponse(status="ok", app=settings.app_name, env=settings.app_env)
 
 
+@router.head("/ready", response_model=None, include_in_schema=False)
 @router.get("/ready", response_model=ReadyResponse)
 async def ready() -> ReadyResponse | JSONResponse:
     """Readiness: DB must be up. The cache is optional (Redis or in-process).
