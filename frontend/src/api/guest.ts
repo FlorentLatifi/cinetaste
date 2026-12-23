@@ -1,4 +1,5 @@
 import { apiFetch } from "./client";
+import { retryWhileUnavailable } from "./retry";
 import type { OnboardingReaction, RecommendationItem, Title } from "./titles";
 
 /**
@@ -15,9 +16,12 @@ export function getGuestCards(opts?: { limit?: number; exclude?: string[] }) {
 }
 
 export function getGuestRecommendations(reactions: OnboardingReaction[], limit = 20) {
-  return apiFetch<{ items: RecommendationItem[] }>(
-    "/guest/recommendations",
-    { method: "POST", body: JSON.stringify({ reactions, limit }) },
-    null,
+  // Safe to repeat: the request stores nothing.
+  return retryWhileUnavailable(() =>
+    apiFetch<{ items: RecommendationItem[] }>(
+      "/guest/recommendations",
+      { method: "POST", body: JSON.stringify({ reactions, limit }) },
+      null,
+    ),
   );
 }

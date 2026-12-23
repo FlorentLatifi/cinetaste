@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ApiError } from "../../api/client";
-import * as guestApi from "../../api/guest";
 import * as titlesApi from "../../api/titles";
 import type { OnboardingAction, OnboardingReaction, Title } from "../../api/titles";
 import { useAuth } from "../auth/AuthContext";
 import { clearGuestDraft, loadGuestDraft, saveGuestDraft } from "../guest/guestDraft";
+import { getStarterCards } from "../guest/starterDeck";
 import {
   BATCH_SIZE,
   GUEST_MIN_POSITIVE,
@@ -57,7 +57,7 @@ export function useOnboardingDeck(options: DeckOptions = { mode: "account" }) {
 
   const fetchCards = useCallback(
     async (exclude: string[]) => {
-      if (guest) return (await guestApi.getGuestCards({ limit: BATCH_SIZE, exclude })).items;
+      if (guest) return getStarterCards({ limit: BATCH_SIZE, exclude });
       if (!accessToken) return null;
       return (await titlesApi.getOnboardingCards(accessToken, { limit: BATCH_SIZE, exclude }))
         .items;
