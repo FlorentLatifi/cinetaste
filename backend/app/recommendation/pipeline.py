@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import math
 from collections import Counter
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Collection, Sequence
 from dataclasses import dataclass
 from typing import Any
 from uuid import UUID
@@ -19,9 +19,13 @@ import numpy as np
 from app.recommendation.embeddings import sparse_channel_scores
 from app.recommendation.explanations import (
     Reason,
+    anchor_feature_keys,
     build_reasons,
+    lead_match,
+    match_anchors,
     strip_explain_memory,
 )
+from app.recommendation.franchises import collection_of
 from app.recommendation.mix import TasteMix, read_taste_mix, snapshot_language, snapshot_media
 
 # Re-export for callers/tests that import Reason from pipeline.
@@ -50,12 +54,14 @@ __all__ = [
     "tv_cap_for_user",
     "gem_boost",
     "low_rating_penalty",
+    "made_for_kids",
     "mmr_select",
     "percent_rank",
     "primary_genre",
     "quality_percentiles",
     "rank_titles",
     "select_slate",
+    "trusted_rating",
 ]
 
 
@@ -137,8 +143,6 @@ def director_cap_for(slate_size: int) -> int:
 # certainly know them already — so one card shows the franchise and the other
 # slots go to discovery. Stricter than the director cap because sequels are
 # near-duplicates; two films by one director are still two different films.
-# Ingest stores ``extra["collection"] = {"id": <TMDb id>, "name": ...}``.
-COLLECTION_KEY = "collection"
 COLLECTION_CAP_RATIO = 0.05
 MIN_COLLECTION_CAP = 1
 
@@ -197,8 +201,30 @@ def tv_cap_for_user(mix: TasteMix, slate_size: int) -> int:
 # cards prefer another one (explanations.build_reasons ``overused_keywords``).
 THEME_REPEAT_LIMIT = 3
 
-# Exploration picks must still be well rated.
+# Exploration picks must still be well rated (trusted_rating, so a handful of
+# enthusiastic votes does not count as well rated) ...
 EXPLORATION_MIN_VOTE = 6.8
+# ... and still fit the person: at least this share of the median score of the
+# slate's main picks. "Beyond your usual picks" is not "unrelated to you".
+EXPLORATION_MIN_FIT = 0.5
+
+# A TMDb average is pulled towards a typical film's until this many people
+# have voted: 7.9 from 40 votes says less than 7.4 from 4,000.
+RATING_PRIOR_VOTES = 100
+RATING_PRIOR_MEAN = 6.5
+
+# Someone with no liking for any of these gets no children's films
+# (made_for_kids): a shared actor or theme is a poor reason to offer an adult
+# Toy Story. One liked family film lifts it.
+KIDS_GENRE_KEYS = ("genre:family", "genre:kids")
+
+# Every loved film should lead to at least one card: up to a quarter of the
+# slate may be swapped in for loved films no other pick stands for.
+LOVED_SLATE_SHARE = 0.25
+# How much a card must share with a loved film to stand for it
+# (explanations.match_anchors): about a director, or a theme plus a tone.
+LOVED_MIN_MATCH = 3.0
+
 # Profiles with less positive mass than this get a popularity prior.
 COLD_START_POSITIVE_MASS = 0.8
 # Cold-start prior for the best-known title in the catalog; scales linearly
@@ -247,6 +273,16 @@ def fame(popularity_pct: float, vote_count_pct: float | None = None) -> float:
     return float(max(popularity_pct, vote_count_pct))
 
 
+def trusted_rating(vote_average: float, vote_count: int | None) -> float:
+    """The rating after allowing for how few people gave it (Bayesian average)."""
+    if vote_count is None:
+        return float(vote_average)
+    votes = max(float(vote_count), 0.0)
+    return (votes * vote_average + RATING_PRIOR_VOTES * RATING_PRIOR_MEAN) / (
+        votes + RATING_PRIOR_VOTES
+    )
+
+
 def _enough_votes(vote_count: int | None, vote_count_pct: float | None) -> bool:
     if vote_count is not None and vote_count < GEM_MIN_VOTES:
         return False
@@ -270,6 +306,7 @@ def gem_boost(
     if not _enough_votes(vote_count, vote_count_pct):
         return 0.0
     known = fame(popularity_pct, vote_count_pct)
+    vote_average = trusted_rating(vote_average, vote_count)
     if vote_average >= 7.2 and known < GEM_MAX_FAME_PCT:
         return GEM_STRONG_BONUS
     if vote_average >= 7.5 and known < GEM_SOFT_MAX_FAME_PCT:
@@ -449,21 +486,6 @@ def directors_of(title: Any) -> tuple[str, ...]:
     )
 
 
-def collection_of(title: Any) -> int | None:
-    """TMDb collection (franchise) id from ``extra``; None for standalone titles.
-
-    Titles ingested before the field existed have no entry until they are
-    re-ingested (``--refresh-existing``), so they are simply not capped.
-    """
-    raw = (getattr(title, "extra", None) or {}).get(COLLECTION_KEY)
-    if not isinstance(raw, dict):
-        return None
-    try:
-        return int(raw["id"])
-    except (KeyError, TypeError, ValueError):
-        return None
-
-
 def language_of(title: Any) -> str | None:
     """Original language: the snapshot's ``lang:`` key, else ``original_language``."""
     snapshot = (getattr(title, "extra", None) or {}).get("feature_snapshot")
@@ -500,12 +522,25 @@ def primary_genre(title: Any) -> str:
     return str(genres[0].name).lower() if genres else "unknown"
 
 
+def made_for_kids(title: Any) -> bool:
+    """A children's film, not merely one a family can watch.
+
+    TMDb also tags *It's a Wonderful Life* and *Home Alone* "Family"; what
+    marks a children's film is Family as its main genre, or a family cartoon.
+    """
+    snapshot = _feature_snapshot(getattr(title, "extra", None))
+    if "genre:kids" in snapshot:
+        return True
+    return "genre:family" in snapshot and (
+        "genre:animation" in snapshot or primary_genre(title) == "family"
+    )
+
+
 def explain(
     *,
     user_features: dict[str, Any],
     title_extra: dict[str, Any] | None,
     title_genres: list[str],
-    similarity: float,
     explain_memory: dict[str, Any] | None = None,
     title_name: str | None = None,
 ) -> list[Reason]:
@@ -518,7 +553,6 @@ def explain(
         title_name=title_name,
         title_extra=title_extra,
         title_genres=title_genres,
-        similarity=similarity,
     )
 
 
@@ -628,6 +662,7 @@ class _SlateQuotas:
         "director_counts",
         "collection_counts",
         "tv_count",
+        "held_back",
     )
 
     def __init__(
@@ -644,6 +679,7 @@ class _SlateQuotas:
         language_caps: dict[str, int] | None = None,
         language_floor: int = 0,
         tv_cap: int | None = None,
+        held_back: frozenset[int] = frozenset(),
     ) -> None:
         n = len(genres)
         self.genres = genres
@@ -659,6 +695,9 @@ class _SlateQuotas:
         self.collection_cap = collection_cap
         # None: no TV cap at all.
         self.tv_cap = tv_cap
+        # Titles that only fill a slate nothing else can: sequels waiting for an
+        # earlier film, children's films nobody asked for.
+        self.held_back = held_back
         self.genre_counts: Counter[str] = Counter()
         self.language_counts: Counter[str] = Counter()
         self.director_counts: Counter[str] = Counter()
@@ -670,6 +709,8 @@ class _SlateQuotas:
         return self.language_caps.get(language, self.language_floor) + self.language_slack
 
     def allows(self, i: int) -> bool:
+        if i in self.held_back:
+            return False
         if self.genre_counts[self.genres[i]] >= self.genre_cap:
             return False
         language = self.languages[i]
@@ -686,18 +727,21 @@ class _SlateQuotas:
             return False
         return all(self.director_counts[d] < self.director_cap for d in self.directors[i])
 
-    def add(self, i: int) -> None:
-        self.genre_counts[self.genres[i]] += 1
+    def add(self, i: int, count: int = 1) -> None:
+        self.genre_counts[self.genres[i]] += count
         language = self.languages[i]
         if language is not None:
-            self.language_counts[language] += 1
+            self.language_counts[language] += count
         if self.media[i] == "tv":
-            self.tv_count += 1
+            self.tv_count += count
         for director in self.directors[i]:
-            self.director_counts[director] += 1
+            self.director_counts[director] += count
         collection = self.collections[i]
         if collection is not None:
-            self.collection_counts[collection] += 1
+            self.collection_counts[collection] += count
+
+    def remove(self, i: int) -> None:
+        self.add(i, -1)
 
     def relax(self, slate_size: int) -> None:
         """Raise one cap by one step, in the order the slate can best afford.
@@ -720,8 +764,82 @@ class _SlateQuotas:
             self.director_cap += 1
         elif self.collection_cap < slate_size or self.tv_cap is None:
             self.collection_cap += 1
+            self.held_back = frozenset()
         else:
             self.tv_cap += 1
+
+
+def _cover_loved_films(
+    core: list[int],
+    order: list[int],
+    *,
+    channels: CandidateChannels,
+    quotas: _SlateQuotas,
+    anchors: list[dict[str, Any]],
+    limit: int,
+) -> tuple[list[int], list[int]]:
+    """Swap the weakest core picks for cards that stand for a loved film nobody covers.
+
+    The taste vector is an average, so three loved films of one kind outvote a
+    fourth of another kind and it gets no card at all. Returns the core that is
+    left and the picks added; nothing changes when every loved film is covered.
+    """
+    matches: dict[int, list[Any]] = {}
+
+    def covered_by(i: int) -> set[str]:
+        """Loved films (ids) that card ``i`` names in its first reason."""
+        if i not in matches:
+            title = channels.pool[i]
+            matches[i] = match_anchors(anchors, title.extra, [g.name for g in title.genres])
+        lead = lead_match(matches[i])
+        return {str(a["title_id"]) for a in lead.films} if lead else set()
+
+    core = list(core)
+    added: list[int] = []
+    wanted = [str(a["title_id"]) for a in anchors[:limit]]
+    for anchor, loved in zip(anchors[:limit], wanted, strict=True):
+        if any(loved in covered_by(i) for i in [*core, *added]):
+            continue
+        # Give up the last pick that is not itself the only card for a loved film.
+        victim = next(
+            (
+                i
+                for i in reversed(core)
+                if not any(
+                    w in covered_by(i)
+                    and not any(w in covered_by(j) for j in [*core, *added] if j != i)
+                    for w in wanted
+                )
+            ),
+            None,
+        )
+        if victim is None:
+            break
+        quotas.remove(victim)
+        taken = {*core, *added}
+        # Matching a card against every loved film is the slow part, so skip the
+        # many candidates that share nothing with this one.
+        links = anchor_feature_keys(anchor)
+        pick = next(
+            (
+                i
+                for i in order
+                if i not in taken
+                and channels.low_rated[i] == 0
+                and quotas.allows(i)
+                and not links.isdisjoint((channels.pool[i].extra or {}).get("feature_snapshot") or {})
+                and loved in covered_by(i)
+                and matches[i][0][0] >= LOVED_MIN_MATCH
+            ),
+            None,
+        )
+        if pick is None:
+            quotas.add(victim)
+            continue
+        core.remove(victim)
+        added.append(pick)
+        quotas.add(pick)
+    return core, added
 
 
 def _interleave(main: list[int], extra: list[int]) -> list[int]:
@@ -931,6 +1049,7 @@ def rank_titles(
     max_per_language: int | None = None,
     max_tv: int | None = None,
     taste_mix: TasteMix | None = None,
+    held_back: Collection[UUID] = (),
     with_reasons: bool = True,
 ) -> list[RankedItem]:
     """Rank candidate titles for one user.
@@ -941,14 +1060,18 @@ def rank_titles(
     2. MMR over the top of the list, with per-primary-genre, per-language,
        per-director, per-collection (franchise) and TV caps. Language and TV
        caps follow ``taste_mix`` (read from ``user_features`` when not given).
-    3. Exploration: well-rated, moderately relevant titles from genres the slate
+    3. Loved films no pick stands for get a card in place of the weakest picks
+       (``_cover_loved_films``).
+    4. Exploration: well-rated, moderately relevant titles from genres the slate
        doesn't cover yet, spread through the slate, under the same caps.
-    4. Backfill by score, still honouring every cap; if the catalog can't fill
+    5. Backfill by score, still honouring every cap; if the catalog can't fill
        the slate that way, the genre cap is raised one step at a time, the
        director cap only once the genre cap no longer binds, and the
        collection cap last of all.
 
-    Steps 2–4 are ``select_slate``.
+    Titles in ``held_back`` (sequels whose earlier film is still to watch, see
+    ``franchises.waiting_sequels``) only fill a slate nothing else can; so do
+    children's films for someone who has never liked one. Steps 2–5 are ``select_slate``.
     """
     if slate_size <= 0:
         return []
@@ -974,6 +1097,7 @@ def rank_titles(
         max_per_language=max_per_language,
         max_tv=max_tv,
         taste_mix=taste_mix,
+        held_back=held_back,
         with_reasons=with_reasons,
     )
 
@@ -993,9 +1117,10 @@ def select_slate(
     max_per_language: int | None = None,
     max_tv: int | None = None,
     taste_mix: TasteMix | None = None,
+    held_back: Collection[UUID] = (),
     with_reasons: bool = True,
 ) -> list[RankedItem]:
-    """Steps 2–4 of ``rank_titles`` over already-scored candidates.
+    """Steps 2–5 of ``rank_titles`` over already-scored candidates.
 
     ``max_per_language`` overrides the base language cap (each language still
     gets its taste-mix share if larger); ``max_tv`` replaces the TV cap
@@ -1020,10 +1145,16 @@ def select_slate(
     pool = channels.pool
     n = len(pool)
     unit = channels.unit
-    similarity = channels.similarity
     gems = channels.gems
     genres = channels.genres
     order = [int(i) for i in np.argsort(-scores, kind="stable")]
+
+    likes_kids_films = any(scoring_features.get(key, 0.0) > 0 for key in KIDS_GENRE_KEYS)
+    waiting = frozenset(
+        i
+        for i, title in enumerate(pool)
+        if title.id in held_back or (not likes_kids_films and made_for_kids(title))
+    )
 
     language_floor = language_cap_for(slate_size) if max_per_language is None else max_per_language
     quotas = _SlateQuotas(
@@ -1038,6 +1169,7 @@ def select_slate(
         language_caps=language_caps_for(mix, slate_size, base=language_floor),
         language_floor=language_floor,
         tv_cap=tv_cap_for_user(mix, slate_size) if max_tv is None else max_tv,
+        held_back=waiting,
     )
 
     slots = min(max(int(exploration_slots), 0), max(slate_size - 1, 0))
@@ -1055,15 +1187,32 @@ def select_slate(
             on_pick=lambda h: quotas.add(int(head[h])),
         )
     ]
-    chosen = set(core)
+    core, for_loved = _cover_loved_films(
+        core,
+        order,
+        channels=channels,
+        quotas=quotas,
+        anchors=list(memory.get("anchors") or []),
+        limit=round(slate_size * LOVED_SLATE_SHARE),
+    )
+    chosen = {*core, *for_loved}
 
     exploration: list[int] = []
+    # Only a genre the slate lacks is "beyond your usual picks"; the well-rated
+    # films that fill the remaining slots are ordinary picks and say so.
+    stretches: set[int] = set()
     if slots:
         window = order[slate_size : slate_size * 5]
+        typical = float(np.median(scores[core])) if core else 0.0
+        # A profile of mostly dislikes scores everything below zero: no floor then.
+        floor = EXPLORATION_MIN_FIT * typical if typical > 0 else -np.inf
         eligible = [
             i
             for i in window
-            if i not in chosen and float(pool[i].vote_average) >= EXPLORATION_MIN_VOTE
+            if i not in chosen
+            and scores[i] >= floor
+            and trusted_rating(float(pool[i].vote_average), getattr(pool[i], "vote_count", None))
+            >= EXPLORATION_MIN_VOTE
         ]
         # Genres the slate doesn't show yet first — that is what makes it exploration.
         fresh = [i for i in eligible if quotas.genre_counts[genres[i]] == 0]
@@ -1079,6 +1228,8 @@ def select_slate(
                 if not quotas.allows(i):
                     continue
                 exploration.append(i)
+                if distinct:
+                    stretches.add(i)
                 picked_genres.add(genre)
                 chosen.add(i)
                 quotas.add(i)
@@ -1090,7 +1241,7 @@ def select_slate(
     # that: a third film by one director, or a second sequel, is the last
     # resort, not a side effect of filling a genre.
     backfill: list[int] = []
-    need = slate_size - len(core) - len(exploration)
+    need = slate_size - len(core) - len(for_loved) - len(exploration)
     while need > 0 and len(chosen) < n:
         for i in order:
             if need <= 0:
@@ -1103,8 +1254,7 @@ def select_slate(
             need -= 1
         quotas.relax(slate_size)
 
-    final = _interleave(core + backfill, exploration)[:slate_size]
-    exploration_set = set(exploration)
+    final = _interleave(_interleave(core + backfill, for_loved), exploration)[:slate_size]
     # Only the strong tier (well rated AND less known than most of the
     # catalog) may say "hidden gem"; the best rated of those keep the label.
     gem_labelled = set(
@@ -1132,12 +1282,11 @@ def select_slate(
                 title_name=title_name,
                 title_extra=title.extra,
                 title_genres=[g.name for g in title.genres],
-                similarity=float(similarity[i]),
             )
             reasons = annotate_discovery_reasons(
                 reasons,
                 is_hidden_gem=i in gem_labelled,
-                is_exploration=i in exploration_set,
+                is_exploration=i in stretches,
                 vote_average=float(title.vote_average),
                 popularity=float(title.popularity),
                 title_name=title_name,

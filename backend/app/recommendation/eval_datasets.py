@@ -17,6 +17,7 @@ import csv
 import random
 import re
 from collections import defaultdict
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from uuid import UUID, uuid4
@@ -296,6 +297,22 @@ DISLIKE_RATING_THRESHOLD = 2.0
 PRODUCTION_CATALOG_SIZE = 4500
 
 
+def as_guests(dataset: Dataset, ratings: int) -> Dataset:
+    """The same users, each known only by their last ``ratings`` training ratings.
+
+    What ``/try`` and a new account look like: a handful of answers. Held-out
+    titles are unchanged; the dropped ratings are forgotten, so those titles
+    are candidates again.
+    """
+    users = [replace(user, train_events=user.train_events[-ratings:]) for user in dataset.users]
+    return replace(
+        dataset,
+        name=f"{dataset.name}-guest{ratings}",
+        users=users,
+        notes={**dataset.notes, "ratings_per_user": ratings},
+    )
+
+
 def load_movielens_tmdb_dataset(
     directory: str | Path,
     cache_path: str | Path,
@@ -329,9 +346,10 @@ def load_movielens_tmdb_dataset(
     Ratings of films TMDb has no details for are dropped (``notes`` says how many).
     """
     from app.application.catalog_ingest import tmdb_collection
-    from app.recommendation.pipeline import COLLECTION_KEY
+    from app.recommendation.franchises import COLLECTION_KEY
     from app.recommendation.tmdb_eval_cache import (
         STATUS_OK,
+        _parse_date,
         load_cache,
         read_movielens_links,
         signal_inputs_from_payload,
@@ -371,6 +389,7 @@ def load_movielens_tmdb_dataset(
                 vote_average=float(payload.get("vote_average") or 0.0),
                 vote_count=int(payload.get("vote_count") or 0),
                 year=inputs["release_year"],
+                released=_parse_date(payload.get("release_date")),
                 genre_names=tuple(inputs["genres"]),
             )
             title_by_tmdb[tmdb_id] = title
