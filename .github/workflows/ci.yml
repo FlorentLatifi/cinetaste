@@ -116,6 +116,20 @@ jobs:
   docker:
     name: Backend image builds
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: cinetaste
+          POSTGRES_PASSWORD: cinetaste
+          POSTGRES_DB: cinetaste_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cinetaste -d cinetaste_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -142,6 +156,22 @@ jobs:
           done
           curl -fsS http://localhost:8000/api/v1/health
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/api/v1/ready)" = "503"
+          docker rm -f api
+      # The way production starts it: the image's own command, one worker.
+      - name: Container migrates an empty database, then serves
+        run: |
+          docker run -d --name api --network host \
+            -e APP_ENV=test -e JWT_SECRET=ci-test-secret-key-at-least-32-characters-long \
+            -e DATABASE_URL=postgresql+asyncpg://cinetaste:cinetaste@localhost:5432/cinetaste_test \
+            -e WEB_CONCURRENCY=1 cinetaste-api:ci
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8000/api/v1/ready || true)
+            [ "$code" = "200" ] && break
+            sleep 1
+          done
+          docker logs api
+          curl -fsS http://localhost:8000/api/v1/ready | grep '"database":"ok"'
+          curl -fsSI http://localhost:8000/api/v1/health
           docker rm -f api
 
   frontend:
