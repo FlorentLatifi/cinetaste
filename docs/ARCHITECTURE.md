@@ -118,9 +118,25 @@ any scoring change. That is why Undo is a `clear` event rather than a delete.
    be filled, the language cap relaxes right after genre, and TV last.
    Reasons rotate themes: once a theme word has been named on three cards,
    later cards name another real shared theme instead.
+
+   Three more rules look at the slate the way a person does. **Franchise
+   order** (`recommendation/franchises.py`): a sequel waits until the earlier
+   films of its story are seen; a franchise of more than 12 films is a loose
+   series and has no order. The order needs every film of a franchise, not only
+   the candidates, so `application/story_cache.py` reads it once an hour.
+   **Children's films** wait too, unless the person likes a family or kids'
+   film. Both only fill a slate nothing else can (`_SlateQuotas.held_back`).
+   **Loved films**: when no pick stands for one of the person's most loved
+   films, a card that does replaces the weakest pick (`_cover_loved_films`, up
+   to a quarter of the slate, under the same caps). Exploration picks must score
+   at least half the median of the main picks and be well rated after allowing
+   for few votes (`trusted_rating`); only a genre the slate lacks is labelled
+   `discovery`.
 6. **Explanations** (`recommendation/explanations.py`) — templates fed only by
-   evidence that exists: shared director, shared keywords, shared tone, cited
-   anchor titles.
+   evidence that exists: shared director, cast, themes and tone, with the loved
+   film they come from. A second film is named only for what both share, no fact
+   is said twice on a card, and what is true of most films (American, English,
+   the decade) is never a reason. The genre is used only when nothing better is.
 
 ## Request path: `GET /recommendations/for-you`
 
@@ -128,7 +144,7 @@ any scoring change. That is why Undo is a `clear` event rather than a delete.
 auth (JWT) → profile row → cached slate? ──yes──▶ hydrate titles → respond
                               │no
                               ▼
-        excluded states → candidates (ANN + popular) → rank (thread)
+        excluded states → candidates (ANN + popular) → franchise order → rank (thread)
                               │
                               ▼
         cache slate (keyed by profile version) → log impressions → respond

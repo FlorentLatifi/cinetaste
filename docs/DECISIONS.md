@@ -4,6 +4,48 @@ Lightweight ADR-style log. Newest first.
 
 ---
 
+## 2026-12-23 — Better picks: story order, children's films, loved films, honest reasons
+
+### Decision
+* **Franchise order.** A sequel waits until the earlier films of its story are
+  seen (`waiting_sequels`). Seen means liked, disliked, rated or watched; saved or
+  passed over is not seen. Franchises of more than 12 films have no order. The
+  catalog's franchises are read once an hour (`application/story_cache.py`).
+* **Children's films** (a family cartoon, or Family as the main genre) wait until
+  the person likes a family or kids' film.
+* **Loved films.** If no pick stands for one of the person's most loved films, a
+  card that does replaces the weakest pick: up to a quarter of the slate, under
+  the same caps.
+* **Exploration** picks must score at least half the median main pick, and be well
+  rated once few votes are allowed for (100 prior votes at ★6.5; hidden gems use
+  the same rating). `discovery` is said only of a genre the slate lacks.
+* **Reasons.** Dropped: American, English, the decade, "the centre of your taste".
+  A fact is said once per card, two films are named only for what both share, and
+  TMDb's mood tags are not themes. Codes `similar_era` and `taste_similarity` are gone.
+
+### Rationale
+Real slates read during the December launch review offered adults children's films,
+Part III of stories never started, nothing at all for one of several loved films,
+and reasons true of most films. Offline (581 users, paired): sequels first
+75% → 0% of slates, unasked children's films 42% → 0% of newcomers' slates,
+loved films named 82% → 93%. Recall, NDCG and MRR do not change measurably
+([EVALUATION.md](EVALUATION.md#better-picks-what-a-person-notices-december-2026)).
+
+### Rejected alternatives
+* **Fetching the first film when only a sequel is a candidate** — about 24 more
+  films per request for no measurable gain.
+* **Hard filters** — held-back films still fill a slate nothing else can; an empty
+  slot is worse than a sequel.
+* **"Family" as the test for a children's film** — TMDb also puts it on *Home Alone*
+  and *It's a Wonderful Life*.
+
+### Status
+Active. Someone who saw a first film but never told us is offered it instead of the
+sequel; *Seen it* on the card fixes that. Watch the negative-action rate
+in `engagement_report`.
+
+---
+
 ## 2026-11-22 — Low-rating penalty on (0.3)
 
 ### Decision

@@ -87,6 +87,19 @@ scores acceptably on accuracy and is useless as a product:
   catalog); `gem_famous_share` — share of labels on the catalog's most-voted
   10% (a famous film called a hidden gem).
 
+**What a person notices**, per slate (`_slate_checks`)
+
+* `loved_named` — share of the person's most loved films (up to a quarter of the
+  slate) that at least one card names in a reason.
+* `sequel_first` — share of slates with a sequel whose earlier film is in the
+  catalog and not seen.
+* `kids_unasked` — share of slates with a children's film, among people with no
+  positive family or kids taste.
+* `filler_reasons` — share of reasons that say nothing specific (only a genre, a
+  country, a decade); `reasons_per_card` — how many reasons a card carries.
+* `explore_rank` — where picks labelled `discovery` sit in the person's full
+  ranking of the catalog (0 = top).
+
 ## Results: real ratings with real metadata (November 2026)
 
 MovieLens ratings joined to TMDb through `links.csv`; title features built by
@@ -309,6 +322,54 @@ novelty, `quality=0.1` (0.280) has more recall than `warm_popularity=0.05`
 (0.278): 0.067 vs 0.061, with AUC 0.726 vs 0.653; `quality=0.2` vs
 `warm_popularity=0.1` at ~0.20 novelty: 0.078 vs 0.071. Ranking films people
 rate well is a better prior than ranking films people know.
+
+### Better picks: what a person notices (December 2026)
+
+**Shipped 2026-12-23 — franchise order, children's films, loved films, honest reasons.**
+No weight changed. These rules are about picks that look wrong to a person even
+when recall is fine, so they needed measures of their own (*What a person
+notices*, under [Metrics](#metrics)). Same 581 users, catalog and k=20, paired
+user by user, on a TMDb snapshot fetched 2026-12-23; both sides are judged by the
+same measuring code. *Newcomer* is `--guest 5`: everyone known only by their last
+five ratings, which is what `/try` and a new account look like.
+
+| production | full history: before → after | paired Δ | newcomer: before → after | paired Δ |
+|---|---|---|---|---|
+| recall@20 | 0.065 → 0.068 | +0.0032 [−0.0012, +0.0086] | 0.041 → 0.040 | −0.0013 [−0.0043, +0.0018] |
+| ndcg@20 | 0.055 → 0.056 | +0.0005 [−0.0023, +0.0033] | 0.036 → 0.034 | −0.0024 [−0.0065, +0.0015] |
+| mrr | 0.134 → 0.135 | +0.0005 [−0.0070, +0.0081] | 0.098 → 0.091 | −0.0077 [−0.0191, +0.0030] |
+| hit_rate@20 | 0.434 → 0.439 | +0.0052 [−0.0155, +0.0259] | 0.267 → 0.262 | −0.0052 [−0.0258, +0.0172] |
+| novelty | 0.311 → 0.305 | −0.0057 [−0.0087, −0.0027] | 0.395 → 0.389 | −0.0064 [−0.0097, −0.0032] |
+| dislike_recall@20 | 0.006 → 0.008 | +0.0018 [−0.0015, +0.0063] | 0.013 → 0.011 | −0.0021 [−0.0051, +0.0000] |
+| like_dislike_auc | 0.753 → 0.752 | −0.0003 [−0.0021, +0.0017] | 0.701 → 0.702 | +0.0003 [−0.0008, +0.0020] |
+| loved_named | 0.82 → 0.93 | +0.115 [+0.102, +0.128] | 0.99 → 0.99 | +0.006 [+0.002, +0.010] |
+| sequel_first | 0.75 → 0.00 | −0.749 [−0.785, −0.713] | 0.69 → 0.00 | −0.692 [−0.728, −0.656] |
+| kids_unasked | 0.19 → 0.00 | −0.189 [−0.252, −0.132] | 0.42 → 0.00 | −0.424 [−0.471, −0.375] |
+| filler_reasons | 0.03 → 0.01 | −0.026 [−0.029, −0.023] | 0.22 → 0.10 | −0.120 [−0.128, −0.113] |
+| reasons_per_card | 2.99 → 2.81 | −0.183 [−0.200, −0.166] | 2.87 → 1.99 | −0.880 [−0.908, −0.851] |
+
+* **Accuracy does not move.** Every interval for recall, NDCG, MRR, hit rate and
+  held-out dislikes includes zero, in both groups. These rules are not a gain in
+  finding held-out films, and the newcomer averages lean slightly down. Novelty
+  falls a little for both (−0.006).
+* **A sequel before its first film** was on 75% of slates (69% for
+  newcomers) and is now on none. MovieLens overstates it: people rate only part
+  of what they have seen.
+* **Children's films nobody asked for** were on 42% of slates of newcomers
+  with no liked family film, now none.
+* **Loved films:** 93% of a person's most loved films are now named on a card,
+  from 82%. Without the coverage step it would be 84%.
+* **Fewer, better reasons:** a newcomer's card has 2.0 reasons instead of 2.9;
+  the ones that went said "American", "English", the decade, or the same fact twice.
+* **The exploration floor (`EXPLORATION_MIN_FIT`) rarely binds.** 0, 0.5 and 0.7
+  give almost the same slates here. It stays as a guard for thin catalogs, not
+  because it was shown to help.
+* **Rejected: fetching a missing first film.** When only a sequel is among the
+  candidates, the first film could be fetched too: about 24 more films per
+  request for no measurable gain.
+
+One ranking takes 2–5 ms longer (28 → 33 ms for a full history, 21 → 23 ms for a
+newcomer, on a laptop).
 
 ### Weight changes
 
@@ -604,6 +665,8 @@ python -m app.scripts.evaluate_recommender --dataset movielens-tmdb --path $ML -
     --only-variants --sweep quality=0.05,0.1
 python -m app.scripts.evaluate_recommender --dataset movielens-tmdb --path $ML -k 20 --users 0 \
     --catalog-size 0 --only-variants --sweep quality=0.05,0.1
+
+#    A newcomer instead of a long history: add --guest 5 to any of these.
 
 # 6. A ranking change against master, paired user by user: the same command
 #    on each side, --json on master, --against on the branch. Strategies are
