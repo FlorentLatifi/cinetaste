@@ -44,7 +44,7 @@ python -c "import secrets; print(secrets.token_urlsafe(48))"
 CREATE EXTENSION IF NOT EXISTS vector;
 ```
 
-Migrations run automatically via `entrypoint.sh` (`alembic upgrade head`), including the **HNSW** index on `titles.embedding` for ANN candidate generation.
+Migrations run automatically at start (`entrypoint.sh` → `app.scripts.serve` → `alembic upgrade head`), including the **HNSW** index on `titles.embedding` for ANN candidate generation.
 
 After a large catalog ingest, optional (usually automatic on first queries):
 
@@ -54,7 +54,7 @@ SELECT indexname FROM pg_indexes WHERE tablename = 'titles' AND indexname LIKE '
 ```
 
 6. Liveness: `https://<api-host>/api/v1/health` (process up)  
-7. Readiness: `https://<api-host>/api/v1/ready` — returns **503** if DB (or Redis in production) is down; use this for load balancers  
+7. Readiness: `https://<api-host>/api/v1/ready` — returns **503** if the database is down. For people and the Uptime workflow. Point platform health checks at `/health`: a probe on `/ready` takes the whole API out when the database hiccups, and keeps a scale-to-zero database awake  
 
 ### Where to watch
 
@@ -571,7 +571,7 @@ Ensure `CORS_ORIGINS` in `.env.staging` includes `http://localhost:5173` (and an
 
 ### 9b. Seed / migrate
 
-Migrations run on API start (`entrypoint.sh` → `alembic upgrade head`).
+Migrations run on API start (`entrypoint.sh` → `app.scripts.serve`).
 
 Optional catalog (with `TMDB_API_KEY` set):
 
