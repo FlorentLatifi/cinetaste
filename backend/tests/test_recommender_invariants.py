@@ -274,7 +274,7 @@ def _mixed_catalog() -> list[FakeTitle]:
     ]
 
 
-def test_exploration_respects_slot_count_and_is_labelled() -> None:
+def test_nothing_is_called_a_stretch_when_every_genre_is_already_shown() -> None:
     catalog = _mixed_catalog()
     drama_fans = [t for t in catalog if t.name.startswith("Drama")][:4]
     vector, features = _profile_from(drama_fans)
@@ -290,8 +290,11 @@ def test_exploration_respects_slot_count_and_is_labelled() -> None:
     exploration = [
         i for i, r in enumerate(ranked) if any(reason.code == "discovery" for reason in r.reasons)
     ]
-    assert 1 <= len(exploration) <= 3
-    assert 0 not in exploration  # the first card is always the best match
+    assert len(ranked) == 20
+    # The main picks already show every genre here, so nothing is a stretch
+    # (test_better_picks covers a slate that does have one).
+    assert exploration == []
+    assert ranked[0].score == max(r.score for r in ranked)  # the first card is the best match
 
 
 def test_dislike_heavy_user_is_treated_as_cold_start() -> None:
@@ -365,7 +368,6 @@ def _reasons_for(anchor: dict) -> list:
         title_name="Candidate",
         title_extra={"feature_snapshot": candidate},
         title_genres=["Thriller"],
-        similarity=0.5,
     )
 
 
@@ -392,7 +394,6 @@ def test_explanations_do_not_claim_unmodelled_pacing() -> None:
         title_name="Satire",
         title_extra={"feature_snapshot": candidate},
         title_genres=["Comedy"],
-        similarity=0.4,
     )
     assert reasons
     assert not any("pacing" in r.message for r in reasons)

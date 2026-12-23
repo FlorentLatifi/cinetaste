@@ -419,6 +419,10 @@ HISTORY_VISIBLE_STATES: frozenset[str] = frozenset(
     }
 )
 
+# States that mean the person has seen the title (a watchlisted or passed-over
+# film is not seen). Decides which film of a franchise comes next.
+SEEN_STATES: frozenset[str] = frozenset({"like", "dislike", "rated", "watched"})
+
 # Human labels for UserTitleState.state values (not always 1:1 with event_type).
 STATE_LABELS: dict[str, str] = {
     "like": "Liked",

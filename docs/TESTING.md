@@ -4,14 +4,14 @@ Three layers, each answering a different question.
 
 | Layer | Count | Question | Needs |
 |---|---|---|---|
-| Unit — backend (`backend/tests/*.py`) | 504 | Is the logic right? | nothing |
+| Unit — backend (`backend/tests/*.py`) | 528 | Is the logic right? | nothing |
 | Unit — frontend (`frontend/src/**/*.test.ts`) | 164 | Do the pure functions hold? | nothing |
-| Integration (`backend/tests/integration/`) | 101 | Do the API, migrations and database agree? | Postgres + pgvector |
+| Integration (`backend/tests/integration/`) | 103 | Do the API, migrations and database agree? | Postgres + pgvector |
 | End-to-end (`frontend/e2e/`) | 79 | Does the app work in a browser, accessibly? | built SPA |
 
 ## Coverage
 
-Backend 89% (88.7% in a full run, unit + integration), gated in CI two ways: `--cov-fail-under=80` on the total, and
+Backend 90% (89.8% in a full run, unit + integration), gated in CI two ways: `--cov-fail-under=80` on the total, and
 `backend/tools/coverage_gate.py` on each package, because a total is easy to
 hold up with well-covered trivia while ranking and taste quietly rot.
 
@@ -93,6 +93,7 @@ uses; a re-implementation would measure the re-implementation.
 |---|---|
 | Signal policy, tiers, decay, undo | `test_taste_signals.py`, `test_recommender_invariants.py` |
 | Profile building, ranking, diversity, explanations | `test_recommender_invariants.py`, `test_recommendation_pipeline.py`, `test_explanations.py` |
+| What a person notices: franchise order, children's films, loved films, honest reasons | `test_better_picks.py`, `test_story_cache.py`, `integration/test_franchise_order.py` |
 | Features and content vectors | `test_embeddings_and_rank.py` |
 | Metrics and evaluation | `test_metrics_and_evaluation.py` |
 | Auth, reset tokens, refresh families | `test_auth_account.py`, `test_refresh_families.py`, `test_security.py` |

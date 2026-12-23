@@ -169,7 +169,6 @@ def test_explain_prefers_director_over_genre() -> None:
         user_features=user_features,
         title_extra={"feature_snapshot": title_features},
         title_genres=["Thriller"],
-        similarity=0.7,
         explain_memory={
             "anchors": [
                 {

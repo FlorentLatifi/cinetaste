@@ -19,6 +19,7 @@ from app.application.history_cursor import (
     encode_history_cursor,
 )
 from app.application.popular_pool import PopularPool, candidate_query
+from app.application.story_cache import get_stories
 from app.application.taste_service import load_profile_titles
 from app.core.config import Settings
 from app.core.timing import phase
@@ -31,6 +32,8 @@ from app.domain.exceptions import AppError
 from app.domain.taste_signals import (
     FEED_EXCLUDE_STATES,
     HISTORY_VISIBLE_STATES,
+    SEEN_STATES,
+    STATE_FROM_EVENT,
     effective_title_signals,
     resolve_title_state,
     weight_for,
@@ -44,6 +47,7 @@ from app.infrastructure.db.models.interaction import (
 )
 from app.infrastructure.db.models.taste import TasteProfile
 from app.recommendation.explanations import Reason, strip_explain_memory
+from app.recommendation.franchises import waiting_sequels
 from app.recommendation.mix import read_taste_mix
 from app.recommendation.pipeline import RankedItem, rank_titles
 from app.recommendation.profile import build_profile
@@ -185,23 +189,23 @@ class RecommendationService:
             except Exception:
                 logger.warning("slate_cache_payload_invalid key=%s", cache_key, exc_info=True)
 
-        exclude_ids = set(
-            (
-                await self._session.scalars(
-                    select(UserTitleState.title_id).where(
-                        UserTitleState.user_id == user_id,
-                        UserTitleState.state.in_(list(FEED_EXCLUDE_STATES)),
-                    )
+        states: dict[UUID, str] = {
+            title_id: state
+            for title_id, state in await self._session.execute(
+                select(UserTitleState.title_id, UserTitleState.state).where(
+                    UserTitleState.user_id == user_id,
+                    UserTitleState.state.in_(list(FEED_EXCLUDE_STATES)),
                 )
-            ).all()
-        )
+            )
+        }
 
         user_vector = list(profile.vector) if profile is not None and profile.vector is not None else None
         raw_features = dict(profile.features) if profile and profile.features else {}
         titles, ranked = await self._rank_for_profile(
             user_vector=user_vector,
             raw_features=raw_features,
-            exclude_ids=exclude_ids,
+            exclude_ids=set(states),
+            seen_ids={title_id for title_id, state in states.items() if state in SEEN_STATES},
             slate_size=slate_size,
             who=str(user_id),
         )
@@ -232,12 +236,15 @@ class RecommendationService:
         user_vector: list[float] | None,
         raw_features: dict[str, Any],
         exclude_ids: set[UUID],
+        seen_ids: set[UUID],
         slate_size: int,
         who: str,
         max_tv: int | None = None,
     ) -> tuple[list[Title], list[RankedItem]]:
         """Candidates + ranking for one taste profile, stored or not.
 
+        ``seen_ids`` are the excluded titles the person has seen, as opposed to
+        passed over: only those move a franchise on to its next film.
         ``max_tv=0`` keeps TV out of the slate unless films cannot fill it.
         """
         # Read before stripping: the language/TV caps follow the stored mix.
@@ -257,6 +264,9 @@ class RecommendationService:
                 len(titles),
             )
 
+        with phase("stories"):
+            held_back = waiting_sequels(titles, await get_stories(self._session), seen_ids)
+
         # Ranking is CPU work (numpy + Python); keep it off the event loop.
         with phase("rank"):
             ranked = await to_thread.run_sync(
@@ -271,6 +281,7 @@ class RecommendationService:
                     exploration_slots=self._settings.rec_exploration_slots,
                     explain_memory=explain_memory,
                     taste_mix=mix,
+                    held_back=held_back,
                     max_tv=max_tv,
                 )
             )
@@ -306,6 +317,7 @@ class RecommendationService:
             # Every card the guest answered, "haven't seen" included: they have
             # just been shown it and passed.
             exclude_ids={title_id for title_id, _event in reactions},
+            seen_ids={t for t, event in dict(reactions).items() if STATE_FROM_EVENT.get(event) in SEEN_STATES},
             slate_size=limit,
             who="guest",
             # The guest page promises films; series only if films run out.

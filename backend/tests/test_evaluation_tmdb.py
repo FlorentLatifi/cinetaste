@@ -23,7 +23,8 @@ from app.recommendation.evaluation import (
     rating_count_strategy,
     run_evaluation,
 )
-from app.recommendation.pipeline import CATALOG_PERCENTILES_KEY, COLLECTION_KEY, MAX_GEM_LABELS
+from app.recommendation.franchises import COLLECTION_KEY
+from app.recommendation.pipeline import CATALOG_PERCENTILES_KEY, MAX_GEM_LABELS
 
 
 def _payload(tmdb_id: int, *, director: str, votes: int, genre: str) -> dict[str, Any]:

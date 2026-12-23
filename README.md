@@ -25,7 +25,8 @@ rating, ranks a catalog against it, keeps the slate varied, and says why.
 |---|---|
 | **Low-friction onboarding** | Rate a curated deck of recognisable titles on a four-step scale (Didn't like it · It was ok · Really liked it · Loved it). A poster you leave alone counts as "haven't seen it" and costs nothing. |
 | **A taste profile, not a genre checkbox** | Every rating moves weights over genres, keywords, directors, writers, cast, tone, decade, language and country. |
-| **Explained recommendations** | Every card carries reasons built from real evidence — a shared director, shared themes, a tone you keep rating highly. |
+| **Explained recommendations** | Every card carries reasons built from real evidence — a shared director, shared themes, a tone you keep rating highly. Nothing that is true of most films, and nothing said twice. |
+| **Sensible picks** | A sequel waits until you have seen the films before it, children's films wait until you like one, and each of your most loved films gets a pick of its own where the catalog has a match. |
 | **Discovery on purpose** | Diversity control, per-genre, per-director and per-franchise caps, language and TV caps sized to your own mix, exploration slots and hidden gems (well-rated titles less known than most of the catalog). |
 | **You can inspect and undo it** | The Taste tab in Account shows the signals learned, History lists every action, Undo reverses one, and the taste snapshot exports as JSON. |
 | **Where to watch** | Streaming, rent and buy options per region (TMDb/JustWatch). |
@@ -49,7 +50,7 @@ rating ──▶ interaction_events (append-only)
    score = 0.2·cosine + 0.6·feature overlap − 0.5·penalty + hidden-gem + cold-start prior
              │
              ▼
-   MMR (λ=0.8) ──▶ caps: genre 40%, director 10%, franchise 5% ──▶ exploration slots ──▶ reasons
+   MMR (λ=0.8) ──▶ caps: genre 40%, director 10%, franchise 5% ──▶ loved films covered ──▶ exploration slots ──▶ reasons
 ```
 
 **Two representations, on purpose.** The sparse feature map is interpretable, so

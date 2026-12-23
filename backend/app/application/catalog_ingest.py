@@ -69,7 +69,8 @@ from app.infrastructure.db.models.catalog import (
 )
 from app.infrastructure.tmdb.client import TmdbClient
 from app.recommendation.embeddings import PersonSignal, build_title_signals
-from app.recommendation.pipeline import CATALOG_PERCENTILES_KEY, COLLECTION_KEY
+from app.recommendation.franchises import COLLECTION_KEY
+from app.recommendation.pipeline import CATALOG_PERCENTILES_KEY
 
 logger = logging.getLogger(__name__)
 

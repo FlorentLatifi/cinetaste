@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 import zlib
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 from uuid import UUID
@@ -110,7 +110,7 @@ def _pretty_label(raw: str) -> str:
 # phrases here are proper nouns in any keyword they appear in, so they get
 # their capitals back; everything else stays lowercase, as a theme should.
 _KEYWORD_ACRONYMS = frozenset(
-    "nasa fbi cia nypd lapd kgb mi6 nsa usa uk ussr un nazi ufo ai cgi lgbt wwi wwii ira".split()
+    "nasa fbi cia nypd lapd kgb mi6 nsa usa uk ussr un ufo ai cgi lgbt wwi wwii ira dc".split()
 )
 _KEYWORD_PROPER_PHRASES: dict[str, str] = {
     "new york": "New York",
@@ -151,14 +151,24 @@ _KEYWORD_PROPER_WORDS = frozenset(
     miami detroit alaska hawaii manhattan brooklyn hollywood washington vatican
     christmas halloween easter thanksgiving hanukkah bible christian christianity jesus
     god buddhist buddhism islam muslim jewish catholic shakespeare dracula frankenstein
-    sherlock holmes batman superman marvel dc
+    sherlock holmes batman superman marvel nazi
     """.split()
 )
+
+
+def _place_name(raw: str) -> str:
+    return " ".join(
+        w.upper() if w in _KEYWORD_ACRONYMS else w.capitalize() for w in raw.lower().split()
+    )
 
 
 def _keyword_label(raw: str) -> str:
     """A keyword as a reader expects it: themes lowercase, proper nouns capitalised."""
     text = _pretty_label(raw)
+    # "new orleans, louisiana": TMDb writes places as "city, region".
+    place, comma, region = text.partition(", ")
+    if comma:
+        return f"{_place_name(place)}, {_place_name(region)}"
     low = text.lower()
     if low in _KEYWORD_PROPER_PHRASES:
         return _KEYWORD_PROPER_PHRASES[low]
@@ -195,9 +205,40 @@ _NUMERIC_KEYWORD_RE = re.compile(
 )
 
 
+# TMDb also tags how viewers felt ("appreciative", "frightened") and how a film
+# was made. True, but not a theme anyone would name as the link between two films.
+# Wording only: ranking still sees every keyword.
+_NOT_A_THEME = frozenset(
+    """
+    absurd admiring adoring aggressive ambiguous ambivalent amused angry antagonistic anxious
+    apathetic appreciative approving arrogant assertive audacious awestruck baffled bewildered
+    biting bold callous candid casual cautionary celebratory cheerful clinical comforting
+    commanding compassionate complex complicated conceited condescending critical curious cynical
+    defiant depressing desperate detached didactic dignified direct disapproving disgusted
+    disheartening disrespectful distressing disturbed doubtful dramatic dreary dubious earnest
+    ecstatic egotistical empathetic enchant enthusiastic euphoric excited exhilarated explosive
+    exuberant factual familiar farcical foreboding forceful frantic frightened frustrated
+    ghoulish gloomy grand harsh haunting hilarious honest hopeful hopeless horrified
+    impassioned incredulous indifferent inflammatory informative inspirational intense intimate
+    introspective ironic irreverent joyful joyous lighthearted loving macabre malicious
+    meditative melodramatic mischievous modest mysterious nervous nostalgic ominous optimistic
+    ornate passionate pessimistic philosophical playful powerful pretentious provocative
+    questioning reflective relaxed ridiculous romantic sarcastic scathing sentimental serene
+    serious shocking sincere sinister straightforward suspenseful suspicious sympathetic taunting
+    tense thoughtful tragic understated urgent vibrant whimsical wistful witty wonder zealous
+    cartoon comedy family fantasy romance
+    """.split()
+) | {"3d animation", "action hero", "black and white", "family relationships", "stop motion"}
+
+
 def _is_thread_keyword(keyword: str) -> bool:
-    k = keyword.strip()
-    return bool(k) and not _NUMERIC_KEYWORD_RE.match(k)
+    k = keyword.strip().lower()
+    return (
+        bool(k)
+        and k not in _NOT_A_THEME
+        and not k.startswith("based on ")
+        and not _NUMERIC_KEYWORD_RE.match(k)
+    )
 
 
 # TMDb genre (lowercased) -> (plural noun phrase, adjective/label).
@@ -413,6 +454,93 @@ def _overlap_score(overlap: dict[str, list[str]]) -> float:
     )
 
 
+def anchor_feature_keys(anchor: Mapping[str, Any]) -> set[str]:
+    """The feature keys that can link a loved film to a title (genre alone cannot)."""
+    return {
+        f"{prefix}{name}"
+        for field_name, prefix in (
+            ("directors", "person:director:"),
+            ("cast", "person:cast:"),
+            ("writers", "person:writer:"),
+            ("tones", "tone:"),
+            ("keywords", "kw:"),
+        )
+        for name in anchor.get(field_name) or []
+    }
+
+
+# (match strength, anchor, what it shares with the title)
+AnchorMatch = tuple[float, dict[str, Any], dict[str, list[str]]]
+
+
+def match_anchors(
+    anchors: list[dict[str, Any]],
+    title_extra: dict[str, Any] | None,
+    title_genres: Sequence[str] = (),
+) -> list[AnchorMatch]:
+    """Loved films that share something specific with a title, strongest match first."""
+    features = _feature_snapshot(title_extra)
+    genres = set(_keys_with_prefix(features, "genre:")) or {g.lower() for g in title_genres}
+    shared_with_title = {
+        "directors": set(_keys_with_prefix(features, "person:director:")),
+        "cast": set(_keys_with_prefix(features, "person:cast:")),
+        "writers": set(_keys_with_prefix(features, "person:writer:")),
+        "tones": set(_keys_with_prefix(features, "tone:")),
+        "keywords": set(_keys_with_prefix(features, "kw:")),
+        "genres": genres,
+    }
+    matches: list[AnchorMatch] = []
+    for anchor in anchors:
+        weight = float(anchor.get("weight") or 0)
+        if weight < _ANCHOR_MIN_WEIGHT * 0.5:
+            continue
+        overlap = _anchor_overlap(anchor, **shared_with_title)
+        # A shared genre alone is not a reason to name a specific favorite.
+        if not any(overlap[k] for k in ("directors", "cast", "writers", "tones", "keywords")):
+            continue
+        matches.append((_overlap_score(overlap) * (0.6 + 0.4 * min(weight / 1.55, 1.0)), anchor, overlap))
+    matches.sort(key=lambda match: match[0], reverse=True)
+    return matches
+
+
+@dataclass(frozen=True, slots=True)
+class LeadMatch:
+    """What the first reason on a card says: which loved films, and why."""
+
+    films: list[dict[str, Any]]  # one or two anchors
+    overlap: dict[str, list[str]]  # what the title shares with *every* film named
+    director: str | None = None
+
+
+def lead_match(matches: list[AnchorMatch]) -> LeadMatch | None:
+    """The loved films the first reason names (at most two); None when nothing matches.
+
+    Ranking asks the same question ("which loved film does this card name?"),
+    so a slate that covers every loved film also says so on the cards.
+    """
+    if not matches:
+        return None
+    top = matches[:3]
+    by_director: dict[str, dict[str, dict[str, Any]]] = {}
+    for _score, anchor, overlap in top:
+        for director in overlap["directors"]:
+            by_director.setdefault(director, {}).setdefault(str(anchor.get("name")), anchor)
+    best_score, best, shared = top[0]
+    if by_director:
+        director, films = max(by_director.items(), key=lambda kv: len(kv[1]))
+        return LeadMatch(list(films.values())[:2], shared, director)
+
+    for score, anchor, overlap in top[1:]:
+        if score < best_score * 0.45 or anchor.get("name") == best.get("name"):
+            continue
+        # Name a second film only for what both share with the title: "you liked
+        # A and B, and this one shares X" has to be true of B as well.
+        common = {k: [v for v in values if v in overlap[k]] for k, values in shared.items()}
+        if any(common[k] for k in ("cast", "writers", "tones", "keywords")):
+            return LeadMatch([best, anchor], common)
+    return LeadMatch([best], shared)
+
+
 def _tone_phrase(tones: list[str]) -> str:
     labels = [_TONE_LABELS.get(t, _pretty_label(t)) for t in tones[:3]]
     return _join_names(labels, limit=3)
@@ -470,7 +598,6 @@ def build_reasons(
     title_name: str | None,
     title_extra: dict[str, Any] | None,
     title_genres: list[str],
-    similarity: float,
     max_reasons: int = 3,
     overused_keywords: frozenset[str] = frozenset(),
 ) -> list[Reason]:
@@ -500,36 +627,7 @@ def build_reasons(
     def _who(raw: str) -> str:
         return _pretty_person(raw, book.get(raw.lower()))
 
-    cand_directors = set(_keys_with_prefix(title_features, "person:director:"))
-    cand_cast = set(_keys_with_prefix(title_features, "person:cast:"))
-    cand_writers = set(_keys_with_prefix(title_features, "person:writer:"))
-    cand_tones = set(_keys_with_prefix(title_features, "tone:"))
-    cand_keywords = set(_keys_with_prefix(title_features, "kw:"))
-    cand_genres = set(_keys_with_prefix(title_features, "genre:"))
-    if not cand_genres and title_genres:
-        cand_genres = {g.lower() for g in title_genres}
-
-    # Score anchors by shared creative DNA with the candidate.
-    ranked_anchors: list[tuple[float, dict[str, Any], dict[str, list[str]]]] = []
-    for anchor in anchors:
-        if float(anchor.get("weight") or 0) < _ANCHOR_MIN_WEIGHT * 0.5:
-            continue
-        overlap = _anchor_overlap(
-            anchor,
-            directors=cand_directors,
-            cast=cand_cast,
-            writers=cand_writers,
-            tones=cand_tones,
-            keywords=cand_keywords,
-            genres=cand_genres,
-        )
-        # A shared genre alone is not a reason to name a specific favorite.
-        if not any(overlap[k] for k in ("directors", "cast", "writers", "tones", "keywords")):
-            continue
-        score = _overlap_score(overlap) * (0.6 + 0.4 * min(float(anchor.get("weight") or 0) / 1.55, 1.0))
-        if score > 0:
-            ranked_anchors.append((score, anchor, overlap))
-    ranked_anchors.sort(key=lambda x: x[0], reverse=True)
+    matches = match_anchors(anchors, title_extra, title_genres)
 
     reasons: list[Reason] = []
     used_codes: set[str] = set()
@@ -543,19 +641,22 @@ def build_reasons(
         reasons.append(reason)
         used_codes.add(reason.code)
 
-    # --- 1) "Because you rated X and Y highly (...)" ---
-    if ranked_anchors:
-        top = ranked_anchors[:3]
-        # Prefer multi-title cite when same director/theme bridges several favorites
-        top_anchors = [anchor for _s, anchor, _o in top]
-        by_director: dict[str, list[str]] = {}
-        for _s, anchor, overlap in top:
-            for d in overlap["directors"]:
-                by_director.setdefault(d, []).append(str(anchor.get("name") or "a favorite"))
+    # Facts the card has already stated. A second reason has to add something:
+    # "themes like heist" followed by "Shares themes with X: heist" is one reason.
+    said: set[str] = set()
 
-        if by_director:
-            director, liked = max(by_director.items(), key=lambda kv: len(set(kv[1])))
-            liked_unique = list(dict.fromkeys(liked))[:2]
+    def _say(prefix: str, names: list[str]) -> None:
+        said.update(f"{prefix}{name}" for name in names)
+
+    # --- 1) "Because you rated X and Y highly (...)" ---
+    lead = lead_match(matches)
+    if lead is not None:
+        top = matches[:3]
+        top_anchors = [anchor for _s, anchor, _o in top]
+        liked = [str(a.get("name") or "a favorite") for a in lead.films]
+
+        if lead.director is not None:
+            director = lead.director
             shared_kw: list[str] = []
             shared_tones: list[str] = []
             for _s, _anchor, overlap in top:
@@ -567,29 +668,31 @@ def build_reasons(
 
             if shared_tones:
                 echo = f"{_tone_phrase(shared_tones)} storytelling"
+                _say("tone:", shared_tones)
             elif shared_kw:
                 echo = f"a shared {_keyword_label(shared_kw[0])} theme"
+                _say("kw:", shared_kw[:1])
             else:
                 echo = ""
-            cite = _cite(top_anchors, liked_unique)
+            cite = _cite(top_anchors, liked)
             who = _who(director)
             # Vary the construction (stable per card) so a slate does not read as a template.
             style = _variant(f"{title_name}|{director}", 3)
             if style == 0:
                 tail = f", and {echo}" if echo else ""
-                lead = f"Because {cite}: same director, {who}{tail}"
+                text = f"Because {cite}: same director, {who}{tail}"
             elif style == 1:
                 tail = f", with {echo}" if echo else ""
-                lead = f"{cite[0].upper()}{cite[1:]}, and this is from the same director, {who}{tail}"
+                text = f"{cite[0].upper()}{cite[1:]}, and this is from the same director, {who}{tail}"
             else:
                 tail = f" ({echo})" if echo else ""
-                lead = f"{who} again: {cite}{tail}"
+                text = f"{who} again: {cite}{tail}"
             _add(
                 Reason(
                     code="because_you_liked",
-                    message=lead,
+                    message=text,
                     evidence={
-                        "liked_titles": liked_unique,
+                        "liked_titles": liked,
                         "directors": [director],
                         "keywords": shared_kw,
                         "tones": shared_tones,
@@ -598,43 +701,39 @@ def build_reasons(
             )
         else:
             # Multi-signal bridge without shared director
-            best_score, best_anchor, best_overlap = top[0]
-            second_names = [
-                str(a.get("name"))
-                for _s, a, o in top[1:3]
-                if _overlap_score(o) >= best_score * 0.45
-            ]
-            liked = [str(best_anchor.get("name") or "titles you love")] + second_names
-            liked = list(dict.fromkeys(liked))[:2]
-            link_bits: list[str] = []
-            if best_overlap["tones"]:
-                link_bits.append(_with_article(_tone_phrase(best_overlap["tones"][:2])) + " tone")
+            best_overlap = lead.overlap
+            # Each link: the words, and the facts they state.
+            links: list[tuple[str, str, list[str]]] = []
             cited_kw = _fresh_first(list(best_overlap["keywords"]), overused_keywords)[:2]
+            if best_overlap["tones"]:
+                tones = best_overlap["tones"][:2]
+                links.append((_with_article(_tone_phrase(tones)) + " tone", "tone:", tones))
             if cited_kw:
-                link_bits.append(
-                    "themes like " + ", ".join(_keyword_label(k) for k in cited_kw)
-                )
+                themes = ", ".join(_keyword_label(k) for k in cited_kw)
+                links.append((f"themes like {themes}", "kw:", cited_kw))
             if best_overlap["cast"]:
-                link_bits.append(f"cast in common ({_who(best_overlap['cast'][0])})")
+                actor = best_overlap["cast"][:1]
+                links.append((f"cast in common ({_who(actor[0])})", "person:cast:", actor))
             if best_overlap["writers"]:
-                link_bits.append(f"a writer in common ({_who(best_overlap['writers'][0])})")
-            if best_overlap["genres"] and len(link_bits) < 2:
-                link_bits.append(f"a shared {_genre_adjective(best_overlap['genres'][:1])} streak")
-            bridge = ", plus ".join(link_bits[:2])
+                writer = best_overlap["writers"][:1]
+                links.append((f"a writer in common ({_who(writer[0])})", "person:writer:", writer))
+            for _words, prefix, facts in links[:2]:
+                _say(prefix, facts)
+            bridge = ", plus ".join(words for words, _prefix, _facts in links[:2])
             cite = _cite(top_anchors, liked)
             if _variant(f"{title_name}|{liked[0]}", 2) == 0:
-                lead = f"Because {cite} — {bridge}"
+                text = f"Because {cite} — {bridge}"
             else:
-                lead = f"{cite[0].upper()}{cite[1:]}, and this one shares {bridge}"
+                text = f"{cite[0].upper()}{cite[1:]}, and this one shares {bridge}"
             _add(
                 Reason(
                     code="because_you_liked",
-                    message=lead,
+                    message=text,
                     evidence={
                         "liked_titles": liked,
                         "overlap": {k: v for k, v in best_overlap.items() if v},
                         # The themes the sentence names (a slate rotates them).
-                        "keywords": cited_kw if any("themes like" in b for b in link_bits[:2]) else [],
+                        "keywords": [k for k in cited_kw if f"kw:{k}" in said],
                     },
                 )
             )
@@ -647,10 +746,11 @@ def build_reasons(
         [
             k.split(":", 1)[1]
             for k, s in overlap_feats
-            if s > 0 and k.startswith("kw:") and _is_thread_keyword(k.split(":", 1)[1])
+            if s > 0 and k.startswith("kw:") and _is_thread_keyword(k.split(":", 1)[1]) and k not in said
         ],
         overused_keywords,
     )
+    tone_hits = [t for t in tone_hits if f"tone:{t}" not in said]
 
     if tone_hits and genre_hits and len(reasons) < max_reasons and any(
         _TONE_ECHOES_GENRE.get(t) not in set(genre_hits) for t in tone_hits
@@ -681,6 +781,8 @@ def build_reasons(
         # Only mention a theme that is an actual keyword on both sides.
         if complex_kw:
             extra = f" with {_keyword_label(complex_kw[0])}"
+            _say("kw:", complex_kw[:1])
+        _say("tone:", blend_tones[:2])
         msg = f"Strong match on {tone_bit} {genre_bit}{extra}".replace("  ", " ").strip()
         _add(
             Reason(
@@ -691,7 +793,11 @@ def build_reasons(
         )
 
     # --- 3) Shared tone (satirical, dark, whimsical, ...) ---
-    style_tones = [t for t in tone_hits if t in {"satirical", "dark", "comedic", "whimsical", "stylish", "tense"}]
+    style_tones = [
+        t
+        for t in tone_hits
+        if t in {"satirical", "dark", "comedic", "whimsical", "stylish", "tense"} and f"tone:{t}" not in said
+    ]
     if style_tones and len(reasons) < max_reasons:
         liked_style = [
             str(a.get("name"))
@@ -753,19 +859,30 @@ def build_reasons(
     cast_overlap = [
         k.split(":", 2)[-1]
         for k, s in overlap_feats
-        if s > 0 and k.startswith("person:cast:")
+        if s > 0 and k.startswith("person:cast:") and k not in said
     ]
     if cast_overlap and len(reasons) < max_reasons:
         name = _who(cast_overlap[0])
+        seen_in = [
+            str(a.get("name"))
+            for a in anchors
+            if cast_overlap[0] in (a.get("cast") or [])
+            and float(a.get("weight") or 0) >= _ANCHOR_MIN_WEIGHT
+        ][:2]
         _add(
             Reason(
                 code="similar_cast",
-                message=f"Features {name}, an actor you've responded well to before",
-                evidence={"cast": cast_overlap[:3]},
+                message=(
+                    f"With {name}, from {_join_names(seen_in)}"
+                    if seen_in
+                    else f"Features {name}, an actor you've responded well to before"
+                ),
+                evidence={"cast": cast_overlap[:3], "liked_titles": seen_in},
             )
         )
 
     # --- 5) Theme bridge naming favorites ---
+    kw_hits = [k for k in kw_hits if f"kw:{k}" not in said]
     if kw_hits and len(reasons) < max_reasons:
         theme_titles = [
             str(a.get("name"))
@@ -799,68 +916,52 @@ def build_reasons(
                 )
             )
 
-    # --- 6) Origin / era / language (only if still need slots) ---
-    # Each entry renders a hit into a phrase, or None when the code has no
-    # human name (then we say nothing rather than print a raw code).
-    def _origin(code: str) -> str | None:
-        adj = _COUNTRY_ADJECTIVES.get(code.upper())
-        return f"Part of the {adj} cinema you've been rewarding" if adj else None
+    # --- 6) A language or national cinema the person seeks out ---
+    # Never English or American: both are true of most of the catalog. No era
+    # reason either ("from the 2010s"), for the same reason. One such reason at
+    # most, and None when the code has no human name.
+    def _hits(prefix: str) -> list[str]:
+        return [k.split(":", 1)[1] for k, s in overlap_feats if s > 0 and k.startswith(prefix)]
 
-    def _language(code: str) -> str | None:
-        name = _LANGUAGE_NAMES.get(code.lower())
-        # "English-language" is true of nearly the whole catalog: not a reason.
-        if not name or code.lower() == "en":
-            return None
-        return f"A {name}-language pick, in a lane you already enjoy"
+    languages = [c for c in _hits("lang:") if c.lower() != "en" and c.lower() in _LANGUAGE_NAMES]
+    countries = [c for c in _hits("country:") if c.upper() != "US" and c.upper() in _COUNTRY_ADJECTIVES]
+    if len(reasons) < max_reasons and languages:
+        name = _LANGUAGE_NAMES[languages[0].lower()]
+        _add(
+            Reason(
+                code="similar_language",
+                message=f"In {name}, like other films you've enjoyed",
+                evidence={"similar_language": languages[:2]},
+            )
+        )
+    elif not reasons and countries:
+        adjective = _COUNTRY_ADJECTIVES[countries[0].upper()]
+        _add(
+            Reason(
+                code="similar_origin",
+                message=f"{adjective} cinema, like other films you've enjoyed",
+                evidence={"similar_origin": countries[:2]},
+            )
+        )
 
-    def _era(decade: str) -> str | None:
-        return f"From the {decade}s — an era that scores well for you" if decade.isdigit() else None
-
-    for prefix, code, render in (
-        ("country:", "similar_origin", _origin),
-        ("lang:", "similar_language", _language),
-        ("decade:", "similar_era", _era),
-    ):
-        if len(reasons) >= max_reasons:
-            break
-        hits = [k.split(":", 1)[1] for k, s in overlap_feats if s > 0 and k.startswith(prefix)]
-        message = next((m for m in (render(h) for h in hits) if m), None)
-        if not message:
-            continue
-        _add(Reason(code=code, message=message, evidence={code: hits[:2]}))
-
-    # --- 7) Genre only as last structural resort, still humanized ---
-    if len(reasons) < max_reasons and genre_hits:
+    # --- 7) Genre only when there is nothing better to say ---
+    if not reasons and genre_hits:
         liked_genre_titles = [
             str(a.get("name"))
             for a in anchors
-            if set(a.get("genres") or []) & set(genre_hits[:2])
+            if set(a.get("genres") or []) & set(genre_hits[:1])
             and float(a.get("weight") or 0) >= _ANCHOR_MIN_WEIGHT
         ][:2]
-        gphrase = _genre_adjective(genre_hits[:2])
-        if liked_genre_titles:
-            _add(
-                Reason(
-                    code="shared_genre",
-                    message=f"In the same {gphrase} vein as {_join_names(liked_genre_titles)}",
-                    evidence={"genres": genre_hits[:3], "liked_titles": liked_genre_titles},
-                )
-            )
-        else:
-            _add(
-                Reason(
-                    code="shared_genre",
-                    message=f"Fits the {gphrase} side of your taste",
-                    evidence={"genres": genre_hits[:3]},
-                )
-            )
-
-    if similarity >= 0.58 and len(reasons) < max_reasons:
+        genre = _genre_adjective(genre_hits[:1])
         _add(
             Reason(
-                code="taste_similarity",
-                message="Overall, this sits close to the center of your taste profile",
-                evidence={"similarity": round(similarity, 3)},
+                code="shared_genre",
+                message=(
+                    f"In the same {genre} vein as {_join_names(liked_genre_titles)}"
+                    if liked_genre_titles
+                    else f"Fits the {genre} side of your taste"
+                ),
+                evidence={"genres": genre_hits[:3], "liked_titles": liked_genre_titles},
             )
         )
 
