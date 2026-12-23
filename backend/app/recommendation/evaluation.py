@@ -28,7 +28,7 @@ import zlib
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from functools import cached_property
 from statistics import mean
 from typing import Any
@@ -38,15 +38,18 @@ import numpy as np
 
 from app.domain.taste_signals import EffectiveSignal, effective_title_signals
 from app.recommendation import metrics as M
+from app.recommendation.explanations import strip_explain_memory
+from app.recommendation.franchises import Stories, collection_of, story_order, waiting_sequels
 from app.recommendation.mix import snapshot_language, snapshot_media
 from app.recommendation.pipeline import (
     DEFAULT_WEIGHTS,
+    KIDS_GENRE_KEYS,
     CandidateChannels,
     RankedItem,
     RankingWeights,
     blend_scores,
     candidate_channels,
-    collection_of,
+    made_for_kids,
     primary_genre,
     select_slate,
 )
@@ -90,6 +93,8 @@ class EvalTitle:
     vote_average: float = 0.0
     vote_count: int = 0
     year: int | None = None
+    # Two parts of a story can share a year (The Matrix Reloaded / Revolutions).
+    released: date | None = None
     genre_names: tuple[str, ...] = ()
     # Ratings this title received in the training split (MovieLens). Feeds the
     # in-domain popularity baseline without leaking held-out ratings.
@@ -149,6 +154,15 @@ class Dataset:
         return {t.id: t for t in [*self.profile_only_titles, *self.titles]}
 
     @cached_property
+    def stories(self) -> Stories:
+        """Franchises in the catalog, in release order."""
+        return story_order(
+            (t.collection, t.released, t.id)
+            for t in self.titles
+            if t.collection is not None and t.released is not None
+        )
+
+    @cached_property
     def catalog_index(self) -> dict[UUID, int]:
         return {t.id: i for i, t in enumerate(self.titles)}
 
@@ -203,7 +217,8 @@ class _UserContext:
         }
         built = build_profile(signals.values(), titles)
         self.vector = built.vector
-        self.features = built.features
+        # With explain memory, as production stores it: reasons cite loved films.
+        self.features = built.features_with_memory()
         self.mix = built.mix
         self.seen = {event[0] for event in user.train_events}
 
@@ -313,6 +328,7 @@ class RankingStrategy:
             max_per_language=self.max_per_language,
             max_tv=self.max_tv,
             taste_mix=ctx.mix,
+            held_back=waiting_sequels(channels.pool, dataset.stories, ctx.seen),
             with_reasons=True,
         )
 
@@ -489,6 +505,45 @@ class EvaluationRun:
         return [row.get(name) for row in self.per_user[strategy]]
 
 
+# Reason codes that say nothing specific about the pick or the person.
+FILLER_REASON_CODES = frozenset(
+    {"similar_origin", "similar_era", "shared_genre", "taste_similarity", "genre_fit"}
+)
+
+
+def _slate_checks(
+    items: Sequence[RankedItem], user: EvalUser, dataset: Dataset, k: int
+) -> dict[str, float | None]:
+    """What a person would notice about a slate that recall cannot see.
+
+    * ``loved_named`` — share of the user's most loved films (up to a quarter
+      of the slate) that at least one card names in a reason.
+    * ``sequel_first`` — share of slates with a sequel whose earlier film is in
+      the catalog and unseen.
+    * ``kids_unasked`` — share of slates with a children's film for someone
+      with no positive family taste; None for everyone else.
+    * ``filler_reasons`` — share of reasons that are filler.
+    * ``reasons_per_card`` — how many reasons a card carries.
+    """
+    ctx = _context(user, dataset)
+    features, memory = strip_explain_memory(ctx.features)
+    loved = [str(a["name"]) for a in (memory.get("anchors") or [])[: max(k // 4, 1)]]
+    named = {n for item in items for r in item.reasons for n in r.evidence.get("liked_titles") or []}
+    codes = [r.code for item in items for r in item.reasons]
+    slate = [dataset.by_id[item.title_id] for item in items]
+
+    kids: float | None = None
+    if not any(features.get(key, 0.0) > 0 for key in KIDS_GENRE_KEYS):
+        kids = float(any(made_for_kids(t) for t in slate))
+    return {
+        "loved_named": sum(n in named for n in loved) / len(loved) if loved else None,
+        "sequel_first": float(bool(waiting_sequels(slate, dataset.stories, ctx.seen))),
+        "kids_unasked": kids,
+        "filler_reasons": sum(c in FILLER_REASON_CODES for c in codes) / len(codes) if codes else None,
+        "reasons_per_card": len(codes) / len(items) if items else None,
+    }
+
+
 def _gem_labelled(items: Sequence[Any]) -> list[UUID] | None:
     """Ids carrying the user-facing "hidden gem" reason; None if the strategy gives no reasons."""
     if not items or not isinstance(items[0], RankedItem):
@@ -561,6 +616,16 @@ def _user_row(
         row["like_dislike_auc"] = (
             M.pairwise_auc([-r for r in like], [-r for r in dislike]) if like and dislike else None
         )
+
+    ranked = [item for item in produced if isinstance(item, RankedItem)]
+    row |= dict.fromkeys(PERSON_COLUMNS)
+    if ranked:
+        row |= _slate_checks(ranked, user, dataset, k)
+
+    # Exploration picks: where the score puts them among all unseen titles.
+    explored = [i.title_id for i in ranked if any(r.code == "discovery" for r in i.reasons)]
+    if explored and rank_percentiles is not None:
+        row["explore_rank"] = mean(rank_percentiles(user, dataset, explored).values())
 
     # Hidden-gem labels: how many per slate, and how famous the labelled titles are.
     gems = _gem_labelled(produced)
@@ -710,6 +775,15 @@ SAFETY_COLUMNS = (
     "gem_labels",
     "gem_fame_pct",
     "gem_famous_share",
+)
+# What a person would notice (``_slate_checks``).
+PERSON_COLUMNS = (
+    "loved_named",
+    "sequel_first",
+    "kids_unasked",
+    "filler_reasons",
+    "reasons_per_card",
+    "explore_rank",
 )
 
 

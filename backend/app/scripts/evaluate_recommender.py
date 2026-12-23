@@ -16,6 +16,8 @@ and report paired deltas (95% bootstrap CI) against ``--baseline``:
     --variant caps_off:max_per_director=999,max_per_collection=999   # caps, too
     --only-variants                                  # skip the standard strategies
 
+``--guest 5`` measures a newcomer: every user known only by their last 5 ratings.
+
 A ranking change is measured against another code version the same way: run
 with ``--json master.json`` on ``master``, then on the branch with
 ``--against master.json`` for paired deltas of each strategy against its
@@ -35,6 +37,7 @@ from pathlib import Path
 
 from app.recommendation.eval_datasets import (
     PRODUCTION_CATALOG_SIZE,
+    as_guests,
     build_synthetic_dataset,
     load_movielens_dataset,
     load_movielens_tmdb_dataset,
@@ -44,6 +47,7 @@ from app.recommendation.evaluation import (
     BEYOND_COLUMNS,
     DEFAULT_K,
     DEFAULT_STRATEGIES,
+    PERSON_COLUMNS,
     SAFETY_COLUMNS,
     Strategy,
     format_deltas,
@@ -69,6 +73,7 @@ AGAINST_DELTA_METRICS = (
     "director_over_limit",
     "franchise_repeat",
     "gem_famous_share",
+    *PERSON_COLUMNS,
 )
 
 
@@ -114,6 +119,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("-k", type=int, default=DEFAULT_K, help="Slate size to score")
     parser.add_argument("--users", type=int, default=200, help="Users to sample; 0 = all")
+    parser.add_argument(
+        "--guest", type=int, metavar="N", help="Know each user only by their last N ratings"
+    )
     parser.add_argument("--titles", type=int, default=800)
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--sweep", action="append", help="weight=v1,v2,... on production")
@@ -149,6 +157,9 @@ def main(argv: list[str] | None = None) -> int:
             n_titles=args.titles, n_users=args.users or 200, seed=args.seed
         )
 
+    if args.guest:
+        dataset = as_guests(dataset, args.guest)
+
     strategies: dict[str, Strategy] = {}
     if not args.only_variants:
         strategies.update(DEFAULT_STRATEGIES)
@@ -180,6 +191,8 @@ def main(argv: list[str] | None = None) -> int:
     print(format_report(run.summary, k=args.k, columns=(*ACCURACY_COLUMNS, *BEYOND_COLUMNS)))
     print()
     print(format_report(run.summary, k=args.k, columns=SAFETY_COLUMNS))
+    print()
+    print(format_report(run.summary, k=args.k, columns=PERSON_COLUMNS))
 
     deltas = {}
     if args.baseline in run.per_user and len(run.per_user) > 1:

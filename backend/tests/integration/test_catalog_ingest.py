@@ -290,7 +290,7 @@ async def test_movie_collection_is_stored_and_survives_reingest_and_reembed(
     db_session: AsyncSession,
 ) -> None:
     """The franchise cap reads Title.extra["collection"]; ingest must keep it current."""
-    from app.recommendation.pipeline import COLLECTION_KEY, collection_of
+    from app.recommendation.franchises import COLLECTION_KEY, collection_of
     from app.scripts import reembed_catalog
 
     matrix = {"id": 2344, "name": "The Matrix Collection", "poster_path": "/m.jpg"}

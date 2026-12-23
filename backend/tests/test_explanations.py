@@ -83,7 +83,6 @@ def test_because_you_liked_same_director() -> None:
         title_name="Interstellar",
         title_extra={"feature_snapshot": candidate},
         title_genres=["Science Fiction", "Drama"],
-        similarity=0.72,
     )
     assert reasons
     primary = reasons[0]
@@ -115,7 +114,6 @@ def test_taste_blend_is_specific() -> None:
         title_name="Gone Girl",
         title_extra={"feature_snapshot": candidate},
         title_genres=["Thriller"],
-        similarity=0.6,
     )
     assert any(r.code == "taste_blend" for r in reasons)
     blend = next(r for r in reasons if r.code == "taste_blend")
@@ -149,7 +147,6 @@ def test_explain_wrapper_reads_memory_from_features() -> None:
         user_features=user,
         title_extra={"feature_snapshot": feats},
         title_genres=["Drama"],
-        similarity=0.7,
     )
     assert reasons
     assert all(r.message for r in reasons)
@@ -181,7 +178,6 @@ def _reasons(user, cand, *, anchors=None, genres=("Drama",), extra=None, name="C
         title_name=name,
         title_extra=title_extra,
         title_genres=list(genres),
-        similarity=0.3,
         max_reasons=6,
     )
 
@@ -272,8 +268,8 @@ def test_origin_and_language_use_names_not_codes() -> None:
     cand = {"country:US": 0.8, "country:KR": 0.8, "lang:ko": 0.85, "lang:en": 0.85}
     user = {"country:KR": 1.5, "country:US": 1.0, "lang:ko": 1.5, "lang:en": 1.0}
     text = _all_text(_reasons(user, cand))
-    assert "South Korean" in text or "American" in text
-    assert "Korean-language" in text
+    assert "In Korean" in text
+    assert "American" not in text  # true of most of the catalog, so not a reason
     assert "US cinema" not in text and "(ko)" not in text and "(en)" not in text
     # English is nearly every title, and an unmapped code has no name: neither is cited.
     text = _all_text(_reasons({"lang:en": 1.5, "country:ZZ": 1.5}, {"lang:en": 0.85, "country:ZZ": 0.8}))
@@ -450,7 +446,6 @@ def test_overused_themes_give_way_to_other_shared_themes() -> None:
         title_name="Candidate",
         title_extra={"feature_snapshot": cand},
         title_genres=["Science Fiction"],
-        similarity=0.3,
         max_reasons=6,
         overused_keywords=frozenset({"dystopia"}),
     )
@@ -464,7 +459,6 @@ def test_overused_themes_give_way_to_other_shared_themes() -> None:
         title_name="Candidate",
         title_extra={"feature_snapshot": {"kw:dystopia": 0.9}},
         title_genres=["Drama"],
-        similarity=0.3,
         max_reasons=6,
         overused_keywords=frozenset({"dystopia"}),
     )

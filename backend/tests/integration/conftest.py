@@ -99,6 +99,7 @@ def migrated_database() -> None:
 
 async def _reset_cache() -> None:
     from app.application.popular_pool import reset_popular_pool
+    from app.application.story_cache import reset_story_cache
     from app.core.concurrency import reset_guest_rank_gate
     from app.infrastructure.cache import reset_cache_for_tests
 
@@ -106,6 +107,7 @@ async def _reset_cache() -> None:
     # Process-wide state that outlives a request: the catalog was just truncated, so a
     # remembered popularity slice would be made of titles that no longer exist.
     reset_popular_pool()
+    reset_story_cache()
     reset_guest_rank_gate()
 
 
