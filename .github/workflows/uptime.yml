@@ -1,8 +1,8 @@
 name: Uptime
 
-# Two jobs in one: it tells you when the site is down, and the traffic keeps
-# Render's free tier from sleeping — which otherwise makes the first visitor of
-# every session wait about fifty seconds for a cold start.
+# Tells you when the site is down. It does not keep Render's free tier awake:
+# GitHub runs this schedule every 3-9 hours in practice, and Render sleeps after
+# 15 idle minutes, so most runs here are a cold start (about 33 s).
 #
 # A failed run emails whoever owns the repository, which is the whole alerting
 # setup. No third-party account, no dashboard to forget about.
@@ -45,7 +45,7 @@ jobs:
           # Generous timeouts on purpose: a free instance waking from sleep can
           # take the better part of a minute, and that is not an outage.
           body=$(curl -sS --max-time 90 --retry 2 --retry-delay 15 \
-                      --retry-all-errors -w '\n%{http_code}' "$url") || {
+                      --retry-all-errors -D headers.txt -w '\n%{http_code}' "$url") || {
             echo "::error::Could not reach $url"
             exit 1
           }
@@ -56,7 +56,12 @@ jobs:
           echo "$payload"
 
           if [ "$code" != "200" ]; then
-            echo "::error::Readiness returned $code (503 means the database is unreachable)"
+            # Whose failure is it? 503 is the API saying its database is gone.
+            # 502 is Render saying there is no API, and x-render-routing is its
+            # reason. The /health answer shows whether that has passed already.
+            echo "Render's reason: $(grep -i '^x-render-routing' headers.txt | tail -n1 || true)"
+            echo "/health now: $(curl -s --max-time 60 -o /dev/null -w '%{http_code}' "${API_BASE_URL%/}/api/v1/health" || true)"
+            echo "::error::Readiness returned $code (503: the database is unreachable; 502: Render has no running API)"
             exit 1
           fi
 
