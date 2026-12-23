@@ -4,10 +4,10 @@ Three layers, each answering a different question.
 
 | Layer | Count | Question | Needs |
 |---|---|---|---|
-| Unit — backend (`backend/tests/*.py`) | 489 | Is the logic right? | nothing |
-| Unit — frontend (`frontend/src/**/*.test.ts`) | 122 | Do the pure functions hold? | nothing |
-| Integration (`backend/tests/integration/`) | 94 | Do the API, migrations and database agree? | Postgres + pgvector |
-| End-to-end (`frontend/e2e/`) | 69 | Does the app work in a browser, accessibly? | built SPA |
+| Unit — backend (`backend/tests/*.py`) | 504 | Is the logic right? | nothing |
+| Unit — frontend (`frontend/src/**/*.test.ts`) | 164 | Do the pure functions hold? | nothing |
+| Integration (`backend/tests/integration/`) | 101 | Do the API, migrations and database agree? | Postgres + pgvector |
+| End-to-end (`frontend/e2e/`) | 79 | Does the app work in a browser, accessibly? | built SPA |
 
 ## Coverage
 
