@@ -31,12 +31,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY --from=build /opt/venv /opt/venv
 COPY --chown=appuser:appuser . .
 
-RUN chmod +x /app/entrypoint.sh
+# PYTHONDONTWRITEBYTECODE stops the app caching its own bytecode, so compile it
+# here once instead of on every start. The dependencies' is built with the wheel.
+RUN chmod +x /app/entrypoint.sh && python -m compileall -q app alembic
 USER appuser
 
 EXPOSE 8000
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
-  CMD curl -fsS "http://127.0.0.1:${PORT}/api/v1/ready" || exit 1
+# /health, not /ready: restarting this container does not fix a database, and a
+# /ready probe every 30 s keeps a scale-to-zero database (Neon) running all day.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+  CMD curl -fsS "http://127.0.0.1:${PORT}/api/v1/health" || exit 1
 
 CMD ["/app/entrypoint.sh"]

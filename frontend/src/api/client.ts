@@ -176,11 +176,21 @@ export async function apiFetch<T>(
     if (response.status === 403 && data.code === "email_not_verified") {
       emailUnverifiedHandler?.();
     }
-    const err = new ApiError(
-      response.status,
-      typeof data.code === "string" ? data.code : "error",
-      typeof data.message === "string" ? data.message : "Request failed",
-    );
+    // A gateway status without our own error body came from the host in front
+    // of the API: it is starting, restarting or down.
+    const unavailable =
+      [502, 503, 504].includes(response.status) && typeof data.code !== "string";
+    const err = unavailable
+      ? new ApiError(
+          response.status,
+          "unavailable",
+          "The server isn’t answering right now. Give it a minute and try again.",
+        )
+      : new ApiError(
+          response.status,
+          typeof data.code === "string" ? data.code : "error",
+          typeof data.message === "string" ? data.message : "Request failed",
+        );
     // Report server failures (not 401/404 noise)
     if (response.status >= 500) {
       captureFrontendError(err, { path, status: response.status, code: err.code });

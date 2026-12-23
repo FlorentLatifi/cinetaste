@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { OnboardingAction, Title } from "../api/titles";
 import { RATE_OPTIONS } from "../features/onboarding/constants";
 import {
@@ -63,6 +63,7 @@ export function OnboardingDeckView({ options }: { options: DeckOptions }) {
             ? "Matching your ratings against the whole catalog…"
             : "Weaving your ratings into a personal For You slate…"}
         </p>
+        <SlowServerNote />
       </div>
     );
   }
@@ -189,6 +190,24 @@ export function OnboardingDeckView({ options }: { options: DeckOptions }) {
         </div>
       </div>
     </div>
+  );
+}
+
+const SLOW_AFTER_MS = 4_000;
+
+/** Explains a long wait once it is long: the API may still be waking up. */
+function SlowServerNote() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), SLOW_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  if (!slow) return null;
+  return (
+    <p className="ob-loading-copy">
+      Waking the server — the first visit can take about half a minute. Your
+      ratings are kept.
+    </p>
   );
 }
 

@@ -36,3 +36,10 @@ def test_ready_does_use_the_database(unreachable_db: MagicMock) -> None:
 
     assert response.status_code == 503
     unreachable_db.connect.assert_called_once()
+
+
+def test_probes_answer_head_as_well_as_get(unreachable_db: MagicMock) -> None:
+    # Uptime monitors and `curl -I` send HEAD; a 405 looks like an outage.
+    with TestClient(create_app()) as client:
+        assert client.head("/api/v1/health").status_code == 200
+        assert client.head("/api/v1/ready").status_code == 503

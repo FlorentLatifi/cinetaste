@@ -16,7 +16,11 @@ services:
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
     plan: free
-    healthCheckPath: /api/v1/ready
+    # Liveness only. With /ready here, a database hiccup took the whole API out
+    # (visitors got Render's 502 page instead of our own error), and Render's
+    # probes kept Neon awake for as long as the API was, spending its free
+    # compute hours. The Uptime workflow is what watches /ready.
+    healthCheckPath: /api/v1/health
     envVars:
       - key: APP_ENV
         value: production

@@ -15,7 +15,9 @@ from app.infrastructure.db.base import Base
 config = context.config
 
 if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+    # Keep existing loggers: app.scripts.serve migrates in the process that then
+    # serves, and the default would switch off every logger created before this.
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 target_metadata = Base.metadata
 

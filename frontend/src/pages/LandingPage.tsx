@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link, useLocation } from "react-router-dom";
-import { getGuestCards } from "../api/guest";
 import type { Title } from "../api/titles";
 import { SiteFooter } from "../components/SiteFooter";
 import { ContrastToggle } from "../components/ContrastToggle";
+import { getStarterCards } from "../features/guest/starterDeck";
 import { posterSrc } from "../lib/poster";
 
 /**
@@ -18,9 +18,9 @@ function PosterWall() {
 
   useEffect(() => {
     let cancelled = false;
-    getGuestCards({ limit: 18 })
-      .then((data) => {
-        if (!cancelled) setTitles(data.items.filter((t) => posterSrc(t)));
+    getStarterCards({ limit: 18 })
+      .then((cards) => {
+        if (!cancelled) setTitles(cards.filter((t) => posterSrc(t)));
       })
       .catch(() => undefined);
     return () => {

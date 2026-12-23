@@ -15,20 +15,28 @@ A box is ticked only with evidence, and the evidence is dated. Last check:
       the `DATABASE_URL` repository secret.
       *2026-12-11: `/api/v1/ready` reports `"database":"ok"`; the repository
       secret `DATABASE_URL` exists.*
-- [x] **Backups.** A `BACKUP_PASSPHRASE` repository secret (keep a copy in a
-      password manager), then Actions → Backup once.
-      *2026-12-11: the secret exists; the last three Backup runs (11-29,
-      12-06, 12-09) succeeded.*
+- [x] **Backups.** A `BACKUP_PASSPHRASE` repository secret of at least 20
+      characters (keep a copy in a password manager), then Actions → Backup
+      once.
+      *2026-12-23: a new passphrase is set and a manual run succeeded. The runs
+      on 12-19 and 12-20 had failed: the one set on 12-16 was under 20
+      characters. Backups up to 12-16 should need the passphrase from before
+      that, so keep it too.*
 - [ ] **Restore drill.** Restore one Backup artifact into a scratch database
       and write the date in
       [RUNBOOK.md](RUNBOOK.md#5-database-backup-and-restore). The only drill
       recorded (2026-09-24) predates the move to Neon.
-- [ ] **Email.** Set `BREVO_API_KEY` and `EMAIL_FROM` on the API (Render's free
+- [x] **Email.** Set `BREVO_API_KEY` and `EMAIL_FROM` on the API (Render's free
       plan blocks SMTP; see [DEPLOY.md](DEPLOY.md)). Check that
       *Forgot password* delivers a mail, **then** set
       `REQUIRE_EMAIL_VERIFICATION=true`. With it on, sign-up is verify-first:
       no account exists until the mailed link is opened with the chosen
       password (see [DEPLOY.md](DEPLOY.md#requiring-a-confirmed-email)).
+      *2026-12-16: the first resets failed with Brevo `401 unrecognised IP`
+      after the move to Frankfurt; with the Frankfurt ranges authorised, the
+      API logged `email_sent` and the reset worked. Verification is on: a new
+      sign-up was confirmed from its mail and continued to onboarding.
+      Owner-tested.*
 - [x] **Contact address.** Set `VITE_CONTACT_EMAIL` in the Vercel project and
       redeploy. The privacy and terms pages show it; without it they link to the
       GitHub issue tracker.
