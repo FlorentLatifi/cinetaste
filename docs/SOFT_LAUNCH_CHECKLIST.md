@@ -15,12 +15,13 @@ A box is ticked only with evidence, and the evidence is dated. Last check:
       the `DATABASE_URL` repository secret.
       *2026-12-11: `/api/v1/ready` reports `"database":"ok"`; the repository
       secret `DATABASE_URL` exists.*
-- [ ] **Backups.** A `BACKUP_PASSPHRASE` repository secret of at least 20
+- [x] **Backups.** A `BACKUP_PASSPHRASE` repository secret of at least 20
       characters (keep a copy in a password manager), then Actions → Backup
       once.
-      *2026-12-23: unticked. The secret was changed on 12-16 to one under 20
-      characters, and the runs on 12-19 and 12-20 failed for it. Keep the
-      previous passphrase too: backups up to 12-16 should need it.*
+      *2026-12-23: a new passphrase is set and a manual run succeeded. The runs
+      on 12-19 and 12-20 had failed: the one set on 12-16 was under 20
+      characters. Backups up to 12-16 should need the passphrase from before
+      that, so keep it too.*
 - [ ] **Restore drill.** Restore one Backup artifact into a scratch database
       and write the date in
       [RUNBOOK.md](RUNBOOK.md#5-database-backup-and-restore). The only drill
