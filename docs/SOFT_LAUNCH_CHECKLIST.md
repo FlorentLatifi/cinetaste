@@ -99,21 +99,27 @@ the guest rows of section 3 on 2026-12-24.
 | Open `/` in a private window | A still with "What are we watching tonight?" and films to tap, at once (no spinner even if the API sleeps) | Pass. Films visible after 0.8–1.7 s with the API awake; not repeated with it asleep |
 | Tap 3 films → *Show my picks* | One pick at a time: still, reason and buttons visible without scrolling; *Want to watch* counts "1 saved" | Pass. 20 picks about 0.9 s after the tap; reason and all three buttons on the first screen; "1 saved" and *Undo* work |
 | Look at a pick | It says which service has the film in your country, or asks for the country; Kosovo and Albania are in the list | Pass, with a gap. Germany names services, and a browser that could be in Kosovo or Serbia is asked. Choosing Kosovo says "Not on any service in Kosovo" for nearly every film (see below) |
-| *Create a free account* | "Check your inbox" (with verification on); the link asks for the password and continues to rating films, with the three answers carried over | Partly. The form opens and names the three films that come along; not submitted. Open: needs a real account and mailbox |
-| Rate six films | *Tonight*: picks to go through, at most 3 "little known" and none of them a famous film; no more than 2 by one director (S2) or 1 from one franchise in 20. Measured offline in [EVALUATION.md](EVALUATION.md#before-and-after-director-and-franchise-caps-catalog-percentile-gems) | Open: needs a real account and mailbox |
-| Open a pick | The film's page keeps the reason and shows *Want to watch / Seen it / Not for me*; after saving, a reload still says it is on your watchlist | Open: needs a real account and mailbox (film pages need an account) |
-| Watchlist, History, Search | Saved titles listed; history shows the ratings; search finds by title | Open: needs a real account and mailbox. Signed out, `/watchlist` asks to sign in |
-| Sign out | Back to the front page | Open: needs a real account and mailbox |
-| Forgot password | Mail arrives; reset works; old sessions are signed out | Open: needs a real account and mailbox |
-| *You* → Delete | The front page confirms the deletion; signing in again fails | Open: needs a real account and mailbox |
+| *Create a free account* | "Check your inbox" (with verification on); the link asks for the password and continues to rating films, with the three answers carried over | Pass, on a real phone by the owner: the mail reached the inbox, the link asked for the password and the three answers were still there |
+| Rate six films | *Tonight*: picks to go through, at most 3 "little known" and none of them a famous film; no more than 2 by one director (S2) or 1 from one franchise in 20. Measured offline in [EVALUATION.md](EVALUATION.md#before-and-after-director-and-franchise-caps-catalog-percentile-gems) | Pass, with a wrong reason. 20 picks, at most 2 by one director and 1 from a franchise, 2 "little known", the same after a reload. *Boyz n the Hood* is called "A war story" (see below) |
+| Open a pick | The film's page keeps the reason and shows *Want to watch / Seen it / Not for me*; after saving, a reload still says it is on your watchlist | Pass |
+| Watchlist, History, Search | Saved titles listed; history shows the ratings; search finds by title | Pass. Saving, rating, *Undo* and *Remove* all hold after a reload; signed out, `/watchlist` asks to sign in |
+| Sign out | Back to the front page | Pass |
+| Forgot password | Mail arrives; reset works; old sessions are signed out | Pass. Owner, on a phone: mail arrived, the old password was refused and the new one worked; a session open in another browser was signed out |
+| *You* → Delete | The front page confirms the deletion; signing in again fails | Open: the owner deletes the test account later |
 | Unknown URL | Real 404 page | Pass |
 | Share the site link in a chat | Preview card with the CineTaste image | Partly. The preview tags and the image (200, `image/jpeg`) are live; no real chat tried |
 
 **How the live column was filled:** on 2026-12-24, after
 [#95](https://github.com/FlorentLatifi/cinetaste/pull/95) went live, by a script
-in Chromium at phone size (390 x 664), light and dark. No real phone was used.
-The rows marked open passed the same day up to *Open a pick* on a local stack
-(the real API and database with 76 films), without e-mail confirmation.
+in Chromium at phone size (390 x 664), light and dark. No real phone was used
+for those. The account rows were done later that day on the live site: sign-up,
+confirmation and the new password by the owner on a phone, the rest in a browser
+at phone size (375 x 812).
+
+**Wrong "war" reasons:** a keyword such as "drug war" or "gang war" counts as the
+war mood, so crime films are explained as "A war story" (*Scarface*, *Boyz n the
+Hood*) and *Your taste* can say "Moods: war" without a single war film rated.
+Seen on both accounts tested.
 
 **Kosovo gap:** of 74 well-known films asked for on the live API, 2 had a service
 listed in Kosovo and 32 in Albania. The source barely covers Kosovo, but the page
