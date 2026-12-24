@@ -53,7 +53,9 @@ def test_anything_else_is_replaced_and_never_logged(
     issued = response.headers["X-Request-ID"]
     assert str(UUID(issued)) == issued
     [line] = [r.getMessage() for r in caplog.records if r.name == "cinetaste.request"]
-    assert line.endswith(f" request_id={issued}")
+    fields = dict(part.split("=", 1) for part in line.split())
+    assert fields["request_id"] == issued
+    assert fields["status"] == "200" and line.count("status=") == 1
 
 
 def test_a_request_without_an_id_gets_one(client: TestClient) -> None:
