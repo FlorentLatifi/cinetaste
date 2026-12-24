@@ -23,6 +23,7 @@ from app.domain.taste_signals import (
 )
 from app.recommendation.embeddings import (
     PersonSignal,
+    build_title_signals,
     cosine,
     features_from_title,
     tones_from_keywords,
@@ -322,12 +323,49 @@ def test_dislike_heavy_user_is_treated_as_cold_start() -> None:
 
 @pytest.mark.parametrize("keyword", ["dwarf", "award ceremony", "warehouse", "intense rivalry"])
 def test_tone_rules_match_whole_words_only(keyword: str) -> None:
-    assert tones_from_keywords([keyword]) == {}
+    assert tones_from_keywords([keyword], genres=["War"]) == {}
 
 
 def test_tone_rules_still_match_real_phrases() -> None:
-    assert "war" in tones_from_keywords(["world war ii"])
-    assert "horror" in tones_from_keywords(["body horror"])
+    assert "war" in tones_from_keywords(["world war ii"], genres=["Drama", "War"])
+    assert "war" in tones_from_keywords(["civil war"], genres=["War & Politics"])  # series
+    assert "horror" in tones_from_keywords(["body horror"], genres=[])
+
+
+@pytest.mark.parametrize(
+    ("keyword", "genres"),
+    [
+        ("drug war", ["Action", "Crime", "Drama"]),  # Scarface
+        ("gang war", ["Drama", "Crime"]),  # City of God
+        ("mafia war", ["Drama", "Crime"]),  # The Godfather
+        ("cold war", ["Mystery", "Thriller"]),  # North by Northwest
+        ("vietnam war", ["Comedy", "Drama", "Romance"]),  # Forrest Gump
+    ],
+)
+def test_a_war_in_the_keywords_alone_is_not_a_war_film(keyword: str, genres: list[str]) -> None:
+    tones = tones_from_keywords([keyword, "neo-noir"], genres=genres)
+
+    assert tones == {"dark": 1.0}  # the other moods stay
+
+
+def test_stored_features_follow_the_genre_for_the_war_tone() -> None:
+    def features(genres: list[str]) -> dict[str, float]:
+        _embedding, snapshot, meta = build_title_signals(
+            name="X",
+            overview=None,
+            genres=genres,
+            keywords=["drug war"],
+            people=[],
+            media_type="movie",
+            release_year=1983,
+            runtime=170,
+        )
+        assert ("war" in meta["tone_tags"]) == ("tone:war" in snapshot)
+        return snapshot
+
+    assert "tone:war" not in features(["Crime"])
+    assert "kw:drug war" in features(["Crime"])  # still a theme two films can share
+    assert "tone:war" in features(["Crime", "War"])
 
 
 def test_keyword_features_are_labelled_as_themes() -> None:
