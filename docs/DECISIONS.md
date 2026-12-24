@@ -51,6 +51,36 @@ Active once deployed.
 
 ---
 
+## 2026-12-24 — A film has the war mood only if TMDb files it under War
+
+### Decision
+A keyword with the word "war" gives a title the `war` tone only when its genres
+include War (films) or War & Politics (series). Every other tone still comes
+from keywords alone. `FEATURE_SCHEMA_VERSION` goes from 3 to 4.
+
+### Rationale
+The live smoke test showed *Scarface* ("drug war") and *Boyz n the Hood*
+("street war") as "A war story, like City of God", and *Your taste* said
+"Moods: war" to people who had rated no war film. In the 9,733 films of the local
+TMDb cache the rule matched 628, and 386 of them are not in the War genre: *The
+Godfather*, *Forrest Gump*, *North by Northwest*, *Terminator 2*. A wrong reason
+costs more trust than a missing one.
+
+### Rejected alternatives
+* **A list of phrases to ignore** ("gang war", "drug war"): the cache has 114
+  different ones, and "world war ii" itself is on *Casablanca*.
+
+### Cost
+Some films set in a war but filed elsewhere (*Casablanca*) lose the mood. The
+theme stays, so "Same theme: World War II" can still be the reason.
+
+### Status
+Active for titles stored from now on. Titles already stored keep the old mood
+until a Catalog run in `popular` mode with `refresh_existing` on; people who
+already rated films see it change in *Your taste* after their next rating.
+
+---
+
 ## 2026-12-24 — Vercel sends a secret, and the API answers nobody else
 
 ### Decision
