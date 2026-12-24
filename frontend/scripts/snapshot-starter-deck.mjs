@@ -9,7 +9,9 @@
 // restoring the same database keeps them. The Catalog workflow runs --check.
 import { readFile, writeFile } from "node:fs/promises";
 
-const BASE = (process.env.API_BASE_URL || "https://cinetaste-api-eu.onrender.com").replace(/\/$/, "");
+// Through the site, not the API's own host: only requests that Vercel forwards
+// carry the origin secret (docs/SECURITY.md).
+const BASE = (process.env.APP_BASE_URL || "https://cinetaste-rho.vercel.app").replace(/\/$/, "");
 const FILE = new URL("../src/features/guest/starterDeck.json", import.meta.url);
 const LIMIT = 40; // the most /guest/cards gives in one answer
 const TIMEOUT_MS = 90_000; // a sleeping API needs over half a minute

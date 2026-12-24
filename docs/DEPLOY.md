@@ -54,7 +54,7 @@ SELECT indexname FROM pg_indexes WHERE tablename = 'titles' AND indexname LIKE '
 ```
 
 6. Liveness: `https://<api-host>/api/v1/health` (process up)  
-7. Readiness: `https://<api-host>/api/v1/ready` — returns **503** if the database is down. For people and the Uptime workflow. Point platform health checks at `/health`: a probe on `/ready` takes the whole API out when the database hiccups, and keeps a scale-to-zero database awake  
+7. Readiness: `https://<app-host>/api/v1/ready` — returns **503** if the database is down. For people and the Uptime workflow. Point platform health checks at `/health`: a probe on `/ready` takes the whole API out when the database hiccups, and keeps a scale-to-zero database awake  
 
 ### Where to watch
 
@@ -231,6 +231,20 @@ VITE_API_BASE_URL=/api/v1
 VITE_CONTACT_EMAIL=you@example.com   # shown on /privacy and /terms
 VITE_SENTRY_DSN=…                    # frontend error tracking
 ```
+
+   Then the origin secret, which lets the API tell requests from Vercel apart
+   from direct ones. Generate it on your own machine and paste it only into the
+   two dashboards:
+
+```bash
+openssl rand -hex 32
+```
+
+   Vercel → Settings → Environment Variables → `ORIGIN_SECRET`, for
+   **Production and Preview**. A `routes` rule in `frontend/vercel.json` adds it
+   to every `/api/` request as `x-origin-secret`. It must never start with
+   `VITE_`, which would publish it in the JavaScript bundle. A changed value
+   takes effect with the next deployment.
 
    `VITE_SITE_URL` (absolute site URL for link previews) is committed in
    `frontend/.env.production`; change it there if the domain changes.
