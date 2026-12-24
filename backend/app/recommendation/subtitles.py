@@ -2,7 +2,9 @@
 
 A card shows its reason as the subtitle under a still from the film, so the
 wording follows subtitle rules: one or two short sentences, read in a glance,
-with no brackets and nothing that needs the rest of the card to make sense.
+with no brackets and nothing that needs the rest of the card to make sense. Two
+sentences are separated by a line break, because that is where a subtitle
+breaks: never in the middle of a name.
 ``Reason.message`` stays the fuller sentence, for places with room for it.
 
 Pure functions over words the caller has already chosen: which film and which
@@ -58,7 +60,7 @@ def _sentence(words: str) -> str:
 def _lines(first: str, second: str = "") -> str:
     """Both sentences, or only the first when together they are too long to read."""
     first, second = _sentence(first), _sentence(second)
-    whole = f"{first} {second}".strip()
+    whole = f"{first}\n{second}".strip()
     return whole if len(whole) <= MAX_LENGTH else first
 
 
@@ -164,22 +166,46 @@ def theme(themes: Sequence[str], films: Sequence[str]) -> str:
     return _lines(f"a theme you tend to like: {themes[0]}") if themes else ""
 
 
-def in_language(language: str) -> str:
-    return _lines(f"in {language}, like other films you've liked")
+OTHERS_LIKED = "other films you've liked"
 
 
-def national_cinema(adjective: str) -> str:
-    return _lines(f"{adjective} cinema, like other films you've liked")
+def in_language(language: str, films: Sequence[str]) -> str:
+    return _lines(f"in {language}, like {_and(films) or OTHERS_LIKED}")
 
 
-def genre_vein(genre: str, films: Sequence[str]) -> str:
-    return _lines(
-        f"in the same {genre} vein as {_and(films)}" if films else f"fits the {genre} side of your taste"
+def national_cinema(adjective: str, films: Sequence[str]) -> str:
+    return _lines(f"{adjective} cinema, like {_and(films)}")
+
+
+def genre_vein(genre: str, one: str, films: Sequence[str], use: int = 0) -> str:
+    """The weakest link, so it is said plainly, and with another film each time.
+
+    ``genre`` is the word before "vein" ("comedy"), ``one`` a single film of it
+    ("a comedy"). ``use`` counts the earlier cards that gave the same genre.
+    """
+    if not films:
+        return _lines(f"fits the {genre} side of your taste")
+    film = films[use % len(films)]
+    kind = one.removeprefix("an ").removeprefix("a ")
+    ways = (
+        f"{one}, like {film}",
+        f"in the same {genre} vein as {film}",
+        f"if {film} is your kind of {kind}, try this",
     )
+    return _lines(ways[use % len(ways)])
 
 
 FIRST_GUESS = "A first guess. Rate a few more films and it gets personal."
-OUTSIDE_USUAL = "A step outside what you usually watch."
+
+
+def outside_usual(use: int = 0) -> str:
+    """For a pick that shares nothing with the films someone loves, on purpose."""
+    ways = (
+        "a step outside what you usually watch",
+        "something you might not have picked yourself",
+        "nothing like your usual films, on purpose",
+    )
+    return _lines(ways[use % len(ways)])
 
 
 def hidden_gem(vote_average: float) -> str:

@@ -34,7 +34,7 @@ from app.infrastructure.cache import KeyValueStore
 
 logger = logging.getLogger(__name__)
 
-_VERSION = "v1"
+_VERSION = "v2"
 
 
 def guest_slate_cache_key(reactions: Sequence[tuple[UUID, str]], limit: int) -> str:
