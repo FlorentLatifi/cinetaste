@@ -26,6 +26,7 @@ from app.infrastructure.tmdb.client import TmdbClient
 
 logger = logging.getLogger(__name__)
 
+_ATTRIBUTION = "Streaming data by JustWatch via TMDB"
 _REGION_RE = re.compile(r"^[A-Z]{2}$")
 _PROVIDER_KINDS = ("flatrate", "free", "ads", "rent", "buy")
 _MEDIA_TYPES = ("movie", "tv")
@@ -53,7 +54,9 @@ class WhereToWatchResult:
     rent: list[ProviderOffer] = field(default_factory=list)
     buy: list[ProviderOffer] = field(default_factory=list)
     available: bool = False
-    attribution: str = "Streaming data by JustWatch via TMDb"
+    attribution: str = _ATTRIBUTION
+    # "tmdb", or "none" when nobody could be asked: then ``available`` being
+    # false means "unknown", and the app must not claim the title is nowhere.
     source: str = "tmdb"
 
     def to_dict(self) -> dict[str, Any]:
@@ -79,7 +82,7 @@ class WhereToWatchResult:
             link=data.get("link"),
             **offers,
             available=bool(data.get("available")),
-            attribution=data.get("attribution", "Streaming data by JustWatch via TMDb"),
+            attribution=_ATTRIBUTION,
             source=data.get("source", "cache"),
         )
 
@@ -209,7 +212,7 @@ class WatchProvidersService:
                 found = await self._fetch(tmdb, title.media_type, title.external_tmdb_id, reg)
             finally:
                 await tmdb.aclose()
-        return found or WhereToWatchResult(region=reg, available=False)
+        return found or WhereToWatchResult(region=reg, source="none")
 
     async def for_titles(
         self,

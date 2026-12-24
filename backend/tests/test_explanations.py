@@ -159,7 +159,7 @@ def test_explain_wrapper_reads_memory_from_features() -> None:
 import re  # noqa: E402
 
 from app.recommendation.embeddings import build_title_signals  # noqa: E402
-from app.recommendation.explanations import _genre_phrase, _pretty_person  # noqa: E402
+from app.recommendation.explanations import _genre_phrase, person_label  # noqa: E402
 
 # Strings seen live that must never be produced again.
 BANNED = [
@@ -187,13 +187,13 @@ def _all_text(reasons) -> str:
 
 
 def test_person_names_fallback_casing() -> None:
-    assert _pretty_person("leonardo dicaprio") == "Leonardo DiCaprio"
-    assert _pretty_person("joseph gordon-levitt") == "Joseph Gordon-Levitt"
-    assert _pretty_person("matthew mcconaughey") == "Matthew McConaughey"
-    assert _pretty_person("conan o'brien") == "Conan O'Brien"
-    assert _pretty_person("ludwig van beethoven") == "Ludwig van Beethoven"
+    assert person_label("leonardo dicaprio") == "Leonardo DiCaprio"
+    assert person_label("joseph gordon-levitt") == "Joseph Gordon-Levitt"
+    assert person_label("matthew mcconaughey") == "Matthew McConaughey"
+    assert person_label("conan o'brien") == "Conan O'Brien"
+    assert person_label("ludwig van beethoven") == "Ludwig van Beethoven"
     # A stored display name always wins over guessing.
-    assert _pretty_person("jj abrams", "J.J. Abrams") == "J.J. Abrams"
+    assert person_label("jj abrams", "J.J. Abrams") == "J.J. Abrams"
 
 
 def test_title_signals_carry_display_names() -> None:
@@ -401,16 +401,16 @@ def test_the_genre_fallback_names_tmdbs_main_genre_not_the_first_alphabetically(
 
 
 def test_keyword_labels_restore_proper_nouns_only() -> None:
-    from app.recommendation.explanations import _keyword_label
+    from app.recommendation.explanations import keyword_label
 
-    assert _keyword_label("italy") == "Italy"
-    assert _keyword_label("nasa") == "NASA"
-    assert _keyword_label("new york city") == "New York City"
-    assert _keyword_label("brooklyn, new york city") == "Brooklyn, New York City"
-    assert _keyword_label("ancient rome") == "ancient Rome"
-    assert _keyword_label("world war ii") == "World War II"
-    assert _keyword_label("dystopia") == "dystopia"
-    assert _keyword_label("time travel") == "time travel"
+    assert keyword_label("italy") == "Italy"
+    assert keyword_label("nasa") == "NASA"
+    assert keyword_label("new york city") == "New York City"
+    assert keyword_label("brooklyn, new york city") == "Brooklyn, New York City"
+    assert keyword_label("ancient rome") == "ancient Rome"
+    assert keyword_label("world war ii") == "World War II"
+    assert keyword_label("dystopia") == "dystopia"
+    assert keyword_label("time travel") == "time travel"
 
 
 def test_director_lead_is_prose_in_every_variant() -> None:

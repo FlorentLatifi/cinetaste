@@ -7,7 +7,8 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.schemas.common import StrictModel
-from app.recommendation.embeddings import feature_order
+from app.recommendation.embeddings import feature_order, filter_keywords
+from app.recommendation.explanations import is_theme, keyword_label
 
 
 class GenreOut(BaseModel):
@@ -95,7 +96,7 @@ class TitleDetailOut(TitleSummaryOut):
     """Full title card with ordered cast/crew for the detail page."""
 
     credits: list[CreditOut] = Field(default_factory=list)
-    keywords: list[str] = Field(default_factory=list)
+    keywords: list[str] = Field(default_factory=list, description="Themes, without spoilers")
     # The viewer's own relationship to this title, so the page can say
     # "In your watchlist" or "You loved it" instead of offering it afresh.
     my_state: str | None = None
@@ -134,7 +135,10 @@ class TitleDetailOut(TitleSummaryOut):
                 x.name.lower(),
             )
         )
-        keywords = [k.name for k in (title.keywords or [])][:20]
+        # TMDb tags moods, decades and endings along with themes. A page read
+        # before the film must not say "split personality" about Fight Club.
+        tags = filter_keywords((k.name for k in title.keywords or []), limit=100)
+        keywords = [keyword_label(tag) for tag in tags if is_theme(tag)][:20]
         return cls(**base.model_dump(), credits=credits, keywords=keywords)
 
 
@@ -292,8 +296,11 @@ class WhereToWatchOut(BaseModel):
     rent: list[ProviderOfferOut] = Field(default_factory=list)
     buy: list[ProviderOfferOut] = Field(default_factory=list)
     available: bool = False
-    attribution: str = "Streaming data by JustWatch via TMDb"
-    source: str = "tmdb"
+    attribution: str = "Streaming data by JustWatch via TMDB"
+    source: str = Field(
+        default="tmdb",
+        description='"none" when TMDb could not be asked: `available` is then unknown, not false',
+    )
 
 
 class WatchOptionOut(BaseModel):
@@ -316,4 +323,4 @@ class AvailabilityOut(BaseModel):
 
     region: str
     items: dict[UUID, AvailabilityItemOut] = Field(default_factory=dict)
-    attribution: str = "Streaming data by JustWatch via TMDb"
+    attribution: str = "Streaming data by JustWatch via TMDB"

@@ -81,7 +81,7 @@ def _cap_name_token(token: str, *, first: bool) -> str:
     return low.capitalize()
 
 
-def _pretty_person(raw: str, display: str | None = None) -> str:
+def person_label(raw: str, display: str | None = None) -> str:
     """Display a person: stored display name if known, else best-effort casing."""
     if display and display.strip():
         return display.strip()
@@ -89,7 +89,7 @@ def _pretty_person(raw: str, display: str | None = None) -> str:
     return " ".join(_cap_name_token(p, first=i == 0) for i, p in enumerate(parts))
 
 
-def _display_book(
+def display_names_by_person(
     title_extra: dict[str, Any] | None, anchors: list[dict[str, Any]]
 ) -> dict[str, str]:
     """Lowercased person name -> original casing, from the title and the anchors."""
@@ -165,7 +165,7 @@ def _place_name(raw: str) -> str:
     )
 
 
-def _keyword_label(raw: str) -> str:
+def keyword_label(raw: str) -> str:
     """A keyword as a reader expects it: themes lowercase, proper nouns capitalised."""
     text = _pretty_label(raw)
     # "new orleans, louisiana": TMDb writes places as "city, region".
@@ -282,7 +282,7 @@ def _beyond_the_mood(keywords: list[str], tones: Sequence[str]) -> list[str]:
     return [k for k in keywords if not any(e.search(k.lower()) for e in echoes)]
 
 
-def _is_thread_keyword(keyword: str) -> bool:
+def is_theme(keyword: str) -> bool:
     k = keyword.strip().lower()
     return (
         bool(k)
@@ -414,7 +414,7 @@ def _keys_with_prefix(snapshot: dict[str, Any], prefix: str, *, limit: int = 8) 
         if w <= 0:
             continue
         name = str(key)[len(prefix) :]
-        if prefix == "kw:" and not _is_thread_keyword(name):
+        if prefix == "kw:" and not is_theme(name):
             continue
         scored.append((name, w))
     scored.sort(key=lambda x: x[1], reverse=True)
@@ -724,10 +724,10 @@ def build_reasons(
     # Main genre first: the database lists genres by name, the snapshot keeps TMDb's order.
     title_genres = sorted(title_genres, key=feature_order(title_extra, "genre:"))
     anchors: list[dict[str, Any]] = list((explain_memory or {}).get("anchors") or [])
-    book = _display_book(title_extra, anchors)
+    book = display_names_by_person(title_extra, anchors)
 
     def _who(raw: str) -> str:
-        return _pretty_person(raw, book.get(raw.lower()))
+        return person_label(raw, book.get(raw.lower()))
 
     matches = match_anchors(anchors, title_extra, title_genres)
 
@@ -774,7 +774,7 @@ def build_reasons(
                 echo = f"{_tone_phrase(shared_tones)} storytelling"
                 _say("tone:", shared_tones)
             elif shared_kw:
-                echo = f"a shared {_keyword_label(shared_kw[0])} theme"
+                echo = f"a shared {keyword_label(shared_kw[0])} theme"
                 _say("kw:", shared_kw[:1])
             else:
                 echo = ""
@@ -815,7 +815,7 @@ def build_reasons(
             if tones:
                 links.append((_with_article(_tone_phrase(tones)) + " tone", "tone:", tones))
             if cited_kw:
-                themes = ", ".join(_keyword_label(k) for k in cited_kw)
+                themes = ", ".join(keyword_label(k) for k in cited_kw)
                 links.append((f"themes like {themes}", "kw:", cited_kw))
             if best_overlap["cast"]:
                 actor = best_overlap["cast"][:1]
@@ -848,7 +848,7 @@ def build_reasons(
                         verb,
                         liked,
                         tones=named.get("tone:", []),
-                        themes=[_keyword_label(k) for k in named.get("kw:", [])],
+                        themes=[keyword_label(k) for k in named.get("kw:", [])],
                         actor="".join(_who(a) for a in named.get("person:cast:", [])),
                         writer="".join(_who(w) for w in named.get("person:writer:", [])),
                         use=(mood_uses or {}).get(mood, 0),
@@ -864,7 +864,7 @@ def build_reasons(
         [
             k.split(":", 1)[1]
             for k, s in overlap_feats
-            if s > 0 and k.startswith("kw:") and _is_thread_keyword(k.split(":", 1)[1]) and k not in said
+            if s > 0 and k.startswith("kw:") and is_theme(k.split(":", 1)[1]) and k not in said
         ],
         overused_keywords,
     )
@@ -898,7 +898,7 @@ def build_reasons(
         ]
         # Only mention a theme that is an actual keyword on both sides.
         if complex_kw:
-            extra = f" with {_keyword_label(complex_kw[0])}"
+            extra = f" with {keyword_label(complex_kw[0])}"
             _say("kw:", complex_kw[:1])
         _say("tone:", blend_tones[:2])
         msg = f"Strong match on {tone_bit} {genre_bit}{extra}".replace("  ", " ").strip()
@@ -1014,7 +1014,7 @@ def build_reasons(
             if set(a.get("keywords") or []) & set(kw_hits[:4])
             and float(a.get("weight") or 0) >= _ANCHOR_MIN_WEIGHT
         ][:2]
-        themes = ", ".join(_keyword_label(k) for k in kw_hits[:3])
+        themes = ", ".join(keyword_label(k) for k in kw_hits[:3])
         if theme_titles:
             shared_themes = [
                 k
@@ -1026,10 +1026,10 @@ def build_reasons(
                     code="similar_themes",
                     message=(
                         f"Shares themes with {_join_names(theme_titles)}: "
-                        + ", ".join(_keyword_label(k) for k in shared_themes)
+                        + ", ".join(keyword_label(k) for k in shared_themes)
                     ),
                     evidence={"keywords": shared_themes, "liked_titles": theme_titles},
-                    line=subtitles.theme([_keyword_label(k) for k in shared_themes], theme_titles),
+                    line=subtitles.theme([keyword_label(k) for k in shared_themes], theme_titles),
                 )
             )
         else:
@@ -1038,7 +1038,7 @@ def build_reasons(
                     code="similar_themes",
                     message=f"Picks up themes you gravitate toward: {themes}",
                     evidence={"keywords": kw_hits[:3]},
-                    line=subtitles.theme([_keyword_label(k) for k in kw_hits[:1]], []),
+                    line=subtitles.theme([keyword_label(k) for k in kw_hits[:1]], []),
                 )
             )
 
