@@ -41,7 +41,11 @@ def test_set_refresh_cookie_httponly_local() -> None:
 
 def _prod(**kwargs) -> Settings:
     return _settings(
-        app_env="production", cors_origins="https://cinetaste.vercel.app", jwt_secret="x" * 48, **kwargs
+        app_env="production",
+        cors_origins="https://cinetaste.vercel.app",
+        jwt_secret="x" * 48,
+        origin_secret="o" * 64,
+        **kwargs,
     )
 
 

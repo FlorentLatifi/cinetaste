@@ -110,6 +110,7 @@ jobs:
           APP_ENV: production
           JWT_SECRET: ${{ github.sha }}-${{ github.run_id }}-production-length-secret
           CORS_ORIGINS: https://cinetaste.vercel.app
+          ORIGIN_SECRET: ${{ github.sha }}-origin
           DATABASE_URL: postgresql+asyncpg://prod:strong@db:5432/cinetaste
         run: python -c "from app.main import create_app; print(create_app().title)"
 
