@@ -201,3 +201,43 @@ async def test_without_a_tmdb_key_a_slate_has_no_answers(_fresh_store) -> None:
     settings = get_settings().model_copy(update={"tmdb_api_key": ""})
     service = WatchProvidersService(_SlateSession([(uuid4(), "movie", 1)]), settings)  # type: ignore[arg-type]
     assert await service.for_titles([uuid4()], region="DE") == ("DE", {})
+
+
+class _TitleSession:
+    """Answers the one lookup ``for_title`` makes."""
+
+    async def get(self, _model, title_id):
+        from types import SimpleNamespace
+
+        return SimpleNamespace(id=title_id, media_type="movie", external_tmdb_id=1)
+
+
+async def test_one_title_says_when_nobody_could_be_asked(monkeypatch, _fresh_store) -> None:
+    """ "Not on any service" is a claim; a failed request must not turn into it."""
+    from uuid import uuid4
+
+    from app.application import watch_providers
+    from app.application.watch_providers import WatchProvidersService
+    from app.core.config import get_settings
+
+    answers: list[dict | Exception] = [RuntimeError("TMDb is having a moment"), {"results": {}}]
+
+    class FakeTmdb:
+        def __init__(self, _settings) -> None: ...
+
+        async def get_watch_providers(self, _media_type: str, _tmdb_id: int) -> dict:
+            answer = answers.pop(0)
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+
+        async def aclose(self) -> None: ...
+
+    monkeypatch.setattr(watch_providers, "TmdbClient", FakeTmdb)
+    settings = get_settings().model_copy(update={"tmdb_api_key": "k"})
+    service = WatchProvidersService(_TitleSession(), settings)  # type: ignore[arg-type]
+
+    failed = await service.for_title(uuid4(), region="XK")
+    assert (failed.available, failed.source) == (False, "none")
+    asked = await service.for_title(uuid4(), region="XK")
+    assert (asked.available, asked.source) == (False, "tmdb")
