@@ -75,7 +75,8 @@ average TMDb rating is the same (7.86 against 7.85 for the server's first ten).
   [RUNBOOK.md](RUNBOOK.md).
 
 ### Status
-Active once deployed.
+Active since 2026-12-24. First pick with the API asleep, three runs each that day:
+27.9, 28.6 and 33.2 s without the copy; 6.1, 6.2 and 9.5 s with it.
 
 ---
 
