@@ -11,6 +11,9 @@ type Props = {
   auto: boolean;
 };
 
+/** TMDb numbers films and series separately, so the id alone can name two results. */
+const keyOf = (item: ExternalTitle) => `${item.media_type}-${item.tmdb_id}`;
+
 /**
  * "Not finding it?" — search all of TMDb and add a missing title to rate it.
  *
@@ -24,7 +27,7 @@ export function ExternalSearchResults({ accessToken, query, auto }: Props) {
   const [results, setResults] = useState<ExternalTitle[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [adding, setAdding] = useState<number | null>(null);
+  const [adding, setAdding] = useState<string | null>(null);
 
   // A new query starts over; an empty catalog result searches without a click.
   useEffect(() => {
@@ -62,7 +65,7 @@ export function ExternalSearchResults({ accessToken, query, auto }: Props) {
   }, [requested, accessToken, query]);
 
   async function add(item: ExternalTitle) {
-    setAdding(item.tmdb_id);
+    setAdding(keyOf(item));
     setError(null);
     try {
       const { id } = await titlesApi.importTitle(accessToken, item.media_type, item.tmdb_id);
@@ -106,7 +109,7 @@ export function ExternalSearchResults({ accessToken, query, auto }: Props) {
           <p className="lede">Add a title to rate it — it shapes your recommendations like any other.</p>
           <ul className="poster-grid catalog" aria-label="Movies and TV from TMDb">
             {results.map((item) => (
-              <li key={`${item.media_type}-${item.tmdb_id}`}>
+              <li key={keyOf(item)}>
                 <article className="poster-card compact">
                   <div className="poster-card-cover">
                     <div className="poster-card-frame">
@@ -146,7 +149,7 @@ export function ExternalSearchResults({ accessToken, query, auto }: Props) {
                         aria-label={`Add & rate ${item.name}${item.year ? ` (${item.year})` : ""}`}
                         onClick={() => void add(item)}
                       >
-                        {adding === item.tmdb_id ? "Adding…" : "Add & rate"}
+                        {adding === keyOf(item) ? "Adding…" : "Add & rate"}
                       </button>
                     )}
                   </div>

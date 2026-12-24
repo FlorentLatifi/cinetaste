@@ -13,7 +13,7 @@ per user, because each one is a TMDb request made on their behalf.
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from typing import Any
 from uuid import UUID
@@ -22,7 +22,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.application.catalog_ingest import CatalogIngestService, IdCollision
+from app.application.catalog_ingest import CatalogIngestService
 from app.domain.exceptions import ConflictError, RateLimitedError
 from app.infrastructure.cache import get_rate_limit_store
 from app.infrastructure.db.models.catalog import Title
@@ -90,23 +90,9 @@ class TitleImportService:
         if not parsed:
             return []
         stored = await self._stored([row.tmdb_id for row in parsed])
-        out: list[ExternalTitle] = []
-        for row in parsed:
-            hit = stored.get(row.tmdb_id)
-            # Same TMDb id stored as the other media type is a different title.
-            title_id = hit[0] if hit is not None and hit[1] == row.media_type else None
-            out.append(
-                ExternalTitle(
-                    tmdb_id=row.tmdb_id,
-                    media_type=row.media_type,
-                    name=row.name,
-                    year=row.year,
-                    overview=row.overview,
-                    poster_path=row.poster_path,
-                    title_id=title_id,
-                )
-            )
-        return out
+        return [
+            replace(row, title_id=stored.get((row.media_type, row.tmdb_id))) for row in parsed
+        ]
 
     async def import_title(self, *, user_id: UUID, media_type: str, tmdb_id: int) -> UUID:
         """The catalog id for this TMDb title, ingesting it first if needed."""
@@ -121,10 +107,6 @@ class TitleImportService:
             # with the catalog job) costs this one statement, not the request.
             async with self._session.begin_nested():
                 await ingest.ingest_one(media_type, tmdb_id)
-        except IdCollision as exc:
-            raise ConflictError(
-                "That title can't be added right now.", code="title_import_conflict"
-            ) from exc
         except IntegrityError:
             logger.info("title_import_race media_type=%s tmdb_id=%s", media_type, tmdb_id)
 
@@ -138,26 +120,19 @@ class TitleImportService:
         return title_id
 
     async def _existing_id(self, media_type: str, tmdb_id: int) -> UUID | None:
-        row = (
-            await self._session.execute(
-                select(Title.id, Title.media_type).where(Title.external_tmdb_id == tmdb_id)
+        return await self._session.scalar(
+            select(Title.id).where(
+                Title.external_tmdb_id == tmdb_id, Title.media_type == media_type
             )
-        ).first()
-        if row is None:
-            return None
-        if row.media_type != media_type:
-            raise ConflictError(
-                "That title can't be added right now.", code="title_import_conflict"
-            )
-        return row.id
+        )
 
-    async def _stored(self, tmdb_ids: list[int]) -> dict[int, tuple[UUID, str]]:
+    async def _stored(self, tmdb_ids: list[int]) -> dict[tuple[str, int], UUID]:
         rows = await self._session.execute(
-            select(Title.external_tmdb_id, Title.id, Title.media_type).where(
+            select(Title.media_type, Title.external_tmdb_id, Title.id).where(
                 Title.external_tmdb_id.in_(tmdb_ids)
             )
         )
-        return {tmdb_id: (title_id, media) for tmdb_id, title_id, media in rows.all()}
+        return {(media_type, tmdb_id): title_id for media_type, tmdb_id, title_id in rows}
 
     async def _spend_import_budget(self, user_id: UUID) -> None:
         """Count one import against this user; refuse past the hourly cap.
