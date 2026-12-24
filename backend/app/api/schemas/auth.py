@@ -95,7 +95,6 @@ class TasteExportOut(BaseModel):
     likes: list[TasteFeatureOut] = Field(default_factory=list)
     dislikes: list[TasteFeatureOut] = Field(default_factory=list)
     anchors: list[TasteAnchorOut] = Field(default_factory=list)
-    text: str = Field(description="Plain-text share format")
 
     model_config = ConfigDict(populate_by_name=True)
 
@@ -104,9 +103,9 @@ class TasteImportRequest(BaseModel):
     """Merge a previously exported taste snapshot into the live profile.
 
     Not a ``StrictModel``: the documented flow is to upload the file from
-    ``GET /me/taste/export`` as-is, and that file also carries exported_at,
-    anchors and text. Ignoring those keeps the round trip working; the
-    fields that matter are bounded individually.
+    ``GET /me/taste/export`` as-is, and that file also carries exported_at
+    and anchors. Ignoring those keeps the round trip working; the fields that
+    matter are bounded individually.
     """
 
     model_config = ConfigDict(populate_by_name=True)
