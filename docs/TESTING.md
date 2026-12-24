@@ -5,9 +5,9 @@ Three layers, each answering a different question.
 | Layer | Count | Question | Needs |
 |---|---|---|---|
 | Unit — backend (`backend/tests/*.py`) | 565 | Is the logic right? | nothing |
-| Unit — frontend (`frontend/src/**/*.test.ts`) | 230 | Do the pure functions hold? | nothing |
+| Unit — frontend (`frontend/src/**/*.test.ts`) | 246 | Do the pure functions hold? | nothing |
 | Integration (`backend/tests/integration/`) | 121 | Do the API, migrations and database agree? | Postgres + pgvector |
-| End-to-end (`frontend/e2e/`) | 117 | Does the app work in a browser, accessibly, and fit a phone? | built SPA |
+| End-to-end (`frontend/e2e/`) | 118 | Does the app work in a browser, accessibly, and fit a phone? | built SPA |
 
 ## Coverage
 

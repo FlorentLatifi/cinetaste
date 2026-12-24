@@ -13,6 +13,20 @@ export const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "/api/v1";
  */
 const DEFAULT_TIMEOUT_MS = 60_000;
 
+/**
+ * Has the API answered anything since this page loaded? Until it has, it may
+ * be asleep, and a ready-made answer is better than waiting to find out.
+ */
+let answered = false;
+
+export function apiHasAnswered(): boolean {
+  return answered;
+}
+
+export function noteApiAnswered(): void {
+  answered = true;
+}
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -154,6 +168,9 @@ export async function apiFetch<T>(
   } finally {
     clearTimeout(deadline);
   }
+
+  // A 5xx may come from the host in front of an API that is not up.
+  if (response.status < 500) noteApiAnswered();
 
   // Attempt one silent refresh on expired access token (skip auth endpoints
   // except we allow refresh itself only once).

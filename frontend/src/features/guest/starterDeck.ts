@@ -1,3 +1,4 @@
+import { apiHasAnswered } from "../../api/client";
 import { getGuestCards } from "../../api/guest";
 import type { Title } from "../../api/titles";
 import snapshot from "./starterDeck.json";
@@ -15,6 +16,13 @@ import snapshot from "./starterDeck.json";
  * Refresh it with `node scripts/snapshot-starter-deck.mjs`.
  */
 const LIVE_HEAD_START_MS = 1_000;
+
+/** Longer once the API has answered something: it is awake, only working. */
+const AWAKE_HEAD_START_MS = 4_000;
+
+export function liveHeadStart(): number {
+  return apiHasAnswered() ? AWAKE_HEAD_START_MS : LIVE_HEAD_START_MS;
+}
 
 type SnapshotCard = Pick<Title, "id" | "name" | "release_date" | "poster_path">;
 
@@ -42,14 +50,14 @@ export function snapshotCards(limit: number, exclude: readonly string[] = []): T
 }
 
 /** `live` if it answers in time, otherwise `fallback`. An empty fallback is no fallback. */
-export async function liveOr(
-  fallback: Title[],
-  live: Promise<Title[]>,
+export async function liveOr<T>(
+  fallback: T[],
+  live: Promise<T[]>,
   headStartMs = LIVE_HEAD_START_MS,
-): Promise<Title[]> {
+): Promise<T[]> {
   if (fallback.length === 0) return live;
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const late = new Promise<Title[]>((resolve) => {
+  const late = new Promise<T[]>((resolve) => {
     timer = setTimeout(() => resolve(fallback), headStartMs);
   });
   try {

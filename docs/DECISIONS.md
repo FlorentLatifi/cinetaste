@@ -4,6 +4,53 @@ Lightweight ADR-style log. Newest first.
 
 ---
 
+## 2026-12-24 — While the API sleeps, the first picks come from a copy
+
+### Decision
+The server ranks picks ahead of time for each of the 40 films in the starter deck,
+ten per film with their reasons, and the result ships with the app
+(`features/guest/starterPicks.json`). When a guest asks for picks and the API has
+not answered within a second (four, if it has answered anything on this visit), the
+browser merges the lists of the films they tapped and shows ten. The live picks
+join the end of the row when they arrive; nothing on screen moves.
+
+The merge (`features/guest/mergePicks.ts`) only combines what the server ranked: the
+films take turns, a pick on several lists goes first, and a director gets two cards
+at most, the server's own cap. If the copy knows fewer than three of the loved films,
+the visitor waits for the server as before.
+
+### Rationale
+Render's free API sleeps after 15 idle minutes and takes about half a minute to
+wake; the first pick took 33.4 s (2026-12-23). The owner decided to stay on free
+plans, so the wait had to go without a bigger server.
+
+Checked against the server on 2026-12-24 with 40 random sets of three films: half of
+the ten merged picks, and two of the first three, are in the server's own twenty. The
+average TMDb rating is the same (7.86 against 7.85 for the server's first ten).
+
+### Rejected alternatives
+* **A lighter start on Render.** The start sequence, run locally at a tenth of a
+  CPU: 35 s, 32 s without migrations and the database check, 26 s with fewer imports
+  as well. Worth 5–8 s at best, and part of it only moves to the first ranking.
+* **The API as a Vercel Function.** Saves nearly as much, for everyone. But the
+  rate limits and failed-login counters live in one process's memory, the profile
+  rebuild runs after the response, Brevo accepts Render's addresses only, and going
+  over Hobby's 4 CPU hours can pause the site along with the API.
+* **A second ranker in TypeScript.** Two rankers to keep the same.
+* **An outside pinger.** Render's staff call it abuse.
+
+### Limits
+* Guests only. Someone signed in still waits for the API.
+* The copy is about 90 KB compressed, fetched after the first tap.
+* It ages with the catalog. The Catalog workflow's check fails when a film is gone or
+  the copy is 150 days old (TMDb allows six months); see
+  [RUNBOOK.md](RUNBOOK.md).
+
+### Status
+Active once deployed.
+
+---
+
 ## 2026-12-24 — Where the source barely covers a country, an empty answer is "no reliable list"
 
 ### Decision
