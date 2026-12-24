@@ -1,91 +1,65 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { installApiMock, mockTitle } from "./helpers/mockApi";
 
 /**
- * Authenticated surfaces — session + data via Playwright route mocks (no API).
+ * axe on the signed-in pages, with the session and data mocked (no API).
  */
-const authRoutes: { path: string; ready: string | RegExp; setup?: "search" }[] = [
-  {
-    path: "/",
-    ready: /Picks matched to your taste|Picks matched to you/,
-  },
-  {
-    path: "/search",
-    ready: "role=heading[name='Search the catalog']",
-    setup: "search",
-  },
-  {
-    path: "/watchlist",
-    ready: "role=heading[name='Watchlist']",
-  },
-  {
-    path: "/history",
-    ready: "role=heading[name='History']",
-  },
-  {
-    path: "/account",
-    ready: "role=heading[name='Your profile']",
-  },
-  {
-    path: `/titles/${mockTitle.id}`,
-    ready: "role=heading[name='Mock Classic']",
-  },
+const authRoutes: { path: string; ready: string }[] = [
+  { path: "/", ready: "Picks for tonight" },
+  { path: "/search?q=mock", ready: "1 result for “mock”" },
+  { path: "/watchlist", ready: "Watchlist" },
+  { path: "/history", ready: "History" },
+  { path: "/account", ready: "A11y Tester" },
+  { path: `/titles/${mockTitle.id}`, ready: mockTitle.name },
 ];
 
-for (const route of authRoutes) {
-  test(`axe (auth): ${route.path}`, async ({ page }) => {
-    await installApiMock(page, { onboardingComplete: true });
-    await page.goto(route.path);
-
-    if (typeof route.ready === "string") {
-      await page.locator(route.ready).waitFor({ state: "visible", timeout: 15_000 });
-    } else {
-      await page.getByRole("heading", { name: route.ready }).waitFor({
-        state: "visible",
-        timeout: 15_000,
-      });
-    }
-
-    // Search: run a query so results markup is in the a11y tree
-    if (route.setup === "search") {
-      await page.getByLabel(/search movies/i).fill("mock");
-      await page.getByRole("button", { name: /^search$/i }).click();
-      await page.getByRole("heading", { name: /results/i }).waitFor({
-        state: "visible",
-        timeout: 10_000,
-      });
-    }
-
-    // Shell chrome present
-    await expect(page.getByRole("link", { name: /skip to main content/i })).toBeAttached();
-
-    const results = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-      .analyze();
-
-    expect(results.violations, formatViolations(results.violations)).toEqual([]);
-  });
+for (const scheme of ["light", "dark"] as const) {
+  for (const route of authRoutes) {
+    test(`axe (auth): ${route.path}, ${scheme}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme });
+      await installApiMock(page, { onboardingComplete: true });
+      await page.goto(route.path);
+      await page.getByRole("heading", { name: route.ready }).first().waitFor({ timeout: 15_000 });
+      await expect(page.getByRole("link", { name: "Skip to main content" })).toBeAttached();
+      await expectNoViolations(page);
+    });
+  }
 }
 
-test("axe (auth): /onboarding", async ({ page }) => {
+test("axe (auth): the bar at the bottom of a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await installApiMock(page, { onboardingComplete: true });
+  await page.goto("/watchlist");
+  await page.getByRole("heading", { name: "Watchlist" }).waitFor();
+  await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
+  await expectNoViolations(page);
+});
+
+test("axe (auth): /onboarding, before and after a rating", async ({ page }) => {
   await installApiMock(page, { onboardingComplete: false });
   await page.goto("/onboarding");
-  await page.getByRole("heading", { name: "Rate what you know" }).waitFor({
-    state: "visible",
-    timeout: 15_000,
-  });
-  await page.getByRole("heading", { name: "Mock Classic" }).waitFor({
-    state: "visible",
-    timeout: 10_000,
-  });
-
-  const results = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-    .analyze();
-
-  expect(results.violations, formatViolations(results.violations)).toEqual([]);
+  await page.getByRole("heading", { name: mockTitle.name }).waitFor({ timeout: 15_000 });
+  await expectNoViolations(page);
+  await page.getByRole("button", { name: `Loved it — ${mockTitle.name}` }).click();
+  await page.getByRole("region", { name: "Your films" }).waitFor();
+  await expectNoViolations(page);
 });
+
+test("axe (auth): deleting an account", async ({ page }) => {
+  await installApiMock(page, { onboardingComplete: true });
+  await page.goto("/account");
+  await page.getByRole("button", { name: "Delete my account" }).click();
+  await page.getByLabel("Type DELETE to confirm").waitFor();
+  await expectNoViolations(page);
+});
+
+async function expectNoViolations(page: Page) {
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(results.violations, formatViolations(results.violations)).toEqual([]);
+}
 
 function formatViolations(
   violations: {

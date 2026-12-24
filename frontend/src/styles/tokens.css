@@ -1,0 +1,111 @@
+/* Colour, type and space. Every other stylesheet takes its values from here.
+
+   Two things never change with the theme: the film is true black, and what
+   CineTaste says is subtitle yellow. Everything else is a quiet page around
+   them, so the pictures and the yellow line are what the eye finds first. */
+
+:root {
+  --film: #000;
+  --film-ink: #fff;
+  --film-soft: #b9bed0;
+  --film-line: #3a3f55;
+  --subtitle: #fff3a0;
+
+  --page: #f1f3f7;
+  --surface: #fff;
+  --sunk: #e3e7ef;
+  --line: #c9cfdc;
+  --edge: #757c93;
+  --ink: #0c0e1a;
+  --soft: #4a4f66;
+  --blue: #2430d8;
+  --blue-deep: #1a23a6;
+  --on-blue: #fff;
+  --link: #1f2abf;
+  --focus: #2430d8;
+  --bad: #b3261e;
+  --on-bad: #fff;
+  --good: #126b3a;
+
+  --font: "Archivo Variable", "Helvetica Neue", Arial, sans-serif;
+  /* Titles are set narrow and heavy, like the credits on a poster. */
+  --narrow: 78%;
+  --heavy: 740;
+
+  --small: 0.875rem;
+  --body: 1rem;
+  --large: 1.125rem;
+  --h3: 1.25rem;
+  --h2: 1.625rem;
+  --h1: 2.125rem;
+
+  /* Room at the sides, more where a phone on its side has its camera. */
+  --gutter: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right));
+  --wide: 68rem;
+  --column: 38rem;
+  --bar: 3.25rem;
+  --radius: 8px;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --gutter: max(2rem, env(safe-area-inset-left), env(safe-area-inset-right));
+    --h2: 1.875rem;
+    --h1: 2.625rem;
+    --bar: 3.5rem;
+  }
+}
+
+[data-theme="dark"] {
+  --page: #000;
+  --surface: #11142b;
+  --sunk: #1a1e3d;
+  --line: #343a63;
+  --edge: #6f769f;
+  --ink: #f2f4fa;
+  --soft: #abb1cb;
+  --blue: #4350f5;
+  --blue-deep: #5a66ff;
+  --link: #a7b0ff;
+  --focus: #a7b0ff;
+  --bad: #ff8f87;
+  --on-bad: #1c0503;
+  --good: #7fd6a2;
+}
+
+/* Every step of grey goes; what is left is text, edges and one accent. */
+[data-contrast="high"] {
+  --film-soft: #fff;
+  --film-line: #fff;
+  --subtitle: #ffff66;
+  --page: #fff;
+  --surface: #fff;
+  --sunk: #fff;
+  --line: #000;
+  --edge: #000;
+  --ink: #000;
+  --soft: #000;
+  --blue: #0000c0;
+  --blue-deep: #000080;
+  --link: #0000c0;
+  --focus: #c00000;
+  --bad: #a00000;
+  --good: #004d1f;
+}
+
+[data-contrast="high"][data-theme="dark"] {
+  --page: #000;
+  --surface: #000;
+  --sunk: #000;
+  --line: #fff;
+  --edge: #fff;
+  --ink: #fff;
+  --soft: #fff;
+  --blue: #fff;
+  --blue-deep: #ddd;
+  --on-blue: #000;
+  --link: #ffff66;
+  --focus: #ffff66;
+  --bad: #ff9d96;
+  --good: #8dffb8;
+}

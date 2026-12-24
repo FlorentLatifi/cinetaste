@@ -1,5 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
+import { CONTACT_EMAIL, ISSUES_URL } from "../lib/contact";
 import { captureFrontendError } from "../observability";
+import { FilmFrame } from "./FilmFrame";
 
 type Props = {
   children: ReactNode;
@@ -9,14 +11,13 @@ type Props = {
 
 type State = {
   hasError: boolean;
-  error: Error | null;
 };
 
 export class ErrorBoundary extends Component<Props, State> {
-  state: State = { hasError: false, error: null };
+  state: State = { hasError: false };
 
-  static getDerivedStateFromError(error: Error): State {
-    return { hasError: true, error };
+  static getDerivedStateFromError(): State {
+    return { hasError: true };
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
@@ -25,7 +26,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   handleReset = () => {
-    this.setState({ hasError: false, error: null });
+    this.setState({ hasError: false });
   };
 
   render() {
@@ -33,24 +34,22 @@ export class ErrorBoundary extends Component<Props, State> {
 
     if (this.props.fallback) return this.props.fallback;
 
+    // The error itself goes to the error reports. Shown here it would be a
+    // sentence about our code to someone who wanted a film.
     return (
-      <div className="center-screen error-boundary">
-        <div className="error-boundary-card">
-          <span aria-hidden="true" className="error-boundary-icon">!</span>
-          <h1 className="error-boundary-title">Something went wrong</h1>
-          <p className="error-boundary-message">
-            {this.state.error?.message || "An unexpected error occurred."}
+      <div className="boot" role="alert">
+        <FilmFrame as="h1">This page stopped working.</FilmFrame>
+        <div className="boot-more">
+          <p>
+            Nothing you saved is lost. If it happens again,{" "}
+            <a href={CONTACT_EMAIL ? `mailto:${CONTACT_EMAIL}` : ISSUES_URL}>tell us</a>.
           </p>
-          <div className="error-boundary-actions">
-            <button
-              type="button"
-              className="btn primary"
-              onClick={this.handleReset}
-            >
+          <div className="boot-actions">
+            <button type="button" className="btn primary" onClick={this.handleReset}>
               Try again
             </button>
-            <a href="/" className="btn ghost">
-              Go home
+            <a href="/" className="btn">
+              Go to the front page
             </a>
           </div>
         </div>

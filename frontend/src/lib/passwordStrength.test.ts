@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluatePassword } from "./passwordStrength";
+import { evaluatePassword, passwordAdvice } from "./passwordStrength";
 
 /**
  * Guidance only — the server enforces the real minimum. What matters here is
@@ -87,5 +87,23 @@ describe("inputs that break naive implementations", () => {
 
   it("handles whitespace-only input without claiming it is strong", () => {
     expect(evaluatePassword("        ").score).toBeLessThan(3);
+  });
+});
+
+describe("the advice", () => {
+  const advice = (password: string) => passwordAdvice(evaluatePassword(password));
+
+  it("asks for length first, whatever else is missing", () => {
+    expect(advice("a")).toBe("Use at least 8 characters.");
+    expect(advice("a1!")).toBe("Use at least 8 characters.");
+  });
+
+  it("names what would make a long enough password stronger", () => {
+    expect(advice("abcdefgh")).toBe("Add a number and a symbol to make it stronger.");
+    expect(advice("abcdefg1")).toBe("Add a symbol to make it stronger.");
+  });
+
+  it("has nothing left to say when every rule passes", () => {
+    expect(advice("Password1!")).toBe("");
   });
 });

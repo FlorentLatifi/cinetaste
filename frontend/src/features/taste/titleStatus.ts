@@ -150,10 +150,27 @@ export function canClearFromToggle(status: ViewerStatus): boolean {
   return !hasRating(status);
 }
 
+/** Answers without a rating, in the words of the button that gave them. */
+const STATE_WORDS: Record<string, string> = {
+  watchlist: "Want to watch",
+  not_interested: "Not for you",
+  watched: "Seen",
+  like: "Liked it",
+  dislike: "Didn't like it",
+};
+
 /**
- * History badge text: the rating in the words of the button that gave it
- * ("Loved it"), else the server's state label ("Watchlist", "Liked").
+ * What the history says about a film: the rating in the words of the button
+ * that gave it ("Loved it"), else the state, else the server's own label.
  */
-export function historyBadgeLabel(item: { label: string; rating?: string | null }): string {
-  return (item.rating && ratingLabel(item.rating as FeedbackAction)) || item.label;
+export function historyBadgeLabel(item: {
+  label: string;
+  state?: string;
+  rating?: string | null;
+}): string {
+  return (
+    (item.rating && ratingLabel(item.rating as FeedbackAction)) ||
+    STATE_WORDS[item.state ?? ""] ||
+    item.label
+  );
 }

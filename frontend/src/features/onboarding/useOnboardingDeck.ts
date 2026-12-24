@@ -4,7 +4,12 @@ import { ApiError } from "../../api/client";
 import * as titlesApi from "../../api/titles";
 import type { OnboardingAction, OnboardingReaction, Title } from "../../api/titles";
 import { useAuth } from "../auth/AuthContext";
-import { clearGuestDraft, loadGuestDraft, saveGuestDraft } from "../guest/guestDraft";
+import {
+  clearGuestDraft,
+  loadGuestDraft,
+  saveGuestDraft,
+  type FilmLabel,
+} from "../guest/guestDraft";
 import { getStarterCards } from "../guest/starterDeck";
 import {
   BATCH_SIZE,
@@ -16,13 +21,10 @@ import {
   MIN_RATINGS,
 } from "./constants";
 
-export type DeckOptions =
-  | { mode: "account" }
-  | {
-      mode: "guest";
-      /** Called with every answer once the gate is met; shows the results. */
-      onGuestFinish: (reactions: OnboardingReaction[]) => Promise<void>;
-    };
+export type DeckMode = "account" | "guest";
+
+/** An answered film, as the bar at the bottom shows it. */
+export type ChosenFilm = FilmLabel & { id: string };
 
 /**
  * State for the rating grid: a page of posters, an answer per poster, finish.
@@ -36,24 +38,26 @@ export type DeckOptions =
  * guest answered is carried into account onboarding, so signing up never
  * means answering the same posters twice. Presentation stays in the page.
  */
-export function useOnboardingDeck(options: DeckOptions = { mode: "account" }) {
-  const guest = options.mode === "guest";
+export function useOnboardingDeck(mode: DeckMode = "account") {
+  const guest = mode === "guest";
   const { accessToken, user, refreshUser } = useAuth();
   const navigate = useNavigate();
   // Read once: the draft is the starting point, later writes come from here.
   const [initialDraft] = useState(() => loadGuestDraft());
   const [cards, setCards] = useState<Title[]>([]);
   const [reactions, setReactions] = useState<OnboardingReaction[]>(initialDraft.reactions);
+  const [films, setFilms] = useState<Record<string, FilmLabel>>(initialDraft.films);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [exhausted, setExhausted] = useState(false);
-  const carriedIds = useRef(new Set(initialDraft.reactions.map((r) => r.title_id)));
+  // Answers given before signing up: not asked again, and theirs to discard.
+  // A guest coming back to change films sees them in the grid, still chosen.
+  const carriedIds = useRef(new Set(guest ? [] : initialDraft.reactions.map((r) => r.title_id)));
 
   const minRatings = guest ? GUEST_MIN_RATINGS : MIN_RATINGS;
   const minPositive = guest ? GUEST_MIN_POSITIVE : MIN_POSITIVE;
-  const onGuestFinish = guest ? options.onGuestFinish : null;
 
   const fetchCards = useCallback(
     async (exclude: string[]) => {
@@ -116,18 +120,41 @@ export function useOnboardingDeck(options: DeckOptions = { mode: "account" }) {
   );
   const canFinish =
     ratedCount >= minRatings && positiveCount >= minPositive && !submitting;
-  const progressPct = Math.min(100, (ratedCount / minRatings) * 100);
+  const chosen = useMemo<ChosenFilm[]>(
+    () =>
+      reactions
+        .filter((r) => isRating(r.action))
+        .map((r) => ({ id: r.title_id, ...(films[r.title_id] ?? { name: "", poster_path: null }) })),
+    [reactions, films],
+  );
 
   const reactionFor = useCallback((titleId: string) => byTitle.get(titleId), [byTitle]);
 
   /** Answer a poster; choosing the same answer again takes it back. */
   const rate = useCallback(
-    (titleId: string, action: OnboardingAction) => {
+    (film: Pick<Title, "id" | "name" | "poster_path">, action: OnboardingAction) => {
+      setError(null);
+      const label = { [film.id]: { name: film.name, poster_path: film.poster_path } };
+      setFilms((prev) => ({ ...prev, ...label }));
+      setReactions((prev) => {
+        const same = prev.some((r) => r.title_id === film.id && r.action === action);
+        const next = prev.filter((r) => r.title_id !== film.id);
+        if (!same) next.push({ title_id: film.id, action });
+        if (guest) {
+          saveGuestDraft({ reactions: next, saved: loadGuestDraft().saved, films: label });
+        }
+        return next;
+      });
+    },
+    [guest],
+  );
+
+  /** Take a film out of the choice, whatever it was rated. */
+  const unrate = useCallback(
+    (titleId: string) => {
       setError(null);
       setReactions((prev) => {
-        const same = prev.some((r) => r.title_id === titleId && r.action === action);
         const next = prev.filter((r) => r.title_id !== titleId);
-        if (!same) next.push({ title_id: titleId, action });
         if (guest) saveGuestDraft({ reactions: next, saved: loadGuestDraft().saved });
         return next;
       });
@@ -144,7 +171,8 @@ export function useOnboardingDeck(options: DeckOptions = { mode: "account" }) {
         ...new Set([
           ...carriedIds.current,
           ...cards.map((c) => c.id),
-          ...reactions.map((r) => r.title_id),
+          // A guest's films can be on a page they have not opened again yet.
+          ...(guest ? [] : reactions.map((r) => r.title_id)),
         ]),
       ];
       const items = await fetchCards(exclude);
@@ -158,7 +186,7 @@ export function useOnboardingDeck(options: DeckOptions = { mode: "account" }) {
     } finally {
       setLoadingMore(false);
     }
-  }, [cards, exhausted, fetchCards, loadingMore, reactions]);
+  }, [cards, exhausted, fetchCards, guest, loadingMore, reactions]);
 
   const finishAccount = useCallback(
     async (finalReactions: OnboardingReaction[], ratings: number) => {
@@ -206,32 +234,34 @@ export function useOnboardingDeck(options: DeckOptions = { mode: "account" }) {
     const ratings = reactions.filter((r) => isRating(r.action)).length;
     const positives = reactions.filter((r) => isPositive(r.action)).length;
     if (ratings < minRatings) {
-      setError(`Rate at least ${minRatings} films you've seen. You've rated ${ratings}.`);
+      setError(`That needs ${minRatings} films. You've chosen ${ratings}.`);
       return;
     }
     if (positives < minPositive) {
       setError(
         minPositive === 1
-          ? "Mark at least one film you liked so we know what to look for."
-          : `Mark at least ${minPositive} films you liked so we know what to look for.`,
+          ? "Choose at least one film you liked."
+          : `Choose at least ${minPositive} films you liked.`,
       );
+      return;
+    }
+
+    if (guest) {
+      // The answers are already in this browser; the picks page asks for the
+      // slate. A page of its own, so Back returns here instead of leaving.
+      navigate("/picks");
       return;
     }
 
     setSubmitting(true);
     setError(null);
     try {
-      if (onGuestFinish) {
-        await onGuestFinish(reactions);
-        setSubmitting(false);
-      } else {
-        await finishAccount(reactions, ratings);
-      }
+      await finishAccount(reactions, ratings);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not finish onboarding");
+      setError(err instanceof ApiError ? err.message : "That didn't save. Try again.");
       setSubmitting(false);
     }
-  }, [finishAccount, onGuestFinish, minRatings, minPositive, reactions]);
+  }, [finishAccount, guest, minRatings, minPositive, navigate, reactions]);
 
   /** Forget answers carried over from guest mode (e.g. a shared computer). */
   const discardCarried = useCallback(() => {
@@ -245,6 +275,7 @@ export function useOnboardingDeck(options: DeckOptions = { mode: "account" }) {
     cards,
     reactionFor,
     rate,
+    unrate,
     loadMore,
     finish,
     discardCarried,
@@ -258,7 +289,7 @@ export function useOnboardingDeck(options: DeckOptions = { mode: "account" }) {
     positiveCount,
     carriedCount,
     canFinish,
-    progressPct,
+    chosen,
     minRatings,
     minPositive,
   };

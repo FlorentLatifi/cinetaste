@@ -2,7 +2,7 @@
  * Whether this browser was signed in last time. A hint, never a credential:
  * the session itself is the httpOnly refresh cookie, which scripts can't read.
  *
- * It exists so a first-time visitor sees the landing page immediately. Without
+ * It exists so a first-time visitor sees the front page immediately. Without
  * it every page load first asked the API "am I signed in?", and on a free
  * instance that has gone to sleep that question takes ~50 seconds — so a new
  * visitor's first impression was a spinner. Now only people who were signed
@@ -25,6 +25,6 @@ export function setSessionHint(signedIn: boolean): void {
     else window.localStorage.removeItem(KEY);
   } catch {
     // Blocked storage: everyone is treated as a first-time visitor, which only
-    // costs a brief landing page before For You.
+    // costs a brief look at the front page before their picks.
   }
 }

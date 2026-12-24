@@ -1,0 +1,235 @@
+/* The black bars above and below, and the footer. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.page > main {
+  flex: 1;
+}
+
+.topbar {
+  --focus: #a7b0ff;
+  background: var(--film);
+  color: var(--film-ink);
+}
+
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  max-width: calc(var(--wide) + 2 * var(--gutter));
+  min-height: var(--bar);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.brand-mark {
+  width: 1.75rem;
+  height: 1.3125rem;
+  fill: none;
+}
+
+.brand-mark-frame {
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.brand-mark-line {
+  stroke: var(--subtitle);
+  stroke-width: 2.5;
+}
+
+.brand-name {
+  font-size: 1.25rem;
+  font-stretch: var(--narrow);
+  font-weight: var(--heavy);
+  line-height: 1;
+}
+
+.topbar-end {
+  margin-left: auto;
+}
+
+.topbar-nav {
+  display: none;
+}
+
+.topbar-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--film-ink);
+  font-weight: 560;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.topbar-link:hover {
+  text-decoration: underline;
+}
+
+/* On a phone the same places sit under the thumb. */
+.tabs {
+  --focus: #a7b0ff;
+  position: fixed;
+  z-index: 20;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--film-line);
+  background: var(--film);
+}
+
+.tab {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.125rem;
+  min-height: 3.5rem;
+  color: var(--film-soft);
+  font-size: 0.75rem;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.tab:focus-visible {
+  outline-offset: -3px;
+}
+
+.tab[aria-current="page"] {
+  color: var(--film-ink);
+  font-weight: 700;
+}
+
+.nav-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+}
+
+.tab[aria-current="page"] .nav-icon {
+  stroke-width: 2.5;
+}
+
+.has-tabs {
+  padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
+}
+
+/* What gets the focus is scrolled clear of the bar, not underneath it. */
+html:has(.has-tabs) {
+  scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+}
+
+/* Choosing films is one job; its own bar takes the place of the tabs. */
+.has-tabs:has(.dock) > .tabs {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .topbar-nav {
+    display: flex;
+    gap: 1.75rem;
+    margin-left: auto;
+  }
+
+  .topbar-nav .topbar-link {
+    color: var(--film-soft);
+    box-shadow: inset 0 0 0 transparent;
+  }
+
+  .topbar-nav .topbar-link[aria-current="page"] {
+    color: var(--film-ink);
+    box-shadow: inset 0 -2px 0 var(--film-ink);
+  }
+
+  .tabs {
+    display: none;
+  }
+
+  .has-tabs {
+    padding-bottom: 0;
+  }
+
+  html:has(.has-tabs) {
+    scroll-padding-bottom: 1rem;
+  }
+}
+
+.site-footer {
+  margin-top: 4rem;
+  border-top: 1px solid var(--line);
+  color: var(--soft);
+  font-size: var(--small);
+}
+
+/* The lights are down to the end of the page: no strip of it in between. */
+.boot + .site-footer,
+:has(> .waiting) + .site-footer {
+  margin-top: 0;
+}
+
+.site-footer-inner {
+  display: grid;
+  gap: 1.25rem;
+  max-width: calc(var(--wide) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: 1.5rem var(--gutter) 2rem;
+}
+
+.site-footer-sources {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  max-width: 40rem;
+}
+
+.site-footer a,
+.site-footer .text-button {
+  color: inherit;
+}
+
+.tmdb-mark {
+  flex: none;
+  margin-top: 0.125rem;
+}
+
+.site-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+}
+
+.site-footer-links a,
+.site-footer-links button {
+  display: inline-block;
+  padding-block: 0.25rem;
+}
+
+@media (min-width: 60rem) {
+  .site-footer-inner {
+    grid-template-columns: 1fr auto;
+    align-items: start;
+  }
+}

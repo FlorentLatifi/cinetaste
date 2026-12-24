@@ -175,6 +175,14 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
                 self._settings.rate_limit_window_seconds,
                 "guest",
             )
+        if path == f"{self._settings.api_prefix}/where-to-watch":
+            # Public, and each call can cost up to a slate of TMDb requests. Its own
+            # counter, so checking availability never uses up a guest's picks.
+            return (
+                self._settings.rate_limit_guest_requests,
+                self._settings.rate_limit_window_seconds,
+                "availability",
+            )
         return (
             self._settings.rate_limit_requests,
             self._settings.rate_limit_window_seconds,

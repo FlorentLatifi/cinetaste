@@ -71,27 +71,27 @@ describe("a snapshot the export produced", () => {
 
 describe("input that is not a snapshot", () => {
   it("rejects a file that is not JSON", () => {
-    expectRejected("not json at all {", /not valid JSON/i);
+    expectRejected("not json at all {", /isn't a taste file/);
   });
 
   it("rejects JSON that is not an object", () => {
-    expectRejected("[1, 2, 3]", /schema/i); // arrays are objects to typeof
-    expectRejected('"a string"', /must be a JSON object/i);
-    expectRejected("42", /must be a JSON object/i);
-    expectRejected("null", /must be a JSON object/i);
+    expectRejected("[1, 2, 3]", /isn't a taste file/); // arrays are objects to typeof
+    expectRejected('"a string"', /isn't a taste file/);
+    expectRejected("42", /isn't a taste file/);
+    expectRejected("null", /isn't a taste file/);
   });
 
   it("rejects another product's export", () => {
-    expectRejected({ ...VALID, schema: "letterboxd.v1" }, /Unsupported schema/i);
+    expectRejected({ ...VALID, schema: "letterboxd.v1" }, /isn't a taste file/);
   });
 
   it("rejects a future schema version rather than guessing", () => {
-    expectRejected({ ...VALID, schema: "cinetaste.taste_snapshot.v2" }, /Unsupported schema/i);
+    expectRejected({ ...VALID, schema: "cinetaste.taste_snapshot.v2" }, /another version/);
   });
 
-  it("names the field that is wrong", () => {
-    expectRejected({ ...VALID, exported_at: 1_700_000_000 }, /exported_at/i);
-    expectRejected({ ...VALID, profile_version: "3" }, /profile_version/i);
+  it("calls a file with a broken field damaged, without naming the field", () => {
+    expectRejected({ ...VALID, exported_at: 1_700_000_000 }, /missing or damaged/);
+    expectRejected({ ...VALID, profile_version: "3" }, /missing or damaged/);
   });
 });
 
@@ -99,14 +99,14 @@ describe("feature rows", () => {
   it("rejects a weight that is not a number", () => {
     expectRejected(
       { ...VALID, likes: [{ key: "genre:drama", family: "genre", label: "Drama", weight: "1.2" }] },
-      /likes/i,
+      /missing or damaged/,
     );
   });
 
   it("rejects NaN and Infinity, which survive JSON round-trips as strings", () => {
     const row = { key: "genre:drama", family: "genre", label: "Drama" };
-    expectRejected({ ...VALID, likes: [{ ...row, weight: Number.NaN }] }, /likes/i);
-    expectRejected({ ...VALID, likes: [{ ...row, weight: Number.POSITIVE_INFINITY }] }, /likes/i);
+    expectRejected({ ...VALID, likes: [{ ...row, weight: Number.NaN }] }, /missing or damaged/);
+    expectRejected({ ...VALID, likes: [{ ...row, weight: Number.POSITIVE_INFINITY }] }, /missing or damaged/);
   });
 
   it("rejects a missing field in one row out of many", () => {
@@ -118,13 +118,13 @@ describe("feature rows", () => {
           { key: "genre:war", family: "genre", weight: -0.5 },
         ],
       },
-      /dislikes/i,
+      /missing or damaged/,
     );
   });
 
   it("rejects a list that is not a list", () => {
-    expectRejected({ ...VALID, likes: {} }, /likes/i);
-    expectRejected({ ...VALID, dislikes: null }, /dislikes/i);
+    expectRejected({ ...VALID, likes: {} }, /missing or damaged/);
+    expectRejected({ ...VALID, dislikes: null }, /missing or damaged/);
   });
 
   it("accepts empty lists — a profile with no signals is still a snapshot", () => {
@@ -140,11 +140,11 @@ describe("anchors", () => {
   });
 
   it("rejects a blank name", () => {
-    expectRejected({ ...VALID, anchors: [{ name: "   " }] }, /anchors/i);
+    expectRejected({ ...VALID, anchors: [{ name: "   " }] }, /missing or damaged/);
   });
 
   it("rejects a year that is not a number", () => {
-    expectRejected({ ...VALID, anchors: [{ name: "Arrival", year: "2016" }] }, /anchors/i);
+    expectRejected({ ...VALID, anchors: [{ name: "Arrival", year: "2016" }] }, /missing or damaged/);
   });
 
   it("ignores anchors that are not a list rather than failing", () => {

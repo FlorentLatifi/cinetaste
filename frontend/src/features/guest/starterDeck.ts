@@ -6,9 +6,9 @@ import snapshot from "./starterDeck.json";
  * The first films a visitor sees, without waiting for a sleeping API.
  *
  * The API's free instance needs about half a minute to wake, and until then
- * /try was a spinner and the landing page had no posters. The deck is curated
- * and hardly changes, so a copy ships with the app: rating three films takes
- * most of the time the API needs to be ready for them.
+ * there would be nothing to tap. The deck is curated and hardly changes, so a
+ * copy ships with the app: choosing three films takes some of the time the API
+ * needs to be ready for them.
  *
  * The live deck still wins whenever it is quick, so the copy going out of date
  * can only ever affect a visit that would otherwise have been a spinner.

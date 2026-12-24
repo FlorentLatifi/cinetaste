@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 import pytest
@@ -10,7 +11,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.application.catalog_discovery import DiscoveryPlan
-from app.application.catalog_ingest import CatalogIngestService
+from app.application.catalog_ingest import FETCHED_ON_KEY, MAX_CACHE_AGE, CatalogIngestService
 from app.domain.exceptions import AppError
 from app.infrastructure.db.models.catalog import Credit, Person, Title
 
@@ -182,6 +183,55 @@ async def test_discovery_passes_add_titles_and_rerun_is_idempotent_and_cheap(
     )
     assert refreshed["skipped_existing"] == 0 and refreshed["updated"] == 7
     assert await db_session.scalar(select(func.count()).select_from(Title)) == total
+
+
+async def test_a_title_no_list_returns_any_more_is_still_refetched_before_the_tmdb_limit(
+    db_session: AsyncSession,
+) -> None:
+    """TMDb's terms: nothing cached for longer than six months.
+
+    Discovery-only titles are skipped once stored, so a film that drops off
+    every list used to keep its first payload for good.
+    """
+    today = datetime.now(UTC).date()
+    await CatalogIngestService(db_session, FakeTmdb(), batch_size=10).ingest_popular(  # type: ignore[arg-type]
+        pages=3, include_tv=True, discovery=DISCOVERY
+    )
+
+    async def fetched_on(tmdb_id: int) -> str:
+        db_session.expire_all()
+        title = await db_session.scalar(select(Title).where(Title.external_tmdb_id == tmdb_id))
+        assert title is not None
+        return title.extra[FETCHED_ON_KEY]
+
+    assert await fetched_on(RATED_ID) == today.isoformat()
+
+    # Make three of them old enough, one of those with no date at all (stored
+    # before the date was), and leave one just inside the limit.
+    async def set_date(tmdb_id: int, value: date | None) -> None:
+        title = await db_session.scalar(select(Title).where(Title.external_tmdb_id == tmdb_id))
+        extra = {k: v for k, v in title.extra.items() if k != FETCHED_ON_KEY}
+        title.extra = extra if value is None else {**extra, FETCHED_ON_KEY: value.isoformat()}
+        await db_session.commit()
+
+    await set_date(RATED_ID, today - MAX_CACHE_AGE - timedelta(days=1))
+    await set_date(KOREAN_ID, None)
+    await set_date(DECADE_ID, today - MAX_CACHE_AGE)
+
+    # A run whose lists return none of them: only the mainstream pages.
+    rerun = await CatalogIngestService(db_session, FakeTmdb(), batch_size=10).ingest_popular(  # type: ignore[arg-type]
+        pages=3, include_tv=True
+    )
+    assert rerun["refetched_stale"] == 2
+    assert await fetched_on(RATED_ID) == today.isoformat()
+    assert await fetched_on(KOREAN_ID) == today.isoformat()
+    assert await fetched_on(DECADE_ID) == (today - MAX_CACHE_AGE).isoformat()
+
+    # Up to date now, so the next run leaves them alone.
+    third = await CatalogIngestService(db_session, FakeTmdb(), batch_size=10).ingest_popular(  # type: ignore[arg-type]
+        pages=3, include_tv=True
+    )
+    assert third["refetched_stale"] == 0
 
 
 class SharedNumberTmdb(FakeTmdb):

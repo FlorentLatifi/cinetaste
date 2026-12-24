@@ -4,8 +4,9 @@ import { ApiError } from "../api/client";
 import * as titlesApi from "../api/titles";
 import type { HistoryItem } from "../api/titles";
 import { CatalogSkeleton } from "../components/CatalogSkeleton";
+import { FilmTile } from "../components/FilmTile";
 import { LoadFailed } from "../components/LoadFailed";
-import { PosterCard } from "../components/PosterCard";
+import { PageTitle } from "../components/PageTitle";
 import { useAuth } from "../features/auth/AuthContext";
 import { prefersReducedMotion } from "../features/taste/snapshot";
 import { historyBadgeLabel } from "../features/taste/titleStatus";
@@ -13,26 +14,23 @@ import { historyBadgeLabel } from "../features/taste/titleStatus";
 const PAGE_SIZE = 20;
 
 const FILTERS: { id: string; label: string; state?: string }[] = [
-  { id: "all", label: "All" },
+  { id: "all", label: "Everything" },
   { id: "like", label: "Liked", state: "like" },
-  { id: "rated", label: "Rated", state: "rated" },
-  { id: "watched", label: "Watched", state: "watched" },
+  { id: "rated", label: "It was ok", state: "rated" },
+  { id: "dislike", label: "Didn\u2019t like", state: "dislike" },
+  { id: "watched", label: "Seen, no rating", state: "watched" },
   { id: "watchlist", label: "Watchlist", state: "watchlist" },
-  { id: "dislike", label: "Passed", state: "dislike" },
-  { id: "not_interested", label: "Not interested", state: "not_interested" },
+  { id: "not_interested", label: "Not for you", state: "not_interested" },
 ];
 
+// English like the rest of the page. "undefined" would mean the visitor's own
+// locale, and browsers that don't carry it (Albanian, in Chrome) write
+// "2026 M12 20".
+const DAY = new Intl.DateTimeFormat("en-GB", { year: "numeric", month: "short", day: "numeric" });
+
 function formatWhen(iso: string): string {
-  try {
-    const d = new Date(iso);
-    return d.toLocaleDateString(undefined, {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  } catch {
-    return iso.slice(0, 10);
-  }
+  const when = new Date(iso);
+  return Number.isNaN(when.getTime()) ? iso.slice(0, 10) : DAY.format(when);
 }
 
 function resolveFilter(raw: string | null): (typeof FILTERS)[number] {
@@ -82,7 +80,7 @@ export function HistoryPage() {
         setNextCursor(data.next_cursor);
         nextCursorRef.current = data.next_cursor;
       } catch (err) {
-        setError(err instanceof ApiError ? err.message : "Could not load history");
+        setError(err instanceof ApiError ? err.message : "Try again in a moment.");
         if (!opts.append) {
           setItems([]);
           setNextCursor(null);
@@ -141,47 +139,33 @@ export function HistoryPage() {
       await titlesApi.interact(accessToken, titleId, "clear");
       setItems((prev) => prev.filter((i) => i.title.id !== titleId));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not clear");
+      setError(err instanceof ApiError ? err.message : "That didn't save. Try again.");
     } finally {
       setBusyId(null);
     }
   }
 
   return (
-    <section className="feed" aria-labelledby="history-heading">
-      <div className="feed-header">
-        <div>
-          <p className="eyebrow">Your activity</p>
-          <h1 id="history-heading">History</h1>
-          <p className="lede">
-            Titles you&apos;ve liked, rated, saved, passed, or marked watched.
-            Clearing a row undoes that relationship for taste and For You.
-          </p>
-        </div>
-        <Link className="btn ghost" to="/">
-          For You
-        </Link>
-      </div>
+    <section className="browse" aria-labelledby="history-heading">
+      <PageTitle>History</PageTitle>
+      <h1 id="history-heading">History</h1>
+      <p className="browse-intro">
+        Every film you&rsquo;ve given an answer to. Remove one and it no longer counts towards your
+        picks.
+      </p>
 
-      <div
-        className="history-filters"
-        role="toolbar"
-        aria-label="Filter history by status"
-      >
-        {FILTERS.map((f) => {
-          const active = f.id === filter.id;
-          return (
-            <button
-              key={f.id}
-              type="button"
-              className={active ? "history-filter active" : "history-filter"}
-              aria-pressed={active}
-              onClick={() => setFilter(f)}
-            >
-              {f.label}
-            </button>
-          );
-        })}
+      <div className="filters" role="group" aria-label="Show">
+        {FILTERS.map((f) => (
+          <button
+            key={f.id}
+            type="button"
+            className="filter"
+            aria-pressed={f.id === filter.id}
+            onClick={() => setFilter(f)}
+          >
+            {f.label}
+          </button>
+        ))}
       </div>
 
       {error && !loading && (
@@ -192,78 +176,63 @@ export function HistoryPage() {
         />
       )}
 
-      {loading && (
-        <CatalogSkeleton count={8} label="Loading history" />
-      )}
+      {loading && <CatalogSkeleton count={12} label="Loading history" />}
 
-      {!loading && !items.length && (
-        <div className="callout" role="status">
-          {filter.id === "all"
-            ? "No history yet. Rate or save titles from For You or search."
-            : `No titles marked “${filter.label}” yet.`}
+      {!loading && !error && items.length === 0 && (
+        <div className="empty" role="status">
+          <h2>{filter.id === "all" ? "Nothing yet" : "None of these yet"}</h2>
+          <p>
+            {filter.id === "all"
+              ? "Films appear here as soon as you rate or save one."
+              : "Choose another answer above, or go through tonight’s picks."}
+          </p>
+          <Link className="btn primary" to="/">
+            Tonight&rsquo;s picks
+          </Link>
         </div>
       )}
 
       {!loading && items.length > 0 && (
         <>
-          <ul className="poster-grid catalog history-grid" aria-label="Title history">
+          <ul className="film-grid" aria-label="Film history">
             {items.map((item) => {
               const name = item.title.name;
               const busy = busyId === item.title.id;
               return (
                 <li key={item.title.id}>
-                  <PosterCard
-                    title={item.title}
-                    compact
-                    headingLevel="h2"
-                    badge={
-                      <span className={`history-badge state-${item.state}`}>
-                        {historyBadgeLabel(item)}
-                      </span>
-                    }
-                  >
-                    <div className="history-card-footer">
-                      <p className="meta-line history-when">{formatWhen(item.updated_at)}</p>
-                      <button
-                        type="button"
-                        className="btn ghost btn-sm"
-                        disabled={busy}
-                        aria-label={`Clear status for ${name}`}
-                        onClick={() => void clearItem(item.title.id)}
-                      >
-                        {busy ? "Clearing…" : "Clear"}
-                      </button>
-                    </div>
-                  </PosterCard>
+                  <FilmTile title={item.title}>
+                    <p className="film-answer">
+                      <strong>{historyBadgeLabel(item)}</strong>,{" "}
+                      <span className="nowrap">{formatWhen(item.updated_at)}</span>
+                    </p>
+                    <button
+                      type="button"
+                      className="text-button"
+                      disabled={busy}
+                      onClick={() => void clearItem(item.title.id)}
+                    >
+                      {busy ? "Removing…" : "Remove"}
+                      <span className="sr-only"> {name} from your history</span>
+                    </button>
+                  </FilmTile>
                 </li>
               );
             })}
           </ul>
 
-          {loadingMore && (
-            <CatalogSkeleton count={4} label="Loading more history" />
-          )}
+          {loadingMore && <CatalogSkeleton count={6} label="Loading more history" />}
 
           {nextCursor && (
-            <div className="history-more">
-              {/* Sentinel for IntersectionObserver infinite scroll */}
-              <div
-                ref={sentinelRef}
-                className="history-scroll-sentinel"
-                aria-hidden="true"
-              />
-              <p className="sr-only" role="status" aria-live="polite">
-                {loadingMore ? "Loading more history…" : "Scroll for more history"}
-              </p>
+            <div className="browse-more">
+              {/* Watched by the observer above: near it, the next page loads. */}
+              <div ref={sentinelRef} aria-hidden="true" />
               <button
                 type="button"
-                className="btn ghost"
+                className="btn"
                 disabled={loadingMore}
-                onClick={() =>
-                  void loadPage({ cursor: nextCursor, append: true })
-                }
+                onClick={() => void loadPage({ cursor: nextCursor, append: true })}
               >
-                {loadingMore ? "Loading…" : "Load more"}
+                {loadingMore ? "Loading…" : "Show more"}
               </button>
             </div>
           )}

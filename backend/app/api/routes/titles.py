@@ -164,8 +164,9 @@ async def where_to_watch(
 ) -> WhereToWatchOut:
     """Streaming / rent / buy options for a title in one region.
 
-    Data from TMDb (JustWatch). Soft-fails to ``available=false`` when TMDb
-    is unconfigured or unreachable so the detail page still works.
+    Data from TMDb (JustWatch). When TMDb is unconfigured or unreachable the
+    answer is still 200, with ``source="none"``: the page works, and says the
+    list didn't load instead of claiming the title is nowhere.
     """
     service = WatchProvidersService(session, settings)
     result = await service.for_title(title_id, region=region)

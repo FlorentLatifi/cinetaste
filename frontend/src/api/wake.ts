@@ -4,17 +4,17 @@ import { API_BASE } from "./client";
  * Start waking the API the moment a visitor arrives where they will need it.
  *
  * The API sleeps on Render's free plan and the first request after that takes
- * about fifty seconds. The landing page and /try lead straight to guest
- * picks, so the wake-up should begin before React has even rendered rather
- * than whenever the first real call happens to go out. One request per tab
- * session, never repeated: this is not a keep-alive, and a timer that pinged
- * the API would spend the free plan's hours on nobody.
+ * about half a minute. The front page leads straight to picks, so the wake-up
+ * should begin before React has even rendered rather than whenever the first
+ * real call happens to go out. One request per tab session, never repeated:
+ * this is not a keep-alive, and a timer that pinged the API would spend the
+ * free plan's hours on nobody.
  *
  * /health answers from the process alone (no database), so it is the
  * cheapest thing to ask. Nothing waits for the answer.
  */
 const KEY = "ct_api_wake_sent";
-const WAKE_PATHS = new Set(["/", "/try"]);
+const WAKE_PATHS = new Set(["/", "/picks", "/try"]);
 
 function alreadySent(): boolean {
   try {

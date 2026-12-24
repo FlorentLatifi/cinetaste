@@ -161,11 +161,12 @@ password reset also confirms an address, since it proves the same thing.
 
 ### Guest mode
 
-`/try` lets anyone rate a few cards and get a slate without an account, via the
-public `GET /guest/cards` and `POST /guest/recommendations`. Nothing is written
-server-side. Both share a lower rate-limit bucket (`RATE_LIMIT_GUEST_REQUESTS`,
-default 30/min per IP), the unfiltered deck is cached for 10 minutes, and a
-slate is capped at 30 titles.
+The front page lets anyone tap three films and get picks (`/picks`) without an
+account, via the public `GET /guest/cards` and `POST /guest/recommendations`.
+Nothing is written server-side. Both share a lower rate-limit bucket
+(`RATE_LIMIT_GUEST_REQUESTS`, default 30/min per IP), the unfiltered deck is
+cached for 10 minutes, and a slate is capped at 30 titles. `/try`, the old
+address, redirects to the front page.
 
 ### Auth cookies (SPA)
 
@@ -424,7 +425,7 @@ Then:
 
 1. Register a test user on the live frontend  
 2. Complete onboarding  
-3. Verify For You returns reasons  
+3. Verify every pick shows its reason under the still  
 4. Confirm `/api/v1/ready` shows db+redis ok  
 
 ---
@@ -481,14 +482,14 @@ Use this before inviting real users beyond friends/family.
 
 1. Register → verify refresh cookie on **API** host  
 2. Complete onboarding (≥6 ratings, ≥2 positive)  
-3. For You shows cards with **Why this pick** (and optional Hidden gem / Discovery badges)  
-4. Pass / Not interested → toast **Undo** restores card  
-5. Title detail → **Watched** opens rate strip; rating or skip-rating + Undo works; where-to-watch region works (or soft-empty without key)  
+3. **Tonight** shows picks, each with its reason under the still and where to watch it  
+4. **Not for me** → **Undo** brings the pick back  
+5. A film's page → **Seen it** opens the four answers; rating, skipping and Undo work; **Where to watch** lists services for the chosen country, or says the list didn't load  
 6. Search finds a known title; open detail; Similar row loads  
 7. History filters + Clear + Load more / infinite scroll  
-8. Account **Your taste** chips; **Download JSON** → **Open snapshot** → confirm **Merge** → **Clear imported snapshot**  
-9. Account: password reset flow (or log token in API logs)  
-10. Sign out → cannot hit For You without re-login  
+8. **You** → *Your taste* reads true; **Download** → **Open a downloaded file** → add it → **Remove what came from a file**  
+9. **You** → *Change password*: the mail arrives (or the token is in the API logs)  
+10. Sign out → `/watchlist` asks you to sign in  
 
 ### Backups (host-managed)
 

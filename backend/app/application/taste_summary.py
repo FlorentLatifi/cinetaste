@@ -1,11 +1,21 @@
-"""Human-readable taste profile summary for the Account page."""
+"""The taste profile as the Account page, the taste file and its import see it."""
 
 from __future__ import annotations
 
+from collections import Counter
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from app.recommendation.explanations import EXPLAIN_MEMORY_KEY, strip_explain_memory
+from app.recommendation.explanations import (
+    EXPLAIN_MEMORY_KEY,
+    display_names_by_person,
+    is_theme,
+    keyword_label,
+    person_label,
+    strip_explain_memory,
+)
+from app.recommendation.recurring import RECURRING_KEY
 
 # Durable sparse overlay applied after event recompute (survives clear/re-rate).
 IMPORT_OVERLAY_KEY = "__import_overlay__"
@@ -30,6 +40,26 @@ _ALLOWED_FEATURE_PREFIXES = (
     "runtime:",
     "media:",
 )
+
+
+# How many of each kind the taste page lists, strongest first. With one limit for
+# everything it read "English, United States, 2010s": the heaviest weights, and
+# true of almost anyone.
+_PAGE_LIMITS = {
+    "genre:": 4,
+    "person:director:": 3,
+    "person:cast:": 3,
+    "person:writer:": 2,
+    "tone:": 3,
+    "kw:": 4,
+    "lang:": 3,
+    "country:": 3,
+    "decade:": 2,
+    "runtime:": 1,
+    "media:": 1,
+}
+# True of most films in the catalog, so it says nothing about one person.
+_UNREMARKABLE = frozenset({"lang:en", "country:us", "media:movie", "runtime:medium"})
 
 
 @dataclass(frozen=True)
@@ -77,8 +107,13 @@ def feature_family_name(key: str) -> str:
     return "other:"
 
 
-def humanize_feature_key(key: str) -> tuple[str, str]:
-    """Return (family_label, value_label) for a sparse feature key."""
+def humanize_feature_key(
+    key: str, names: Mapping[str, str] | None = None
+) -> tuple[str, str]:
+    """Return (family_label, value_label) for a sparse feature key.
+
+    ``names`` maps a lowercased person to how their name is really written.
+    """
     fam = feature_family_name(key)
     family = _FAMILY_LABELS.get(fam, "Other")
     if fam == "other:":
@@ -86,8 +121,9 @@ def humanize_feature_key(key: str) -> tuple[str, str]:
 
     rest = key[len(fam) :].strip()
     if fam.startswith("person:"):
-        value = rest.replace("_", " ").title() if rest else key
-        return family, value
+        return family, person_label(rest, (names or {}).get(rest)) if rest else key
+    if fam == "kw:":
+        return family, keyword_label(rest)
     if fam == "decade:":
         return family, rest if rest.endswith("s") else f"{rest}s"
     if fam == "lang:":
@@ -97,10 +133,11 @@ def humanize_feature_key(key: str) -> tuple[str, str]:
 
 
 def rank_features(
-    features: dict[str, float],
+    features: Mapping[str, Any],
     *,
     positive: bool,
-    limit: int = 8,
+    limit: int | None = 8,
+    names: Mapping[str, str] | None = None,
 ) -> list[FeatureChip]:
     scored: list[FeatureChip] = []
     for key, raw in features.items():
@@ -113,7 +150,7 @@ def rank_features(
         if not positive and weight >= 0:
             continue
         family_key = feature_family_name(key)
-        family_label, value_label = humanize_feature_key(key)
+        family_label, value_label = humanize_feature_key(key, names)
         # Prefer value alone for genres; "Genre · Drama" is redundant in chips
         if family_key == "genre:":
             label = value_label
@@ -157,6 +194,47 @@ def summarize_profile_features(
         "has_import_overlay": bool(overlay),
         "import_overlay_count": len(overlay),
     }
+
+
+def recurring_chips(
+    raw_features: dict[str, Any] | None,
+) -> tuple[list[FeatureChip], list[FeatureChip]] | None:
+    """What the taste page says: (keeps liking, usually doesn't like).
+
+    Only what at least two rated titles share, a few of each kind, and nothing
+    that is true of everyone. None for a profile saved before patterns were
+    counted; it has them after the person's next rating.
+    """
+    recurring = (raw_features or {}).get(RECURRING_KEY)
+    if not isinstance(recurring, dict):
+        return None
+    scoring, memory = strip_explain_memory(raw_features)
+    names = display_names_by_person(None, memory.get("anchors") or [])
+
+    def pick(side: str, *, positive: bool) -> list[FeatureChip]:
+        shared = recurring.get(side) or {}
+        ranked = rank_features(
+            {k: w for k, w in scoring.items() if k in shared},
+            positive=positive,
+            limit=None,
+            names=names,
+        )
+        chips: list[FeatureChip] = []
+        listed: Counter[str] = Counter()
+        for chip in ranked:
+            family = f"{chip.family}:"
+            value = chip.key.removeprefix(family)
+            if chip.key.lower() in _UNREMARKABLE or (family == "kw:" and not is_theme(value)):
+                continue
+            # Someone who writes what they direct is named once.
+            if family == "person:writer:" and f"person:director:{value}" in shared:
+                continue
+            if listed[family] < _PAGE_LIMITS.get(family, 0):
+                listed[family] += 1
+                chips.append(chip)
+        return chips
+
+    return pick("likes", positive=True), pick("dislikes", positive=False)
 
 
 def extract_anchor_names(anchors: list[Any], *, limit: int = 12) -> list[dict[str, Any]]:
@@ -267,43 +345,3 @@ def merge_import_overlay(
     _add(dislikes, expect_positive=False)
     # Cap so a re-import loop cannot explode the profile
     return {k: max(min(round(v, 4), 4.5), -4.5) for k, v in out.items() if abs(v) > 0.02}
-
-
-def format_taste_export_text(snapshot: dict[str, Any]) -> str:
-    """Human-readable share text derived from a taste snapshot dict."""
-    lines = [
-        "CineTaste — taste snapshot",
-        f"Exported: {snapshot.get('exported_at', '—')}",
-        f"Profile version: {snapshot.get('profile_version', 0)}",
-        "",
-    ]
-    likes = snapshot.get("likes") or []
-    if likes:
-        lines.append("You lean toward")
-        for row in likes:
-            label = row.get("label") if isinstance(row, dict) else str(row)
-            lines.append(f"  · {label}")
-        lines.append("")
-    dislikes = snapshot.get("dislikes") or []
-    if dislikes:
-        lines.append("You tend to avoid")
-        for row in dislikes:
-            label = row.get("label") if isinstance(row, dict) else str(row)
-            lines.append(f"  · {label}")
-        lines.append("")
-    anchors = snapshot.get("anchors") or []
-    if anchors:
-        lines.append("Titles that shape explanations")
-        for row in anchors:
-            if isinstance(row, dict):
-                name = row.get("name", "")
-                year = row.get("year")
-                lines.append(f"  · {name}" + (f" ({year})" if year else ""))
-            else:
-                lines.append(f"  · {row}")
-        lines.append("")
-    if not likes and not dislikes:
-        lines.append("(Not enough signal for a readable profile yet.)")
-        lines.append("")
-    lines.append("— Generated by CineTaste (not a social profile; private to you)")
-    return "\n".join(lines)

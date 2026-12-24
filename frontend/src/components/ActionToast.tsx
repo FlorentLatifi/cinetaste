@@ -17,19 +17,24 @@ export type FeedbackAction =
 
 /**
  * What the undo toast says after each action. Ratings reuse the wording of the
- * button the user pressed (features/taste/ratingScale), so the confirmation
+ * button the person pressed (features/taste/ratingScale), so the confirmation
  * never sounds like a different rating was recorded.
  */
 export const FEEDBACK_ACTION_LABELS: Record<FeedbackAction, string> = {
   like: "Liked",
-  dislike: "Passed",
-  watchlist: "Saved to watchlist",
-  not_interested: "Marked not interested",
-  watched: "Marked as watched",
-  watched_liked: "Watched and liked",
-  watched_disliked: "Watched and disliked",
+  dislike: "Didn't like",
+  watchlist: "On your watchlist",
+  not_interested: "Not for you",
+  watched: "Seen",
+  watched_liked: "Seen and liked",
+  watched_disliked: "Seen, didn't like it",
   ...RATING_DONE_LABELS,
 };
+
+/** "On your watchlist: Oldboy". */
+export function toastMessage(action: FeedbackAction, name: string): string {
+  return `${FEEDBACK_ACTION_LABELS[action]}: ${name}`;
+}
 
 export const ACTION_TOAST_MS = 8_000;
 
@@ -40,31 +45,23 @@ type Props = {
   onDismiss: () => void;
 };
 
-/** Fixed bottom toast with Undo — used on For You and title detail. */
-export function ActionToast({
-  message,
-  undoBusy = false,
-  onUndo,
-  onDismiss,
-}: Props) {
+/** What just happened, with the way back, at the bottom of the screen. */
+export function ActionToast({ message, undoBusy = false, onUndo, onDismiss }: Props) {
   return (
-    <div className="feed-toast" role="status" aria-live="polite">
-      <p className="feed-toast-msg">{message}</p>
-      <button
-        type="button"
-        className="btn ghost feed-toast-undo"
-        disabled={undoBusy}
-        onClick={onUndo}
-      >
+    <div className="toast" role="status" aria-live="polite">
+      <p>{message}</p>
+      <button type="button" className="toast-undo" disabled={undoBusy} onClick={onUndo}>
         {undoBusy ? "Undoing…" : "Undo"}
       </button>
       <button
         type="button"
-        className="btn ghost feed-toast-dismiss"
+        className="toast-close"
         aria-label="Dismiss notification"
         onClick={onDismiss}
       >
-        ✕
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
       </button>
     </div>
   );

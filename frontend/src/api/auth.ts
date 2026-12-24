@@ -156,7 +156,6 @@ export type TasteExport = {
   likes: TasteFeature[];
   dislikes: TasteFeature[];
   anchors: { name: string; year?: number | null }[];
-  text: string;
 };
 
 export function exportTaste(accessToken: string) {

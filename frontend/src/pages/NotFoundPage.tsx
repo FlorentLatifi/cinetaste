@@ -1,50 +1,36 @@
 import { Link } from "react-router-dom";
-import { ContrastToggle } from "../components/ContrastToggle";
+import { FilmFrame } from "../components/FilmFrame";
+import { PageTitle } from "../components/PageTitle";
+import { PublicHeader } from "../components/PublicHeader";
+import { SiteFooter } from "../components/SiteFooter";
 import { useAuth } from "../features/auth/AuthContext";
 
-/**
- * Real 404 — unknown paths no longer silently redirect home.
- */
+/** A real 404: unknown addresses don't quietly become the front page. */
 export function NotFoundPage() {
-  const { user, loading } = useAuth();
+  const { user } = useAuth();
 
   return (
-    <div className="not-found">
-      <a className="skip-link" href="#not-found-main">
+    <div className="page">
+      <PageTitle>Page not found</PageTitle>
+      <a className="skip-link" href="#main-content">
         Skip to main content
       </a>
-      <main id="not-found-main" className="not-found-main" tabIndex={-1}>
-        <p className="eyebrow">404</p>
-        <h1>This page doesn’t exist</h1>
-        <p className="lede">
-          The link may be broken, or the title moved. Head back to discovery —
-          or sign in if you were looking for your slate.
-        </p>
-        <div className="not-found-actions">
-          {!loading && user ? (
-            <>
-              <Link className="btn primary" to="/">
-                Back to For You
-              </Link>
-              <Link className="btn ghost" to="/search">
-                Search
-              </Link>
-            </>
-          ) : (
-            <>
-              <Link className="btn primary" to="/">
-                Home
-              </Link>
-              <Link className="btn ghost" to="/login">
-                Sign in
-              </Link>
-            </>
-          )}
-        </div>
-        <div className="not-found-contrast">
-          <ContrastToggle compact />
+      <PublicHeader />
+      <main id="main-content" className="boot" tabIndex={-1}>
+        <FilmFrame as="h1">There is no page at this address.</FilmFrame>
+        <div className="boot-more">
+          <p>The link may be old, or a letter is missing.</p>
+          <div className="boot-actions">
+            <Link className="btn primary" to="/">
+              {user ? "Tonight’s picks" : "Go to the front page"}
+            </Link>
+            <Link className="btn" to={user ? "/search" : "/login"}>
+              {user ? "Search" : "Sign in"}
+            </Link>
+          </div>
         </div>
       </main>
+      <SiteFooter />
     </div>
   );
 }

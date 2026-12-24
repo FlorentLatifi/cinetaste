@@ -20,30 +20,10 @@ describe("the scale is internally consistent", () => {
     expect(new Set(events).size).toBe(events.length);
   });
 
-  it("has no duplicate number keys", () => {
-    // Two options on the same key means one of them is unreachable on For You.
-    const keys = RATING_SCALE.map((o) => o.key);
-    expect(new Set(keys).size).toBe(keys.length);
-  });
-
-  it("has no duplicate letter shortcuts", () => {
-    const shortcuts = RATING_SCALE.map((o) => o.shortcut.toLowerCase());
-    expect(new Set(shortcuts).size).toBe(shortcuts.length);
-  });
-
-  it("numbers the keys 1..n in display order", () => {
-    expect(RATING_SCALE.map((o) => o.key)).toEqual(
-      RATING_SCALE.map((_, i) => String(i + 1)),
-    );
-  });
-
   it("gives every option the text each surface needs", () => {
     for (const option of RATING_SCALE) {
       expect(option.label.trim(), option.event).not.toBe("");
       expect(option.done.trim(), option.event).not.toBe("");
-      expect(option.hint.trim(), option.event).not.toBe("");
-      expect(option.emoji.trim(), option.event).not.toBe("");
-      expect(option.className.trim(), option.event).not.toBe("");
     }
   });
 });

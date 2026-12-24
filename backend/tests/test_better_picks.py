@@ -353,8 +353,8 @@ def test_two_films_are_named_only_for_what_both_share() -> None:
 
 
 def test_places_are_written_as_places() -> None:
-    from app.recommendation.explanations import _keyword_label
+    from app.recommendation.explanations import keyword_label
 
-    assert _keyword_label("washington dc, usa") == "Washington DC, USA"
-    assert _keyword_label("new orleans, louisiana") == "New Orleans, Louisiana"
-    assert _keyword_label("nazi") == "Nazi"
+    assert keyword_label("washington dc, usa") == "Washington DC, USA"
+    assert keyword_label("new orleans, louisiana") == "New Orleans, Louisiana"
+    assert keyword_label("nazi") == "Nazi"

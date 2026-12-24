@@ -13,22 +13,22 @@ export function evaluatePassword(password: string): PasswordStrength {
   const checks = [
     {
       id: "length",
-      label: "At least 8 characters",
+      label: "8 characters",
       met: password.length >= 8,
     },
     {
       id: "letter",
-      label: "Contains a letter",
+      label: "a letter",
       met: /[a-zA-Z]/.test(password),
     },
     {
       id: "number",
-      label: "Contains a number",
+      label: "a number",
       met: /\d/.test(password),
     },
     {
       id: "symbol",
-      label: "Contains a symbol",
+      label: "a symbol",
       met: /[^a-zA-Z0-9]/.test(password),
     },
   ];
@@ -47,4 +47,12 @@ export function evaluatePassword(password: string): PasswordStrength {
     label: labels[score],
     checks,
   };
+}
+
+/** What to do about it, in one sentence; empty when there is nothing left to do. */
+export function passwordAdvice({ checks }: PasswordStrength): string {
+  if (checks.some((c) => c.id === "length" && !c.met)) return "Use at least 8 characters.";
+  const missing = checks.filter((c) => !c.met).map((c) => c.label);
+  if (missing.length === 0) return "";
+  return `Add ${missing.join(" and ")} to make it stronger.`;
 }

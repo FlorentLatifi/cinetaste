@@ -127,7 +127,18 @@ describe("historyBadgeLabel", () => {
     expect(historyBadgeLabel({ label: "Passed", rating: "rate_1" })).toBe("Didn't like it");
   });
 
-  it("falls back to the state label without a rating", () => {
+  it("names an answer without a rating with the words of its button", () => {
+    expect(historyBadgeLabel({ label: "Watchlist", state: "watchlist" })).toBe("Want to watch");
+    expect(historyBadgeLabel({ label: "Not interested", state: "not_interested" })).toBe(
+      "Not for you",
+    );
+    expect(historyBadgeLabel({ label: "Passed", state: "dislike" })).toBe("Didn't like it");
+  });
+
+  it("falls back to the server's label for a state it doesn't know", () => {
+    expect(historyBadgeLabel({ label: "Something new", state: "something_new" })).toBe(
+      "Something new",
+    );
     expect(historyBadgeLabel({ label: "Watchlist", rating: null })).toBe("Watchlist");
     expect(historyBadgeLabel({ label: "Liked" })).toBe("Liked");
     expect(historyBadgeLabel({ label: "Liked", rating: "unknown_event" })).toBe("Liked");

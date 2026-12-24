@@ -26,7 +26,7 @@ from app.application.recommendation_service import RecommendationService
 from app.application.taste_service import TasteService
 from app.application.taste_summary import (
     build_taste_export,
-    format_taste_export_text,
+    recurring_chips,
     summarize_profile_features,
 )
 from app.core.config import Settings
@@ -42,6 +42,7 @@ def _taste_summary_out(profile) -> TasteSummaryOut:
         return TasteSummaryOut(version=0, ready=False)
 
     summary = summarize_profile_features(profile.features, limit=8)
+    likes, dislikes = recurring_chips(profile.features) or (summary["likes"], summary["dislikes"])
     has_vector = profile.vector is not None and len(list(profile.vector)) > 0
     ready = summary["feature_count"] > 0 or has_vector
 
@@ -64,8 +65,8 @@ def _taste_summary_out(profile) -> TasteSummaryOut:
         anchor_count=summary["anchor_count"],
         has_import_overlay=bool(summary.get("has_import_overlay")),
         import_overlay_count=int(summary.get("import_overlay_count") or 0),
-        likes=map_chips(summary["likes"]),
-        dislikes=map_chips(summary["dislikes"]),
+        likes=map_chips(likes),
+        dislikes=map_chips(dislikes),
         ready=ready,
     )
 
@@ -91,9 +92,9 @@ async def export_taste(
     user: CurrentUser,
     session: DbSession,
 ) -> TasteExportOut:
-    """Downloadable taste snapshot (JSON fields + plain-text share body).
+    """The taste as a file to keep, or to bring into another account.
 
-    Omits the dense embedding — only human-interpretable signals and anchor titles.
+    Omits the dense embedding: only signals a person can read, and film names.
     """
     taste = TasteService(session)
     profile = await taste.get_profile(user.id)
@@ -117,7 +118,6 @@ async def export_taste(
             likes=[],
             dislikes=[],
             anchors=[],
-            text=format_taste_export_text(empty),
         )
 
     has_vector = profile.vector is not None and len(list(profile.vector)) > 0
@@ -144,7 +144,6 @@ async def export_taste(
             TasteFeatureOut(**row) for row in snapshot["dislikes"]
         ],
         anchors=[TasteAnchorOut(**row) for row in snapshot["anchors"]],
-        text=format_taste_export_text(snapshot),
     )
 
 

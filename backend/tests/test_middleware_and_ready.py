@@ -164,6 +164,10 @@ def test_guest_routes_have_their_own_lower_budget() -> None:
         guest_max, _, family = limiter._limits_for(path)
         assert (guest_max, family) == (30, "guest")
     assert limiter._limits_for("/api/v1/titles/search")[2] == "api"
+    # Public too, but on its own counter: looking up where to watch must not use
+    # up the requests a guest has left for picks.
+    assert limiter._limits_for("/api/v1/where-to-watch")[0::2] == (30, "availability")
+    assert limiter._limits_for("/api/v1/titles/some-id/where-to-watch")[2] == "api"
 
 
 def test_register_shares_the_login_budget() -> None:

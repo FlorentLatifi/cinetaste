@@ -53,6 +53,14 @@ function isAnchor(row: unknown): row is SnapshotAnchor {
   return true;
 }
 
+/**
+ * What went wrong, for the person who chose the file. They can't fix a missing
+ * "profile_version", so it isn't mentioned; what they can do is.
+ */
+const NOT_OURS = "This isn't a taste file from CineTaste.";
+const OTHER_VERSION = "This file comes from another version of CineTaste and can't be opened here.";
+const DAMAGED = "Part of this file is missing or damaged. Download it again and open the new one.";
+
 /** Parse JSON text or object from a previously downloaded export. */
 export function parseTasteSnapshot(raw: unknown): ParseSnapshotResult {
   let data: unknown = raw;
@@ -60,34 +68,32 @@ export function parseTasteSnapshot(raw: unknown): ParseSnapshotResult {
     try {
       data = JSON.parse(raw);
     } catch {
-      return { ok: false, error: "File is not valid JSON." };
+      return { ok: false, error: NOT_OURS };
     }
   }
   if (!data || typeof data !== "object") {
-    return { ok: false, error: "Snapshot must be a JSON object." };
+    return { ok: false, error: NOT_OURS };
   }
   const o = data as Record<string, unknown>;
   if (o.schema !== "cinetaste.taste_snapshot.v1") {
-    return {
-      ok: false,
-      error: 'Unsupported schema — expected "cinetaste.taste_snapshot.v1".',
-    };
+    const ours = typeof o.schema === "string" && o.schema.startsWith("cinetaste.taste_snapshot.");
+    return { ok: false, error: ours ? OTHER_VERSION : NOT_OURS };
   }
   if (typeof o.exported_at !== "string") {
-    return { ok: false, error: "Missing exported_at." };
+    return { ok: false, error: DAMAGED };
   }
   if (typeof o.profile_version !== "number") {
-    return { ok: false, error: "Missing profile_version." };
+    return { ok: false, error: DAMAGED };
   }
   if (!Array.isArray(o.likes) || !o.likes.every(isFeature)) {
-    return { ok: false, error: "Invalid likes list." };
+    return { ok: false, error: DAMAGED };
   }
   if (!Array.isArray(o.dislikes) || !o.dislikes.every(isFeature)) {
-    return { ok: false, error: "Invalid dislikes list." };
+    return { ok: false, error: DAMAGED };
   }
   const anchors = Array.isArray(o.anchors) ? o.anchors : [];
   if (!anchors.every(isAnchor)) {
-    return { ok: false, error: "Invalid anchors list." };
+    return { ok: false, error: DAMAGED };
   }
 
   return {

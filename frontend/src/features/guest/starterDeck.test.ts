@@ -83,15 +83,15 @@ describe("getStarterCards", () => {
     vi.stubEnv("DEV", false);
     down();
 
-    const cards = await getStarterCards({ limit: 15 });
+    const cards = await getStarterCards({ limit: BATCH_SIZE });
 
-    expect(cards).toEqual(snapshotCards(15));
+    expect(cards).toEqual(snapshotCards(BATCH_SIZE));
   });
 
   it("never shows production ids against a local database", async () => {
     vi.stubEnv("DEV", true);
     down();
 
-    await expect(getStarterCards({ limit: 15 })).rejects.toMatchObject({ code: "unavailable" });
+    await expect(getStarterCards({ limit: BATCH_SIZE })).rejects.toMatchObject({ code: "unavailable" });
   });
 });

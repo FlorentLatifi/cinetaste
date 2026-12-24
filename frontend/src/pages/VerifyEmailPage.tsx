@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import * as authApi from "../api/auth";
 import { ApiError } from "../api/client";
-import { ContrastToggle } from "../components/ContrastToggle";
+import { AuthLayout } from "../components/AuthLayout";
 import { useAuth } from "../features/auth/AuthContext";
 import { broadcastSession } from "../features/auth/sessionChannel";
 
@@ -33,7 +33,7 @@ export function VerifyEmailPage() {
     if (!token) {
       setState({
         status: "failed",
-        message: "That link is missing its token. Open the most recent email and try again.",
+        message: "Part of the link is missing. Open it from the most recent email again.",
       });
       return;
     }
@@ -59,7 +59,7 @@ export function VerifyEmailPage() {
           message:
             err instanceof ApiError
               ? err.message
-              : "Could not confirm this address. Try requesting a new link.",
+              : "The address wasn't confirmed. Ask for a new link.",
         });
       }
     })();
@@ -70,55 +70,45 @@ export function VerifyEmailPage() {
     // `attempted` guards against a re-run; the token is the only real input.
   }, [token, refreshUser]);
 
-  return (
-    <div className="auth-layout">
-      <div className="auth-aside">
-        <p className="eyebrow">Account</p>
-        <h1>Confirming your email</h1>
-        <p className="lede">
-          This link works once and expires. Confirming keeps your account recoverable.
+  if (state.status === "working") {
+    return (
+      <AuthLayout title="Confirming your email">
+        <p role="status" aria-live="polite">
+          Checking your link…
         </p>
-      </div>
+      </AuthLayout>
+    );
+  }
 
-      <div className="auth-card">
-        {state.status === "working" && (
-          <p className="lede" role="status" aria-live="polite">
-            Checking your link…
+  if (state.status === "done") {
+    return (
+      <AuthLayout
+        title="Email confirmed"
+        intro={
+          <p role="status" aria-live="polite">
+            {state.email} is yours.
           </p>
-        )}
+        }
+      >
+        <Link className="btn primary" to={user ? "/" : "/login"}>
+          {user ? "Go to your picks" : "Sign in"}
+        </Link>
+      </AuthLayout>
+    );
+  }
 
-        {state.status === "done" && (
-          <>
-            <h2>Email confirmed</h2>
-            <p className="lede" role="status" aria-live="polite">
-              {state.email} is verified.
-            </p>
-            <div className="account-card-actions">
-              <Link className="btn" to={user ? "/" : "/login"}>
-                {user ? "Back to For You" : "Sign in"}
-              </Link>
-            </div>
-          </>
-        )}
-
-        {state.status === "failed" && (
-          <>
-            <h2>That link did not work</h2>
-            <p className="form-error" role="alert">
-              {state.message}
-            </p>
-            <div className="account-card-actions">
-              <Link className="btn ghost" to={user ? "/account" : "/login"}>
-                {user ? "Request a new link" : "Sign in"}
-              </Link>
-            </div>
-          </>
-        )}
-
-        <div className="auth-contrast">
-          <ContrastToggle compact />
-        </div>
-      </div>
-    </div>
+  return (
+    <AuthLayout
+      title="That link didn’t work"
+      intro={
+        <p className="form-error" role="alert">
+          {state.message}
+        </p>
+      }
+    >
+      <Link className="btn primary" to={user ? "/account" : "/login"}>
+        {user ? "Ask for a new link" : "Sign in"}
+      </Link>
+    </AuthLayout>
   );
 }

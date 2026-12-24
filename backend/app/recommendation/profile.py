@@ -23,6 +23,7 @@ from app.domain.taste_signals import (
 from app.recommendation.embeddings import blend_vectors, normalize_feature_families
 from app.recommendation.explanations import build_anchor_from_title, merge_explain_memory
 from app.recommendation.mix import TASTE_MIX_KEY, TasteMix, taste_mix
+from app.recommendation.recurring import RECURRING_KEY, recurring_features
 
 # Any single sparse feature is clamped to ±FEATURE_CAP before family normalisation.
 FEATURE_CAP = 4.5
@@ -51,11 +52,14 @@ class BuiltProfile:
     # Share of positive taste per original language and per format; the ranker
     # sizes its language and TV caps from it (app.recommendation.mix).
     mix: TasteMix = field(default_factory=TasteMix)
+    # What two or more rated titles share, for the taste page (app.recommendation.recurring).
+    recurring: dict[str, dict[str, int]] = field(default_factory=dict)
 
     def features_with_memory(self) -> dict[str, Any]:
-        """Scoring features plus the explain-memory and taste-mix blocks stored on TasteProfile."""
+        """Scoring features plus the blocks stored beside them on TasteProfile."""
         out = merge_explain_memory(self.features, self.anchors)
         out[TASTE_MIX_KEY] = self.mix.as_json()
+        out[RECURRING_KEY] = self.recurring
         return out
 
 
@@ -76,11 +80,13 @@ def build_profile(
     * Anchors: strongly liked titles, cited in "Because you liked X" reasons.
     * Mix: share of positive signal per original language and format, from the
       effective weights (not the clamped features), for the slate caps.
+    * Recurring: the features two or more rated titles share, for the taste page.
     """
     accumulated: dict[str, float] = {}
     positives: list[tuple[Sequence[float], float]] = []
     anchors: list[dict[str, Any]] = []
     weighted_snapshots: list[tuple[Mapping[str, Any], float]] = []
+    rated: list[tuple[str, Mapping[str, Any]]] = []
 
     # Most recent first so equally strong anchors are ordered by recency.
     for signal in sorted(signals, key=lambda s: s.created_at, reverse=True):
@@ -99,6 +105,7 @@ def build_profile(
         if signal.weight > 0 and title.embedding is not None:
             positives.append((title.embedding, signal.weight))
         weighted_snapshots.append((title.feature_snapshot, signal.weight))
+        rated.append((signal.event_type, title.feature_snapshot))
 
         if (
             signal.event_type in EXPLAIN_ANCHOR_EVENT_TYPES
@@ -129,4 +136,5 @@ def build_profile(
         vector=blend_vectors(positives),
         anchors=anchors,
         mix=taste_mix(weighted_snapshots),
+        recurring=recurring_features(rated, import_overlay=import_overlay),
     )
