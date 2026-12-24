@@ -158,6 +158,11 @@ class TmdbClient:
             {"append_to_response": "credits,keywords"},
         )
 
+    async def get_collection(self, collection_id: int) -> list[dict[str, Any]]:
+        """Every film of a franchise, with its release date and vote count (not paged)."""
+        data = await self._get(f"/collection/{collection_id}")
+        return data.get("parts", [])
+
     async def get_watch_providers(self, media_type: str, tmdb_id: int) -> dict[str, Any]:
         """Availability by country from TMDb (JustWatch-sourced).
 

@@ -10,6 +10,7 @@ from sqlalchemy import (
     DateTime,
     Float,
     ForeignKey,
+    Index,
     Integer,
     String,
     Text,
@@ -28,6 +29,10 @@ EMBEDDING_DIM = 384
 
 class Title(Base):
     __tablename__ = "titles"
+    # TMDb numbers films and series separately, so its id alone names two titles.
+    __table_args__ = (
+        Index("uq_titles_tmdb_id_media_type", "external_tmdb_id", "media_type", unique=True),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     media_type: Mapped[str] = mapped_column(String(16), nullable=False, index=True)  # movie | tv
@@ -42,7 +47,7 @@ class Title(Base):
     poster_path: Mapped[str | None] = mapped_column(String(512), nullable=True)
     backdrop_path: Mapped[str | None] = mapped_column(String(512), nullable=True)
     original_language: Mapped[str | None] = mapped_column(String(16), nullable=True)
-    external_tmdb_id: Mapped[int] = mapped_column(Integer, unique=True, nullable=False, index=True)
+    external_tmdb_id: Mapped[int] = mapped_column(Integer, nullable=False)
     # Optional free-form attributes for franchise, mood tags, etc.
     extra: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
     embedding: Mapped[list[float] | None] = mapped_column(Vector(EMBEDDING_DIM), nullable=True)

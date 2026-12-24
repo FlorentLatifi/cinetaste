@@ -15,6 +15,9 @@ Passes, in priority order (a run stopped halfway keeps the most valuable ones):
 
 Vote floors matter: TMDb's vote_average.desc without one is dominated by titles
 with a handful of 10/10 votes.
+
+``missing_earlier_films`` picks what the passes leave out of a franchise they
+found: *Mad Max 2* is on their lists, *Mad Max* is not.
 """
 
 from __future__ import annotations
@@ -22,11 +25,13 @@ from __future__ import annotations
 import asyncio
 import logging
 import re
+from collections.abc import Collection
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Any, Protocol
 
 from app.infrastructure.tmdb.client import MAX_DISCOVER_PAGE
+from app.recommendation.franchises import STORY_MAX_FILMS
 
 logger = logging.getLogger(__name__)
 
@@ -35,6 +40,10 @@ DISCOVER_PAGE_SIZE = 20
 
 DEFAULT_LANGUAGES = ("ko", "ja", "fr", "es", "it", "de", "hi", "pt", "zh", "da", "sv", "fa")
 DEFAULT_DECADES = tuple(range(1940, 2030, 10))
+
+# The floor of the mainstream passes. A sequel waits for its earlier films, so one
+# hardly anyone has seen would keep it waiting for good.
+EARLIER_FILM_MIN_VOTES = 100
 
 _LANGUAGE_RE = re.compile(r"^[a-z]{2}$")
 
@@ -273,6 +282,28 @@ async def collect_targets(
             report.failed,
         )
     return out
+
+
+def missing_earlier_films(parts: list[dict[str, Any]], stored: Collection[int]) -> list[int]:
+    """TMDb ids of the films to add before the latest one stored, first to last.
+
+    ``parts`` is a TMDb collection and ``stored`` its films already in the catalog.
+    A franchise with more than ``STORY_MAX_FILMS`` released has no order to complete.
+    """
+    today = date.today().isoformat()
+    released = sorted(
+        (part["release_date"], int(part["id"]), int(part.get("vote_count") or 0))
+        for part in parts
+        if part.get("release_date") and part["release_date"] <= today and not part.get("adult")
+    )
+    if len(released) > STORY_MAX_FILMS:
+        return []
+    latest = max((day for day, tmdb_id, _ in released if tmdb_id in stored), default="")
+    return [
+        tmdb_id
+        for day, tmdb_id, votes in released
+        if day < latest and tmdb_id not in stored and votes >= EARLIER_FILM_MIN_VOTES
+    ]
 
 
 def max_discover_requests(passes: list[DiscoverPass]) -> int:

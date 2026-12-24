@@ -11,15 +11,18 @@ import pytest
 
 from app.application.catalog_discovery import (
     DEFAULT_LANGUAGES,
+    EARLIER_FILM_MIN_VOTES,
     DiscoveryPlan,
     Throttle,
     build_passes,
     collect_targets,
     max_discover_requests,
+    missing_earlier_films,
 )
 from app.application.catalog_ingest import CatalogIngestService
 from app.core.config import Settings
 from app.infrastructure.tmdb.client import TmdbClient
+from app.recommendation.franchises import STORY_MAX_FILMS
 from app.scripts.ingest_catalog import build_parser, plan_from_args
 
 # ------------------------------------------------------------------ the plan
@@ -249,37 +252,70 @@ def test_cli_rejects_bad_values(argv: list[str]) -> None:
 # ------------------------------------------------- skip-existing (fake session)
 
 
-class _Rows:
-    def __init__(self, rows: list[tuple[int, str]]) -> None:
-        self._rows = rows
-
-    def all(self) -> list[tuple[int, str]]:
-        return self._rows
-
-
 class StoredSession:
-    def __init__(self, stored: dict[int, str]) -> None:
+    def __init__(self, stored: list[tuple[str, int]]) -> None:
         self.stored = stored
         self.queries = 0
 
-    async def execute(self, stmt: Any) -> _Rows:
+    async def execute(self, stmt: Any) -> list[tuple[str, int]]:
         self.queries += 1
-        return _Rows(list(self.stored.items()))
+        return self.stored
 
 
 async def test_plan_fetch_skips_stored_discovery_titles_but_refreshes_mainstream() -> None:
-    session = StoredSession({1: "movie", 2: "movie", 3: "movie", 50: "movie"})
+    session = StoredSession([("movie", 1), ("movie", 2), ("movie", 3), ("movie", 50)])
     service = CatalogIngestService(session, object())  # type: ignore[arg-type]
     items = {
         ("movie", 1): True,  # mainstream, stored -> refreshed
         ("movie", 2): False,  # discovery, stored -> skipped
         ("movie", 4): False,  # discovery, new -> fetched
-        ("tv", 50): False,  # same id stored as a movie -> collision, never fetched
+        ("tv", 50): False,  # a film has this number, the series is new -> fetched
     }
-    to_fetch, skipped, collisions = await service._plan_fetch(items, refresh_existing=False)
-    assert to_fetch == [("movie", 1), ("movie", 4)]
-    assert (skipped, collisions) == (1, 1)
+    to_fetch, skipped = await service._plan_fetch(items, refresh_existing=False)
+    assert to_fetch == [("movie", 1), ("movie", 4), ("tv", 50)]
+    assert skipped == 1
 
-    to_fetch, skipped, collisions = await service._plan_fetch(items, refresh_existing=True)
-    assert len(to_fetch) == 4 and (skipped, collisions) == (0, 0)
+    to_fetch, skipped = await service._plan_fetch(items, refresh_existing=True)
+    assert len(to_fetch) == 4 and skipped == 0
     assert session.queries == 1  # refresh_existing never touches the database
+
+
+# ------------------------------------------------- earlier films of a franchise
+
+
+def _part(tmdb_id: int, released: str | None, votes: int = 5_000, **extra: Any) -> dict[str, Any]:
+    return {"id": tmdb_id, "release_date": released, "vote_count": votes, **extra}
+
+
+MAD_MAX = [
+    _part(76341, "2015-05-13"),
+    _part(9355, "1985-06-29"),
+    _part(9659, "1979-04-12"),
+    _part(8810, "1981-12-24"),
+]
+
+
+def test_films_before_the_latest_stored_one_are_added_in_release_order() -> None:
+    assert missing_earlier_films(MAD_MAX, {8810}) == [9659]  # not the two after it
+    assert missing_earlier_films(MAD_MAX, {8810, 76341}) == [9659, 9355]
+    assert missing_earlier_films(MAD_MAX, {9659}) == []
+    assert missing_earlier_films(MAD_MAX, set()) == []
+
+
+def test_a_film_hardly_anyone_has_seen_never_keeps_a_sequel_waiting() -> None:
+    parts = [
+        _part(1, "1970-01-01", EARLIER_FILM_MIN_VOTES - 1),
+        _part(2, "1975-01-01", EARLIER_FILM_MIN_VOTES),
+        _part(3, "1980-01-01"),
+        _part(4, "1972-01-01", adult=True),
+    ]
+    assert missing_earlier_films(parts, {3}) == [2]
+
+
+def test_a_loose_series_is_left_alone_and_announced_films_do_not_count() -> None:
+    story = [_part(i, f"{1980 + i}-01-01") for i in range(1, STORY_MAX_FILMS + 1)]
+    announced = [_part(90, None, 0), _part(91, "", 0), _part(92, "2999-01-01", 0)]
+    everything_before = list(range(1, STORY_MAX_FILMS))
+    assert missing_earlier_films([*story, *announced], {STORY_MAX_FILMS}) == everything_before
+    one_more = _part(99, "2010-01-01")
+    assert missing_earlier_films([*story, one_more], {STORY_MAX_FILMS}) == []

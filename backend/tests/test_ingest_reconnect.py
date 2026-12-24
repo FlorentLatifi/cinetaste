@@ -29,7 +29,6 @@ from sqlalchemy.exc import (
 
 from app.application.catalog_ingest import (
     CatalogIngestService,
-    IdCollision,
     IngestConnectionLost,
     _connection_is_lost,
 )
@@ -333,7 +332,7 @@ async def test_a_batch_is_written_in_one_go() -> None:
 
     async def write(self: object, details: list[Any]) -> list[Any]:
         calls.append([d.tmdb_id for d in details])
-        return ["created", "updated", IdCollision("tmdb id 3 is stored as tv, not movie")]
+        return ["created", "updated", "created"]
 
     with (
         patch.object(CatalogIngestService, "_write_titles", write),
@@ -349,7 +348,7 @@ async def test_a_batch_is_written_in_one_go() -> None:
         )
 
     assert calls == [[1, 2, 3]]
-    assert counts == (1, 1, 2)
+    assert counts == (2, 1, 1)
 
 
 @pytest.mark.asyncio

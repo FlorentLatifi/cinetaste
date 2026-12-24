@@ -140,20 +140,33 @@ async def test_a_tv_show_can_be_added(client: AsyncClient, api_prefix: str) -> N
     assert detail.json()["media_type"] == "tv"
 
 
-async def test_the_same_tmdb_id_as_another_media_type_is_refused(
+async def test_a_film_and_a_series_with_one_tmdb_id_can_both_be_added(
     client: AsyncClient, api_prefix: str
 ) -> None:
     headers = await _user(client, api_prefix)
-    tmdb_id = 9_400_003
-    first = await client.post(
-        f"{api_prefix}/titles/import", json={"media_type": "movie", "tmdb_id": tmdb_id}, headers=headers
+
+    async def add(media_type: str) -> str:
+        res = await client.post(
+            f"{api_prefix}/titles/import",
+            json={"media_type": media_type, "tmdb_id": MISSING_MOVIE},
+            headers=headers,
+        )
+        assert res.status_code == 200, res.text
+        return res.json()["id"]
+
+    series = await add("tv")
+    # Search must not mistake the stored series for the film with its number.
+    found = await client.get(
+        f"{api_prefix}/titles/external-search", params={"q": "Quiet Harbor"}, headers=headers
     )
-    assert first.status_code == 200
-    clash = await client.post(
-        f"{api_prefix}/titles/import", json={"media_type": "tv", "tmdb_id": tmdb_id}, headers=headers
-    )
-    assert clash.status_code == 409
-    assert clash.json()["code"] == "title_import_conflict"
+    assert (found.json()[0]["media_type"], found.json()[0]["title_id"]) == ("movie", None)
+
+    film = await add("movie")
+    assert film != series
+    assert (await add("tv"), await add("movie")) == (series, film)
+    for title_id, media_type in ((series, "tv"), (film, "movie")):
+        detail = await client.get(f"{api_prefix}/titles/{title_id}", headers=headers)
+        assert detail.json()["media_type"] == media_type
 
 
 async def test_imports_are_capped_per_user(
