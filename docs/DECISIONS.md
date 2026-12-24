@@ -4,6 +4,40 @@ Lightweight ADR-style log. Newest first.
 
 ---
 
+## 2026-12-24 — Vercel sends a secret, and the API answers nobody else
+
+### Decision
+A `routes` rule in `frontend/vercel.json` sets `X-Origin-Secret` from the
+`ORIGIN_SECRET` variable on every `/api/` request. The API answers 403 without
+it, except on `/api/v1/health`. The rule only adds the header (`continue: true`);
+the rewrite below it still does the routing.
+
+### Rationale
+The per-IP limit reads `X-Forwarded-For`, which a caller of the API's own host
+writes freely. The entry of 2026-09-23 rejected a shared secret because
+`vercel.json` could not add request headers. It can now: Vercel documents it
+under "Restricting your origin to Vercel traffic" and names no plan. Checked on
+a preview of this project on the Hobby plan: the header arrived with the
+variable's value and replaced the one the caller sent.
+
+### Rules locked
+* Production does not start without `ORIGIN_SECRET`.
+* The value is never logged and never gets a `VITE_` name.
+* Scripts and workflows call the API through the site, not its own host.
+* Two values are accepted at once, so the secret can change without downtime.
+
+### Rejected alternatives
+* **Edge Middleware**: does the same with code that runs on every request.
+* **Allowing only Vercel's addresses**: they are shared by every Vercel project.
+
+### Status
+Active since 2026-12-24. It also settled whose address the per-IP limit counts:
+`X-Vercel-Forwarded-For`, which only Vercel can now send. Counting
+`X-Forwarded-For` entries had read a proxy's address, because the chain has four
+entries and not two, and it would break again if Render added a hop.
+
+---
+
 ## 2026-12-24 — Where the source barely covers a country, an empty answer is "no reliable list"
 
 ### Decision
@@ -547,8 +581,8 @@ addresses.
   rewrites cannot add request headers; it needs Edge Middleware.
 
 ### Status
-Active. The Edge Middleware option is listed as a known gap in
-[SECURITY.md](SECURITY.md).
+Active. The shared secret came on 2026-12-24, without Edge Middleware: see the
+entry of that day.
 
 ---
 

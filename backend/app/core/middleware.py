@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import hmac
 import ipaddress
 import logging
+import re
 import time
 import uuid
 from collections.abc import Callable
@@ -16,12 +18,26 @@ from app.infrastructure.cache import get_rate_limit_store
 
 logger = logging.getLogger("cinetaste.request")
 
+_REQUEST_ID = re.compile(r"[A-Za-z0-9-]{8,64}")
+
+
+def accepted_request_id(value: str | None) -> str:
+    """The caller's request id when it is safe to log, otherwise a new one.
+
+    The id is written into every log line for the request and sent back in the
+    response, so a free-form value would let a caller add fields such as
+    ``status=200`` to our logs, or make each line as long as a header may be.
+    """
+    if value and _REQUEST_ID.fullmatch(value):
+        return value
+    return str(uuid.uuid4())
+
 
 class RequestContextMiddleware(BaseHTTPMiddleware):
     """Attach request id + structured access log."""
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
-        request_id = request.headers.get("x-request-id") or str(uuid.uuid4())
+        request_id = accepted_request_id(request.headers.get("x-request-id"))
         request.state.request_id = request_id
         set_request_context(request_id=request_id, path=request.url.path)
         started = time.perf_counter()
@@ -42,14 +58,62 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
         response.headers["X-Request-ID"] = request_id
         # Structured access line — scrapeable for basic RED metrics in log drains
         logger.info(
-            "method=%s path=%s status=%s duration_ms=%.1f request_id=%s",
+            "method=%s path=%s status=%s duration_ms=%.1f request_id=%s forwarded=%d vercel_ip=%s",
             request.method,
             request.url.path,
             response.status_code,
             duration_ms,
             request_id,
+            # What visitor_ip has to work with, never the addresses themselves: the
+            # length of the proxy chain, and whether Vercel named the visitor. The
+            # limit once counted proxies instead, and nothing in the log showed it.
+            sum(1 for hop in request.headers.get("x-forwarded-for", "").split(",") if hop.strip()),
+            "yes" if "x-vercel-forwarded-for" in request.headers else "no",
         )
         return response
+
+
+class OriginSecretMiddleware(BaseHTTPMiddleware):
+    """Refuse requests that did not come through Vercel.
+
+    Vercel adds ``X-Origin-Secret`` to everything it forwards and overwrites
+    whatever the visitor sent, so a request without the right value was sent
+    straight to this host, by someone who could write any X-Forwarded-For.
+
+    /health stays open: Render's own health check has no secret to send.
+    """
+
+    def __init__(self, app, settings: Settings) -> None:
+        super().__init__(app)
+        self._secrets = [secret.encode() for secret in settings.origin_secret_list]
+        self._open_path = f"{settings.api_prefix}/health"
+
+    def _matches(self, sent: str) -> bool:
+        # Compare against every value, in constant time each: neither how much of
+        # a guess is right nor which value it resembles shows in the timing.
+        return any([hmac.compare_digest(sent.encode(), secret) for secret in self._secrets])
+
+    async def dispatch(self, request: Request, call_next: Callable) -> Response:
+        sent = request.headers.get("x-origin-secret")
+        if request.url.path == self._open_path or (sent is not None and self._matches(sent)):
+            return await call_next(request)
+
+        # "wrong" on the site's own traffic means the two dashboards disagree.
+        # The value itself is never logged: it may be one typo away from right.
+        logger.warning(
+            "origin_secret=%s method=%s path=%s user_agent=%r",
+            "missing" if sent is None else "wrong",
+            request.method,
+            request.url.path,
+            request.headers.get("user-agent", "")[:120],
+        )
+        return JSONResponse(
+            status_code=403,
+            content={
+                "code": "direct_access_refused",
+                "message": "This API only answers requests made through the CineTaste site.",
+            },
+        )
 
 
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
@@ -140,6 +204,22 @@ def client_ip(request: Request, *, trusted_proxy_hops: int = 0) -> str:
     return _parsed_ip(hops[-trusted_proxy_hops]) or peer
 
 
+def visitor_ip(request: Request, settings: Settings) -> str:
+    """Whose rate limit a request counts against.
+
+    Vercel names the visitor in X-Vercel-Forwarded-For. That holds however many
+    proxies the host puts behind Vercel, where counting X-Forwarded-For entries
+    breaks as soon as the number changes. The header is only worth believing when
+    OriginSecretMiddleware has refused everyone but Vercel; without a secret a
+    caller could write it, so then only the counted chain is used.
+    """
+    if settings.origin_secret_list:
+        visitor = _parsed_ip(request.headers.get("x-vercel-forwarded-for", ""))
+        if visitor:
+            return visitor
+    return client_ip(request, trusted_proxy_hops=settings.trusted_proxy_hops)
+
+
 class RateLimitMiddleware(BaseHTTPMiddleware):
     """Fixed-window rate limiting per client IP and route family.
 
@@ -198,7 +278,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         if path.endswith("/health") or path.endswith("/ready"):
             return await call_next(request)
 
-        ip = client_ip(request, trusted_proxy_hops=self._settings.trusted_proxy_hops)
+        ip = visitor_ip(request, self._settings)
         # Bucket by route family, not full path+query, to limit cardinality.
         max_requests, window, family = self._limits_for(path)
         bucket = f"rl:{ip}:{family}:{window}"

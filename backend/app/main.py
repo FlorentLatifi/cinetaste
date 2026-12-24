@@ -11,6 +11,7 @@ from app.core.config import get_settings
 from app.core.logging import configure_logging
 from app.core.middleware import (
     BodySizeLimitMiddleware,
+    OriginSecretMiddleware,
     RateLimitMiddleware,
     RequestContextMiddleware,
     SecurityHeadersMiddleware,
@@ -54,6 +55,11 @@ def create_app() -> FastAPI:
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type", "X-Request-ID"],
     )
+
+    # Outside the rate limiter and CORS, so a request that skipped Vercel is
+    # judged before it can use up anything meant for visitors.
+    if settings.origin_secret_list:
+        app.add_middleware(OriginSecretMiddleware, settings=settings)
 
     if settings.is_production and settings.trusted_hosts.strip():
         app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.trusted_host_list)
