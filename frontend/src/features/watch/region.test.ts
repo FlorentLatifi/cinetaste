@@ -3,6 +3,7 @@ import {
   browserHints,
   guessRegion,
   isRegion,
+  isThinlyCovered,
   likelyRegions,
   loadRegion,
   regionName,
@@ -91,6 +92,19 @@ describe("the list of countries", () => {
   it("names a country, or shows the code when there is no name", () => {
     expect(regionName("XK")).toBe("Kosovo");
     expect(regionName("QQ")).toBe("QQ");
+  });
+});
+
+describe("countries the source barely covers", () => {
+  it("are the ones where an empty answer means nothing", () => {
+    const thin = WATCH_REGIONS.filter(isThinlyCovered);
+    expect(thin).toEqual(["AZ", "BF", "CD", "CU", "GP", "MW", "PG", "XK"]);
+  });
+
+  it("don't include Kosovo's neighbours or the well covered", () => {
+    for (const code of ["AL", "MK", "RS", "ME", "DE", "US"]) {
+      expect(isThinlyCovered(code), code).toBe(false);
+    }
   });
 });
 
