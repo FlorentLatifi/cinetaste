@@ -28,7 +28,7 @@ curl -sS https://<api-host>/api/v1/health
 #                            status.render.com
 
 # 2. Can it reach its dependencies?
-curl -sS https://<api-host>/api/v1/ready
+curl -sS https://<app-host>/api/v1/ready
 #    200 {"database":"ok","cache":"redis","catalog":"ok"}   -> API is fine
 #    503 {"database":"error"}                               -> §5, database
 #    200 {"catalog":"unembedded"}                           -> §4, empty For You
