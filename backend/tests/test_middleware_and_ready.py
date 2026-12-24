@@ -203,6 +203,7 @@ def test_hsts_is_sent_in_production_even_when_the_scheme_looks_plain() -> None:
         app_env="production",
         app_debug=False,
         jwt_secret="a-strong-unique-production-secret-value-1234",
+        origin_secret="o" * 64,
         database_url="postgresql+asyncpg://user:pw@db.example.com/ct",
         cors_origins="https://cinetaste.vercel.app",
     )

@@ -74,11 +74,11 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
 
 
 class OriginSecretMiddleware(BaseHTTPMiddleware):
-    """Notice requests that did not come through Vercel.
+    """Refuse requests that did not come through Vercel.
 
     Vercel adds ``X-Origin-Secret`` to everything it forwards and overwrites
     whatever the visitor sent, so a request without the right value was sent
-    straight to this host. For now it is only logged; refusing it comes next.
+    straight to this host, by someone who could write any X-Forwarded-For.
 
     /health stays open: Render's own health check has no secret to send.
     """
@@ -107,7 +107,13 @@ class OriginSecretMiddleware(BaseHTTPMiddleware):
             request.url.path,
             request.headers.get("user-agent", "")[:120],
         )
-        return await call_next(request)
+        return JSONResponse(
+            status_code=403,
+            content={
+                "code": "direct_access_refused",
+                "message": "This API only answers requests made through the CineTaste site.",
+            },
+        )
 
 
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):

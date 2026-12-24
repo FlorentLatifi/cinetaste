@@ -12,6 +12,7 @@ def _base(**overrides):
         "database_url": "postgresql+asyncpg://prod:strong@db:5432/cinetaste",
         "redis_url": "redis://redis:6379/0",
         "cors_origins": "https://cinetaste.vercel.app",
+        "origin_secret": "o" * 64,
     }
     data.update(overrides)
     return data
@@ -31,6 +32,12 @@ def test_production_rejects_debug() -> None:
 def test_production_rejects_weak_jwt() -> None:
     with pytest.raises(ValidationError):
         Settings(**_base(jwt_secret="local-dev-only-change-me-to-a-long-random-string-32chars"))
+
+
+@pytest.mark.parametrize("origin_secret", ["", " , ", "short", f"{'o' * 64},short"])
+def test_production_needs_a_strong_origin_secret(origin_secret: str) -> None:
+    with pytest.raises(ValidationError, match="ORIGIN_SECRET"):
+        Settings(**_base(origin_secret=origin_secret))
 
 
 def test_production_rejects_default_db_password() -> None:
