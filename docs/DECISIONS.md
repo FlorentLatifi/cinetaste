@@ -28,8 +28,9 @@ Some films set in a war but filed elsewhere (*Casablanca*) lose the mood. The
 theme stays, so "Same theme: World War II" can still be the reason.
 
 ### Status
-Active for titles stored from now on. Titles already stored keep the old mood
-until a Catalog run in `popular` mode with `refresh_existing` on; people who
+Active on the whole catalog since the run of 2026-12-24 14:16 UTC. Checked on the
+live site as a guest: *Scarface* and *Boyz n the Hood* now give a shared theme,
+and *The Pianist* is still "A war story, like Schindler's List". People who
 already rated films see it change in *Your taste* after their next rating.
 
 ---
@@ -165,8 +166,8 @@ discovery pass had found were never fetched again once stored, so a film that
 dropped off every list kept its first copy for good.
 
 ### Status
-Active with the next Catalog run in `popular` mode. No stored title has a date
-yet, so that run fetches the whole catalog once.
+Active since the Catalog run of 2026-12-24 14:16 UTC, which fetched the whole
+catalog once because no stored title had a date yet.
 
 ---
 
