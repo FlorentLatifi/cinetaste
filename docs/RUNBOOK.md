@@ -149,19 +149,30 @@ truncated dump fails at backup time rather than at restore time.
 
 ### The weekly backup
 
-The **Backup** workflow (`.github/workflows/backup.yml`) runs this script every
-Sunday, encrypts the dump with `BACKUP_PASSPHRASE` and keeps it as an artifact
-for 90 days. Neon's free plan can only rewind a few hours, so these are the
-copies that matter. Run it by hand (Actions → Backup → Run workflow) before
-anything risky: a migration you are unsure of, a bulk delete.
+The **Backup** workflow lives in a private repository,
+[cinetaste-backups](https://github.com/FlorentLatifi/cinetaste-backups), because
+artifacts of this public one can be downloaded by any signed-in GitHub user.
+Every Sunday it checks out the script above from `master`, dumps the database,
+encrypts the dump with `BACKUP_PASSPHRASE` and keeps it as an artifact for 90
+days. It then decrypts that same copy, restores it into a throwaway Postgres
+and fails unless `users`, `interaction_events` and `titles` have production's
+row counts, so a green run is a restored backup.
 
-The artifact is readable by anyone signed in to GitHub (the repository is
-public); only the passphrase protects it. Keep the passphrase in a password
-manager. Lose it and every backup is lost with it.
+Neon's free plan can only rewind a few hours, so these are the copies that
+matter. Run it by hand ([Backup](https://github.com/FlorentLatifi/cinetaste-backups/actions/workflows/backup.yml)
+→ Run workflow) before anything risky: a migration you are unsure of, a bulk
+delete.
+
+Both secrets, `DATABASE_URL` and `BACKUP_PASSPHRASE`, are set in the private
+repository. Keep the passphrase in a password manager: lose it and every backup
+is lost with it. After changing it, keep the old one for 90 days, because the
+older copies still need it. If you change or move the backup script, run the
+workflow once: it uses whatever is on `master`.
 
 To get a dump back:
 
-1. Actions → Backup → the run you want → Artifacts → download, then unzip.
+1. In the private repository: Actions → Backup → the run you want → Artifacts →
+   download, then unzip.
 2. Decrypt (gpg asks for the passphrase):
 
    ```bash
@@ -201,12 +212,14 @@ what you want, as long as you knew it was going to happen.
 
 ### Drill it
 
-A restore procedure nobody has executed is a guess. Run the three commands
-above against a scratch database once before launch and once a quarter, and
-write the date here:
+The weekly workflow restores every copy it makes and compares three tables. It
+does not start the app on the result, nor practise the steps above by hand, so
+still run them against a scratch database once a quarter and write the date
+here:
 
 | Date | Dump | Result |
 |---|---|---|
+| 2026-12-24 | Production (Neon), 3,723 titles, 7.6 MB, restored by the Backup workflow | Passed. `users`, `interaction_events` and `titles` have the same row counts as production; Postgres 18 on both sides, pgvector 0.8.6 in production and 1.0.0 in the scratch copy. |
 | 2026-09-24 | 500 titles, 3 users, 120 interactions, 3 taste profiles | Passed. Row counts identical, `alembic_version` 20260923_0009 on both sides, 384-dimension embeddings intact, all seven indexes on `titles` rebuilt including the HNSW one, and both `ILIKE`/pg_trgm search and a `<=>` nearest-neighbour query ran on the restored copy. |
 
 ---
