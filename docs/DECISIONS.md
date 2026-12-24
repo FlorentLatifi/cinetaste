@@ -4,6 +4,34 @@ Lightweight ADR-style log. Newest first.
 
 ---
 
+## 2026-12-24 — A misspelled title has to come close to the best match
+
+### Decision
+Search still accepts any title that contains the text. One that only resembles it
+must be at least half as similar as the best match of the same search, comparing
+without a leading "the", "a" or "an".
+
+### Rationale
+The fixed bar (`pg_trgm`'s 0.3) let the word "the" alone make two titles alike:
+"the matrix" returned *The Man*, *The Mask* and *The Mack*. Measured on 9,619
+titles, 1,666 searches for popular films, exact and misspelled:
+
+| Rule | Unrelated-looking results per exact title | Film found: letters swapped / dropped / replaced |
+|---|---|---|
+| Fixed 0.3 (before) | 6.2 | 91.5% / 97.5% / 97.7% |
+| Fixed 0.5, no article | 0.6 | 72.1% / 88.2% / 85.7% |
+| **Half the best match, no article** | 0.6 | 91.0% / 97.5% / 97.7% |
+
+### Rejected alternatives
+* **A higher fixed bar**: it cleans up as well but loses misspelled titles.
+* **A bar above half**: slightly cleaner, but "seven" loses *Se7en*.
+
+### Status
+Active once deployed. A search with a typo still shows some lookalikes after the
+right film ("star wras" also gives *Star Trek*).
+
+---
+
 ## 2026-12-24 — While the API sleeps, the first picks come from a copy
 
 ### Decision
