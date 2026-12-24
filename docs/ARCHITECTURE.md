@@ -204,7 +204,8 @@ once per computed slate, not per cache hit.
 - **Where to watch** is one request for a whole row of picks (`GET /where-to-watch`),
   for the country the browser's time zone and languages suggest
   (`features/watch/region`). When they don't settle it, the page asks. A failed
-  lookup is shown as unknown, never as "on no service".
+  lookup is shown as unknown, never as "on no service", and so is an empty answer
+  for the few countries the source barely covers (`isThinlyCovered`).
 - Styles are plain CSS, one file per area under `src/styles`, with every colour
   and size a token in `tokens.css` for light, dark and high contrast.
 - `AuthContext` keeps the access token in memory only; session restore and 401

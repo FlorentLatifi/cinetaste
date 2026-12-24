@@ -229,8 +229,8 @@ Errors share one shape: `{code, message, request_id}` (validation adds `errors[]
 cd backend && pytest -m "not integration"   # 565 unit tests
 docker compose up -d db                      # integration needs Postgres
 INTEGRATION_REQUIRED=1 pytest -m integration # 121 API + DB tests, run the migrations
-cd frontend && npm test                     # 228 unit tests (vitest)
-cd frontend && npx playwright test           # 112 e2e + axe accessibility tests
+cd frontend && npm test                     # 230 unit tests (vitest)
+cd frontend && npx playwright test           # 117 e2e + axe accessibility tests
 ```
 
 Integration tests build the schema with `alembic upgrade head` (migrations are

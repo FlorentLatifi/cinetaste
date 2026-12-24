@@ -19,6 +19,30 @@ export const WATCH_REGIONS: readonly string[] = (
 ).split(" ");
 
 /**
+ * Countries where the source lists almost nothing, so an empty answer means
+ * "we don't know", not "on no service". A service that is listed still counts.
+ *
+ * Measured on 2026-12-24 with 40 well-known films: each of these had a service
+ * for 5 or fewer (Kosovo and Guadeloupe for none). The next country, Chad, had
+ * 8, and Albania 23. The numbers are in docs/DECISIONS.md.
+ */
+const THINLY_COVERED: ReadonlySet<string> = new Set([
+  "AZ",
+  "BF",
+  "CD",
+  "CU",
+  "GP",
+  "MW",
+  "PG",
+  "XK",
+]);
+
+/** Whether "no service listed" says nothing about the film in this country. */
+export function isThinlyCovered(region: string): boolean {
+  return THINLY_COVERED.has(region);
+}
+
+/**
  * Countries that keep each time zone, most likely first.
  *
  * Phones report the exact zone. Windows reports one city for a whole group

@@ -190,6 +190,107 @@ test.describe("where to watch", () => {
     });
   });
 
+  test.describe("in Prishtina, which the source barely covers", () => {
+    test.use({ ...asPersonIn("Europe/Belgrade", "sq"), viewport: PHONE, isMobile: true, hasTouch: true });
+
+    test("a listed service shows, and an empty answer doesn't claim the film is nowhere", async ({
+      page,
+    }) => {
+      const api = await installApiMock(page, { onboardingComplete: true });
+      await page.goto("/");
+      const picks = page.getByRole("region", { name: "Your picks" });
+      await expect(picks.getByText("On Netflix")).toBeVisible();
+      await expect(picks.getByText("No reliable list for Kosovo")).toBeAttached();
+      await expect(page.getByText(/Not on any service/)).toHaveCount(0);
+      expect(api.availabilityCalls()).toEqual([{ region: "XK", ids: 2 }]);
+    });
+
+    test("the line fits on one row and moves no button when it arrives", async ({ page }) => {
+      await installApiMock(page, { onboardingComplete: true });
+      let answer = () => {};
+      const held = new Promise<void>((resolve) => (answer = resolve));
+      await page.route("**/api/v1/where-to-watch?*", async (route) => {
+        await held;
+        const ids = new URL(route.request().url()).searchParams.getAll("ids");
+        const items = Object.fromEntries(ids.map((id) => [id, { stream: [], paid: [], link: null }]));
+        await route.fulfill({ json: { region: "XK", items, attribution: "" } });
+      });
+      await page.goto("/");
+      const pick = page.getByRole("listitem", { name: /1 of 2/ });
+      const button = pick.getByRole("button", { name: /^Want to watch/ });
+      await expectInPlainSight(page, button);
+      await page.evaluate(() => document.fonts.ready);
+      const before = await button.boundingBox();
+
+      answer();
+      const line = pick.getByText("No reliable list for Kosovo");
+      await expectInPlainSight(page, line);
+      expect(await button.boundingBox()).toEqual(before);
+      // 1.75rem, the height kept for it while it loads.
+      expect((await line.boundingBox())!.height).toBe(28);
+      for (const name of ["Want to watch", "Seen it", "Not for me"]) {
+        await expectInPlainSight(page, pick.getByRole("button", { name: new RegExp(`^${name}`) }));
+      }
+      await expectNoSidewaysScroll(page);
+    });
+
+    /** The film page's answer for one country, with or without a service. */
+    async function answerFilmPage(page: Page, region: string, services: string[]) {
+      await page.route(/\/titles\/[^/]+\/where-to-watch/, (route) =>
+        route.fulfill({
+          json: {
+            region,
+            link: null,
+            flatrate: services.map((name, i) => ({
+              provider_id: i + 1,
+              name,
+              logo_url: null,
+              display_priority: i,
+            })),
+            free: [],
+            ads: [],
+            rent: [],
+            buy: [],
+            available: services.length > 0,
+            attribution: "Streaming data by JustWatch via TMDB",
+            source: "tmdb",
+          },
+        }),
+      );
+    }
+
+    test("the film's page says there is no reliable list", async ({ page }) => {
+      await installApiMock(page, { onboardingComplete: true });
+      await answerFilmPage(page, "XK", []);
+      await page.goto(`/titles/${mockTitle.id}`);
+      const where = page.getByRole("region", { name: "Where to watch" });
+      await expect(
+        where.getByText("There is no reliable list of services for Kosovo, so it may still be on one."),
+      ).toBeVisible();
+      await expect(where.getByText(/Not listed on any service/)).toHaveCount(0);
+      await expectNoSidewaysScroll(page);
+    });
+
+    test("the film's page still shows a service that is listed", async ({ page }) => {
+      await installApiMock(page, { onboardingComplete: true });
+      await answerFilmPage(page, "XK", ["Plex"]);
+      await page.goto(`/titles/${mockTitle.id}`);
+      const where = page.getByRole("region", { name: "Where to watch" });
+      await expect(where.getByText("Plex")).toBeVisible();
+      await expect(where.getByText(/no reliable list/)).toHaveCount(0);
+    });
+
+    test("a well covered country keeps the plain answer", async ({ page }) => {
+      await installApiMock(page, { onboardingComplete: true });
+      await answerFilmPage(page, "DE", []);
+      await page.goto("/");
+      await page.getByLabel("Country for where to watch").selectOption("DE");
+      await expect(page.getByText("Not on any service in Germany")).toBeAttached();
+      await page.goto(`/titles/${mockTitle.id}`);
+      await expect(page.getByText("Not listed on any service in Germany right now.")).toBeVisible();
+    });
+  });
+
   test.describe("on an English computer in Prishtina", () => {
     test.use(asPersonIn("Europe/Belgrade", "en-US"));
 

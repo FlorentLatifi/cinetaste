@@ -5,9 +5,9 @@ Three layers, each answering a different question.
 | Layer | Count | Question | Needs |
 |---|---|---|---|
 | Unit — backend (`backend/tests/*.py`) | 565 | Is the logic right? | nothing |
-| Unit — frontend (`frontend/src/**/*.test.ts`) | 228 | Do the pure functions hold? | nothing |
+| Unit — frontend (`frontend/src/**/*.test.ts`) | 230 | Do the pure functions hold? | nothing |
 | Integration (`backend/tests/integration/`) | 121 | Do the API, migrations and database agree? | Postgres + pgvector |
-| End-to-end (`frontend/e2e/`) | 112 | Does the app work in a browser, accessibly, and fit a phone? | built SPA |
+| End-to-end (`frontend/e2e/`) | 117 | Does the app work in a browser, accessibly, and fit a phone? | built SPA |
 
 ## Coverage
 
@@ -95,7 +95,7 @@ uses; a re-implementation would measure the re-implementation.
 | Profile building, ranking, diversity, explanations | `test_recommender_invariants.py`, `test_recommendation_pipeline.py`, `test_explanations.py` |
 | What a person notices: franchise order, children's films, loved films, honest reasons | `test_better_picks.py`, `test_story_cache.py`, `integration/test_franchise_order.py` |
 | The reason as a subtitle, and what the taste page may claim | `test_subtitles.py`, `test_taste_summary.py` |
-| Where to watch: one title, a whole slate, unknown is not "nowhere" | `test_watch_providers.py`, `integration/test_availability.py`, `frontend/e2e/layout.spec.ts` |
+| Where to watch: one title, a whole slate, unknown is not "nowhere", nor is a country the source barely covers | `test_watch_providers.py`, `integration/test_availability.py`, `frontend/src/features/watch/region.test.ts`, `frontend/e2e/layout.spec.ts` |
 | What a phone shows without scrolling, and what may never cover what | `frontend/e2e/layout.spec.ts` |
 | Features and content vectors | `test_embeddings_and_rank.py` |
 | Metrics and evaluation | `test_metrics_and_evaluation.py` |

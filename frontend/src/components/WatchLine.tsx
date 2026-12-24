@@ -1,5 +1,5 @@
 import type { Availability, WatchOption } from "../api/availability";
-import { regionName } from "../features/watch/region";
+import { isThinlyCovered, regionName } from "../features/watch/region";
 import { filmList, serviceName } from "../lib/describe";
 
 type Props = {
@@ -35,7 +35,12 @@ export function WatchLine({ region, availability }: Props) {
       </p>
     );
   }
-  return <p className="watch-line watch-line-none">Not on any service in {regionName(region)}</p>;
+  return (
+    <p className="watch-line watch-line-none">
+      {isThinlyCovered(region) ? "No reliable list for" : "Not on any service in"}{" "}
+      {regionName(region)}
+    </p>
+  );
 }
 
 function Logos({ options }: { options: WatchOption[] }) {
