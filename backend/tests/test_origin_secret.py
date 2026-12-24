@@ -38,7 +38,7 @@ def _origin_lines(caplog: pytest.LogCaptureFixture) -> list[str]:
         ({"X-Origin-Secret": "sekret-i-gabuar-ë".encode()}, "wrong"),
     ],
 )
-def test_a_direct_request_is_logged_and_still_answered(
+def test_a_direct_request_is_refused_and_logged(
     monkeypatch: pytest.MonkeyPatch,
     caplog: pytest.LogCaptureFixture,
     headers: dict[str, str | bytes],
@@ -48,7 +48,8 @@ def test_a_direct_request_is_logged_and_still_answered(
     with caplog.at_level(logging.WARNING, logger="cinetaste.request"):
         response = client.get("/api/v1/me", headers={"User-Agent": "curl/8", **headers})
 
-    assert response.status_code == 401, "answered by the route itself"
+    assert response.status_code == 403
+    assert response.json()["code"] == "direct_access_refused"
     assert _origin_lines(caplog) == [
         f"origin_secret={expected} method=GET path=/api/v1/me user_agent='curl/8'"
     ]
@@ -69,7 +70,8 @@ def test_the_old_and_the_new_value_both_count_during_a_change(
     client = _client(monkeypatch, f"{NEXT_SECRET}, {SECRET}")
     with caplog.at_level(logging.WARNING, logger="cinetaste.request"):
         for value in (SECRET, NEXT_SECRET):
-            client.get("/api/v1/me", headers={"X-Origin-Secret": value})
+            response = client.get("/api/v1/me", headers={"X-Origin-Secret": value})
+            assert response.status_code == 401, "answered by the route itself"
     assert _origin_lines(caplog) == []
 
 
@@ -80,6 +82,24 @@ def test_the_health_check_needs_no_secret(
     with caplog.at_level(logging.WARNING, logger="cinetaste.request"):
         assert client.get("/api/v1/health").status_code == 200
     assert _origin_lines(caplog) == []
+
+
+@pytest.mark.parametrize(
+    "path",
+    ["/", "/api/v1/ready", "/api/v1/health/", "/api/v1/health/../me", "/x/api/v1/health", "/api/v1/nope"],
+)
+def test_only_the_exact_health_path_is_open(monkeypatch: pytest.MonkeyPatch, path: str) -> None:
+    client = _client(monkeypatch, SECRET)
+    assert client.get(path, follow_redirects=False).status_code == 403
+
+
+def test_a_refused_request_uses_up_no_rate_limit(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def fail(*_: object, **__: object) -> None:
+        raise AssertionError("the rate limiter was reached")
+
+    client = _client(monkeypatch, SECRET)
+    monkeypatch.setattr("app.core.middleware.RateLimitMiddleware.dispatch", fail)
+    assert client.post("/api/v1/auth/login", json={}).status_code == 403
 
 
 def test_nothing_is_checked_when_no_secret_is_set(

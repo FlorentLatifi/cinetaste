@@ -40,6 +40,13 @@ curl -sS -o /dev/null -w '%{http_code}\n' https://<app-host>/
 # 4. Does the SPA reach the API through its own domain?
 curl -sS -o /dev/null -w '%{http_code}\n' https://<app-host>/api/v1/health
 #    404 here but 200 in step 1 -> the vercel.json rewrite is wrong or stale
+
+# 5. Does the API accept what the site sends?
+curl -sS -o /dev/null -w '%{http_code}\n' https://<app-host>/api/v1/ready
+#    403 here -> ORIGIN_SECRET differs between Vercel and Render, or the site was
+#                not redeployed after it changed. Render's log says which:
+#                origin_secret=missing (no header) or origin_secret=wrong
+#    403 on <api-host> is normal: only /health answers there
 ```
 
 The Uptime workflow runs steps 2 and 3 every ten minutes and emails you when
@@ -231,6 +238,9 @@ here:
      signed history cursor becomes invalid, so everyone is signed out. That is
      the intended effect.
    - `TMDB_API_KEY` — revoke at themoviedb.org, set the new one, redeploy.
+   - `ORIGIN_SECRET` — no downtime if done in this order: in Render set
+     `new,old` and wait for the deploy; in Vercel set `new` and redeploy the
+     site; in Render set `new` alone. Open tabs are not affected.
    - Database — rotate the password in Render; it updates `DATABASE_URL` and
      restarts the service.
 2. Check whether it ever reached git: `git log -p --all -S '<the secret>'`.
