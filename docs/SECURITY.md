@@ -238,8 +238,8 @@ Stated rather than hidden:
   download it, and AES-256 with `BACKUP_PASSPHRASE` protects it after that.
   Whoever takes over the account can read the backup workflow's secrets by
   editing the workflow, so its two-factor sign-in matters. Until 2026-12-24
-  these copies were artifacts of this public repository; anyone may have kept
-  one, protected by the passphrase of its day.
+  these copies were artifacts of this public repository. They are deleted, but
+  anyone may have kept one, protected by the passphrase of its day.
 - **Registration reveals whether an email is already in use** through its `409`.
   Removing that oracle means making registration always return success and
   moving the "this address is already registered" message into an email, which

@@ -27,8 +27,9 @@ the guest rows of section 3 on 2026-12-24.
       ([RUNBOOK.md](RUNBOOK.md#5-database-backup-and-restore)).
       *2026-12-24: passed on Neon's data; `users`, `interaction_events` and
       `titles` match.*
-- [ ] **No public backups left.** Delete the 12 `cinetaste-db-*` artifacts that
+- [x] **No public backups left.** Delete the 12 `cinetaste-db-*` artifacts that
       the old workflow left in this public repository.
+      *2026-12-24: deleted; the repository lists none.*
 - [x] **Email.** Set `BREVO_API_KEY` and `EMAIL_FROM` on the API (Render's free
       plan blocks SMTP; see [DEPLOY.md](DEPLOY.md)). Check that
       *Forgot password* delivers a mail, **then** set
