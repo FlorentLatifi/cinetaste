@@ -45,12 +45,15 @@ export const mockDeck = [
   { ...mockTitle, id: "77777777-7777-4777-8777-777777777777", name: "Mock Comedy" },
 ];
 
-/** A second pick so the For You row has somewhere to swipe to. */
+/** A second pick, so the row of picks has somewhere to go. */
 export const mockSecondPick = {
   ...mockTitle,
   id: "88888888-8888-4888-8888-888888888888",
   name: "Mock Discovery",
 };
+
+/** The reason the first guest pick gives, as the API words it: two lines. */
+export const mockReason = `Because you loved ${mockTitle.name}.\nSame director, Ava Voss.`;
 
 /** The password the confirm-registration mock accepts. */
 export const MOCK_SIGNUP_PASSWORD = "Str0ng!signup-pass";
@@ -82,15 +85,17 @@ export type ApiMockHandle = {
   interactionLog: () => InteractionLogEntry[];
   /** Number of POST /auth/refresh calls so far. */
   refreshCalls: () => number;
+  /** The country and number of titles of each "where to watch" question. */
+  availabilityCalls: () => { region: string | null; ids: number }[];
 };
 
 export async function installApiMock(
   page: Page,
   opts: {
     onboardingComplete?: boolean;
-    /** Empty For You slate (items: []). */
+    /** No picks at all (items: []). */
     forYouEmpty?: boolean;
-    /** Force For You GET to 500. */
+    /** Answer the request for picks with a 500. */
     forYouError?: boolean;
     /**
      * First /auth/refresh succeeds (bootstrap). Later refreshes fail and
@@ -127,6 +132,7 @@ export async function installApiMock(
   const startedAt = Date.now();
   const failedOnce = new Set<string>();
   let refreshCalls = 0;
+  const availabilityCalls: { region: string | null; ids: number }[] = [];
 
   // A signed-in user signed in before, so the browser carries the hint that
   // makes pages wait for the session check (features/auth/sessionHint).
@@ -300,10 +306,29 @@ export async function installApiMock(
             (title) => ({
               title,
               score: 0.8,
+              subtitle: mockReason,
               reasons: [{ code: "because_you_liked", message: `Because you liked ${mockTitle.name}` }],
             }),
           ),
           slate_id: null,
+        }),
+      );
+      return;
+    }
+
+    if (method === "GET" && path === "/where-to-watch") {
+      const ids = url.searchParams.getAll("ids");
+      const region = url.searchParams.get("region");
+      availabilityCalls.push({ region, ids: ids.length });
+      const service = { name: region === "DE" ? "MUBI" : "Netflix", logo_url: null };
+      await route.fulfill(
+        json({
+          region,
+          // The second title is on no service: that is an answer too.
+          items: Object.fromEntries(
+            ids.map((id, i) => [id, { stream: i === 1 ? [] : [service], paid: [], link: null }]),
+          ),
+          attribution: "Data by JustWatch via TMDB.",
         }),
       );
       return;
@@ -429,7 +454,6 @@ export async function installApiMock(
             },
           ],
           anchors: [{ name: "Mock Classic", year: 2010 }],
-          text: "CineTaste — taste snapshot\nYou lean toward\n  · Drama\n",
         }),
       );
       return;
@@ -513,6 +537,7 @@ export async function installApiMock(
             {
               title: mockTitle,
               score: 0.91,
+              subtitle: "Fits the drama side of your taste.",
               reasons: [
                 {
                   code: "shared_genre",
@@ -530,6 +555,7 @@ export async function installApiMock(
             {
               title: mockSecondPick,
               score: 0.74,
+              // As an API from before subtitles would answer.
               reasons: [{ code: "discovery", message: "A step outside your usual genres" }],
             },
           ],
@@ -628,7 +654,7 @@ export async function installApiMock(
           rent: [],
           buy: [],
           available: true,
-          attribution: "Streaming data by JustWatch via TMDb",
+          attribution: "Streaming data by JustWatch via TMDB",
           source: "mock",
         }),
       );
@@ -713,5 +739,17 @@ export async function installApiMock(
     interactionPosts: () => interactionPosts,
     interactionLog: () => interactionLog.map((e) => ({ ...e })),
     refreshCalls: () => refreshCalls,
+    availabilityCalls: () => availabilityCalls.map((c) => ({ ...c })),
   };
+}
+
+/** The three films every guest test starts from. */
+export const chosenFilms = [mockTitle.name, "Mock Sequel", "Mock Thriller"];
+
+/** Tap three films on the front page and ask for the picks. */
+export async function chooseThreeFilms(page: Page): Promise<void> {
+  for (const name of chosenFilms) {
+    await page.getByRole("button", { name: `Loved it — ${name}` }).click();
+  }
+  await page.getByRole("button", { name: "Show my picks" }).click();
 }

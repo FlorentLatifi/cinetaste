@@ -1,6 +1,7 @@
 /**
  * Capture the README screenshots from a running stack (also a real end-to-end
- * smoke test: it registers, onboards and rates through the actual API).
+ * smoke test: it chooses films as a guest, registers, rates and opens a film
+ * through the actual API).
  *
  *   # terminal 1: docker compose up        (API on :8000)
  *   # terminal 2: npm run dev              (SPA on :5173)
@@ -16,86 +17,83 @@ import { chromium } from "@playwright/test";
 const here = dirname(fileURLToPath(import.meta.url));
 const outDir = resolve(here, "../../docs/screenshots");
 const baseURL = process.argv[2] ?? "http://127.0.0.1:5173";
-const viewport = { width: 1440, height: 900 };
+const laptop = { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 };
+const phone = {
+  viewport: { width: 390, height: 664 },
+  deviceScaleFactor: 2,
+  isMobile: true,
+  hasTouch: true,
+};
 const email = `demo_${Date.now()}@example.com`;
 const password = "demo-password-123";
 
 async function shot(page, name) {
-  await page.waitForTimeout(600); // let posters and transitions settle
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(800); // let the pictures arrive
   await page.screenshot({ path: `${outDir}/${name}.png` });
   console.log(`captured ${name}.png`);
+}
+
+/** Answer films on the account's four-step scale until there are enough. */
+async function rateSixFilms(page) {
+  await page.getByRole("list", { name: "Films to rate" }).getByRole("listitem").first().waitFor();
+  const answers = ["Loved it", "Really liked it", "Loved it", "Didn't like it", "Really liked it", "It was ok"];
+  for (const [i, answer] of answers.entries()) {
+    const go = page.getByRole("button", { name: "Show my picks" });
+    if (await go.isVisible()) break;
+    await page.getByRole("button", { name: new RegExp(`^${answer} — `) }).nth(i).click();
+  }
 }
 
 const run = async () => {
   await mkdir(outDir, { recursive: true });
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
+  const page = await browser.newPage(laptop);
 
-  // 1. Landing (signed out)
+  // 1. The front page, and three films chosen on it
   await page.goto(baseURL, { waitUntil: "networkidle" });
-  await shot(page, "01-landing");
+  await shot(page, "01-front-page");
+  const films = page.getByRole("list", { name: "Films to rate" }).getByRole("button");
+  for (const i of [3, 6, 13]) await films.nth(i).click();
 
-  // 2. Register
-  await page.goto(`${baseURL}/register`, { waitUntil: "networkidle" });
-  await page.locator('input[type="email"]').fill(email);
-  await page.locator('input[type="password"]').first().fill(password);
-  await page.getByRole("button", { name: /create account/i }).click();
-  await page
-    .waitForURL((url) => !url.pathname.startsWith("/register"), { timeout: 20_000 })
-    .catch(async () => {
-      throw new Error(`registration did not navigate: ${await page.locator("body").innerText()}`);
-    });
+  // 2. Picks without an account, each with its reason
+  await page.getByRole("button", { name: "Show my picks" }).click();
+  await page.getByRole("heading", { name: "Picks for tonight" }).waitFor({ timeout: 60_000 });
+  await shot(page, "02-picks");
 
-  // 3. Onboarding: rate enough titles to pass the gate
-  await page.goto(`${baseURL}/onboarding`, { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: /rate/i }).first().waitFor({ timeout: 20_000 });
-  await shot(page, "02-onboarding");
+  // 3. An account: the three films come along, three more finish it
+  await page.getByRole("link", { name: "Create a free account" }).click();
+  await page.getByLabel("Email").fill(email);
+  await page.locator('input[type="password"]').fill(password);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.waitForURL(/\/onboarding$/, { timeout: 20_000 }).catch(async () => {
+    throw new Error(`registration did not navigate: ${await page.locator("body").innerText()}`);
+  });
+  await rateSixFilms(page);
+  await shot(page, "03-rating");
+  await page.getByRole("button", { name: "Show my picks" }).click();
+  await page.getByRole("heading", { name: "Picks for tonight" }).waitFor({ timeout: 30_000 });
 
-  const ratings = ["Loved it", "Really liked it", "Liked it", "Loved it", "Really liked it", "It was ok", "Didn't like it"];
-  for (const label of ratings) {
-    const rate = page.getByRole("button", { name: /^Rate /i }).first();
-    if (await rate.isVisible().catch(() => false)) await rate.click();
-    const choice = page.getByRole("button", { name: new RegExp(`^${label}:`, "i") }).first();
-    await choice.waitFor({ timeout: 10_000 });
-    await choice.click();
-    await page.waitForTimeout(350);
-  }
-  const finish = page.getByRole("button", { name: /see my recommendations|finish/i });
-  if (await finish.isVisible().catch(() => false)) {
-    await finish.click();
-  }
-
-  // 4. For You
-  await page.waitForURL((url) => url.pathname === "/", { timeout: 30_000 });
-  await page.getByRole("heading", { name: /picks matched/i }).waitFor({ timeout: 30_000 });
-  // The explanations are the point of the product: keep them in frame.
-  await page.locator(".fy-reasons").first().scrollIntoViewIfNeeded().catch(() => {});
-  await shot(page, "03-for-you");
-
-  // 5. Title detail
-  await page.getByRole("link", { name: /open details for/i }).first().click();
+  // 4. One film, opened from its pick
+  await page.locator("a.pick-frame").first().click();
   await page.waitForURL(/\/titles\//, { timeout: 20_000 });
   await page.waitForLoadState("networkidle");
-  await page.evaluate(() => window.scrollTo(0, 320));
-  await shot(page, "04-title-detail");
+  await shot(page, "04-film");
 
-  // 6. Taste profile (the Taste tab holds the learned signals)
+  // 5. What the answers add up to
   await page.goto(`${baseURL}/account`, { waitUntil: "networkidle" });
-  await page.getByRole("tab", { name: /taste/i }).click().catch(async () => {
-    await page.getByRole("button", { name: /^taste$/i }).click();
-  });
-  await page.waitForTimeout(800);
-  await shot(page, "05-taste-profile");
+  await page.getByRole("heading", { name: "You keep liking" }).waitFor({ timeout: 20_000 });
+  await shot(page, "05-taste");
 
-  // 7. Same feed in the dark theme (both themes ship; both must read well)
-  const darkPage = await browser.newPage({ viewport, deviceScaleFactor: 1, colorScheme: "dark" });
-  await darkPage.goto(`${baseURL}/login`, { waitUntil: "networkidle" });
-  await darkPage.locator('input[type="email"]').fill(email);
-  await darkPage.locator('input[type="password"]').first().fill(password);
-  await darkPage.getByRole("button", { name: /sign in/i }).click();
-  await darkPage.getByRole("heading", { name: /picks matched/i }).waitFor({ timeout: 30_000 });
-  await darkPage.locator(".fy-reasons").first().scrollIntoViewIfNeeded().catch(() => {});
-  await shot(darkPage, "06-for-you-dark");
+  // 6. The same evening on a phone, in the dark
+  const context = await browser.newContext({ ...phone, colorScheme: "dark" });
+  const dark = await context.newPage();
+  await dark.goto(`${baseURL}/login`, { waitUntil: "networkidle" });
+  await dark.getByLabel("Email").fill(email);
+  await dark.locator('input[type="password"]').fill(password);
+  await dark.getByRole("button", { name: "Sign in" }).click();
+  await dark.getByRole("heading", { name: "Picks for tonight" }).waitFor({ timeout: 30_000 });
+  await shot(dark, "06-phone-dark");
 
   await browser.close();
   console.log(`\nScreenshots written to ${outDir}`);
