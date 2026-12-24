@@ -588,10 +588,13 @@ Generated with `build_synthetic_dataset`.
 Offline metrics only reward re-finding what a user already rated. Once the
 soft launch has run for a couple of weeks, `recommendation_impressions` and
 `interaction_events` answer the question that matters: did people act on
-what they were shown?
+what they were shown? The same report opens with the accounts created in the
+period, how many finished onboarding, and how many sign-ups were never
+confirmed (at least: expired ones are deleted at the next sign-up).
 
 ```bash
 cd backend
+tools/launch_numbers.sh <backup.dump.gpg> --since 2026-12-28    # restore a backup, report, clean up
 python -m app.scripts.engagement_report                         # last 28 days
 python -m app.scripts.engagement_report --since 2026-12-01 --window-days 7
 python -m app.scripts.engagement_report --print-sql             # the queries, for psql
@@ -606,8 +609,10 @@ an invite-only launch).
 
 It is **read-only and local-only**: the connection runs with
 `default_transaction_read_only=on` and any non-local database host is refused,
-with no override. To analyse production data, restore a backup locally first
-([RUNBOOK.md](RUNBOOK.md#5-database-backup-and-restore)).
+with no override. To analyse production data, give `tools/launch_numbers.sh` an
+encrypted backup ([RUNBOOK.md](RUNBOOK.md#launch-numbers-from-a-backup)): it
+restores the copy into a throwaway Postgres on your machine and removes it
+afterwards.
 
 Caveats: an action on a title the user later found through search still
 counts (attribution is not causation), and only slates computed fresh are
