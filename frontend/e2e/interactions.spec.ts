@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import {
   chooseThreeFilms,
   chosenFilms,
@@ -13,6 +13,14 @@ const FRONT_PAGE = "What are we watching tonight?";
 /**
  * Behavioral smoke tests against Playwright API mocks (no real backend).
  */
+
+/** The film fills the row, the counter says so, and the keyboard starts there. */
+async function expectPickInView(page: Page, name: string, position: string) {
+  await expect(page.locator(".pick", { hasText: name })).toBeInViewport({ ratio: 0.6 });
+  await expect(page.getByText(position, { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name, exact: true })).toBeFocused();
+}
+
 test("Unknown route shows real 404 page", async ({ page }) => {
   await page.goto("/this-route-does-not-exist");
   await expect(
@@ -125,7 +133,32 @@ test("Picks: several picks in a row, and a pass can be undone", async ({ page })
   await expect(page.getByRole("heading", { name: mockSecondPick.name })).toBeVisible();
 
   await page.getByRole("button", { name: "Undo" }).click();
-  await expect(page.getByRole("heading", { name: mockTitle.name })).toBeVisible();
+  await expectPickInView(page, mockTitle.name, "1 of 2");
+});
+
+test("Picks: Undo goes back to the film, on a phone and from the end of the row", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await installApiMock(page, { onboardingComplete: true });
+  await page.goto("/");
+  await page.getByRole("heading", { name: mockTitle.name }).waitFor();
+
+  await page.getByRole("button", { name: `Not for me — ${mockTitle.name}` }).click();
+  await expect(page.getByText("1 of 1")).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expectPickInView(page, mockTitle.name, "1 of 2");
+
+  // The last film: taking it away moves the row back, so Undo moves it on.
+  await page.getByRole("button", { name: "Next pick" }).click();
+  await expectPickInView(page, mockSecondPick.name, "2 of 2");
+  await page.getByRole("button", { name: `Want to watch — ${mockSecondPick.name}` }).click();
+  await expect(page.getByText("1 of 1")).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expectPickInView(page, mockSecondPick.name, "2 of 2");
+  // The keys act on the film on screen, not on the one shown before.
+  await page.keyboard.press("n");
+  await expect(page.getByText(`Not for you: ${mockSecondPick.name}`)).toBeVisible();
 });
 
 test("Picks: Undo clicked at once waits for the action, then clears", async ({ page }) => {
@@ -633,7 +666,7 @@ test("Guest: an answer tapped by mistake can be taken back", async ({ page }) =>
   await expect(film).toHaveCount(0);
   expect(await kept()).toContain("not_interested");
   await page.getByRole("button", { name: "Undo" }).click();
-  await expect(film).toBeVisible();
+  await expectPickInView(page, mockSecondPick.name, "1 of 2");
   expect(await kept()).not.toContain("not_interested");
 
   await page.getByRole("button", { name: `Want to watch — ${mockSecondPick.name}` }).click();
