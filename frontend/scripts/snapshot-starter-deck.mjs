@@ -11,7 +11,8 @@
 // of them unknown and a guest's ratings would count for nothing. Refilling or
 // restoring the same database keeps them. The Catalog workflow runs --check.
 //
-// Writing takes about a minute: two rankings per film, within the guest rate limit.
+// Writing takes about three minutes: two rankings per film, at the 30 a minute one
+// visitor may ask for.
 import { readFile, writeFile } from "node:fs/promises";
 import { mergePicks } from "../src/features/guest/mergePicks.ts";
 

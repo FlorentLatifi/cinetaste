@@ -226,7 +226,7 @@ Errors share one shape: `{code, message, request_id}` (validation adds `errors[]
 ## Testing
 
 ```bash
-cd backend && pytest -m "not integration"   # 599 unit tests
+cd backend && pytest -m "not integration"   # 605 unit tests
 docker compose up -d db                      # integration needs Postgres
 INTEGRATION_REQUIRED=1 pytest -m integration # 121 API + DB tests, run the migrations
 cd frontend && npm test                     # 233 unit tests (vitest)
