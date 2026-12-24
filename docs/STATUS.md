@@ -6,10 +6,28 @@ Last updated: 2026-12-24 (launch review, being worked through in six steps: reli
 
 1. **Owner items left before inviting anyone:** delete the old `cinetaste-api` service in Render. Everything stays on free plans for now, and asking TMDb for written permission waits: both the owner's decisions of 2026-12-24. Email is done (2026-12-16): reset mails arrive and sign-up is verify-first. Everything else in [SOFT_LAUNCH_CHECKLIST.md](SOFT_LAUNCH_CHECKLIST.md#1-owner-actions-before-inviting-anyone) is ticked with dated evidence.
 2. **Finish the smoke test by hand:** the guest rows passed on the live site on 2026-12-24 (automated, phone size); the account rows passed the same day on the live site, sign-up and password reset on a real phone. Left: deleting the test account, and the preview card in a real chat ([checklist, section 3](SOFT_LAUNCH_CHECKLIST.md#3-smoke-test-on-the-live-site-10-minutes-phone-first)).
-3. **Soft launch:** send [INVITE.md](INVITE.md) (Albanian and English) to the first 20–30 people, write the date here, and follow guest → account, onboarding completion and D7 return ([PRODUCT.md](PRODUCT.md#success-metrics)). Visitors to `/` and `/picks` come from Vercel Web Analytics (on since 2026-12-11; Hobby keeps 30 days), both are being counted. Accounts, onboarding and what people do with their picks come from `backend/tools/launch_numbers.sh`, which restores an encrypted backup locally and runs `engagement_report.py` on it ([RUNBOOK.md](RUNBOOK.md#launch-numbers-from-a-backup)).
+3. **Soft launch:** send [INVITE.md](INVITE.md) (Albanian and English) to the first 20–30 people, write the date under [Soft launch](#soft-launch), and follow guest → account, onboarding completion and D7 return ([PRODUCT.md](PRODUCT.md#success-metrics)). Visitors to `/` and `/picks` come from Vercel Web Analytics (on since 2026-12-11; Hobby keeps 30 days), both are being counted. Accounts, onboarding and what people do with their picks come from `backend/tools/launch_numbers.sh`, which restores an encrypted backup locally and runs `engagement_report.py` on it ([RUNBOOK.md](RUNBOOK.md#launch-numbers-from-a-backup)).
 4. **Land or drop the November quality audit** (see Known problems), then delete the stale branches.
 5. **Launch review, steps 5 and 6:** real users (invites, shareable film pages, film search before signing up, Letterboxd import, sitemap), then the embedding below.
 6. **After launch, still open from the audit's roadmap:** a learned text embedding for the dense channel (the weakest today), a binary pgvector codec for faster cold slates, and later an explainable "people who loved X also loved this" signal from `interaction_events`.
+
+## Soft launch
+
+**Launch date:** not launched. No invite had been sent by 2026-12-24.
+
+**Numbers before the first invite** (the baseline to compare with, mostly our own testing):
+
+| What | 2026-12-11 to 12-24 | Source |
+|---|---|---|
+| Visitors to `/` | 10 | Vercel Web Analytics |
+| Visitors to `/picks` | 1 | Vercel Web Analytics |
+| Accounts created, onboarding finished | not counted yet | `backend/tools/launch_numbers.sh`, needs the backup passphrase |
+
+**First three fixes** (provisional: from our own test of the live site on 2026-12-24, not from users; the first answers can replace them):
+
+1. **Search returns unrelated titles.** "the matrix" finds the right film first, then mostly films that have nothing to do with it.
+2. **Undo doesn't go back to the film.** After *Not for me* and *Undo*, the carousel stays on the next film, so the restored one has to be looked for.
+3. **Some reasons are true but weak.** *Fury* is offered as like *Schindler's List* with "Same theme: hero".
 
 ## Owner items (checked 2026-12-11)
 
