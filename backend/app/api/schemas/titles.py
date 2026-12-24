@@ -142,13 +142,19 @@ class RecommendationItemOut(BaseModel):
     title: TitleSummaryOut
     score: float
     reasons: list[ReasonOut]
+    subtitle: str = Field(
+        default="",
+        description="The first reason as a film subtitle: one or two short sentences for the card",
+    )
 
     @classmethod
     def from_ranked(cls, title, item) -> RecommendationItemOut:
+        lead = item.reasons[0] if item.reasons else None
         return cls(
             title=TitleSummaryOut.from_title(title),
             score=round(item.score, 4),
             reasons=[ReasonOut(code=r.code, message=r.message) for r in item.reasons],
+            subtitle=(lead.line or lead.message) if lead else "",
         )
 
 
@@ -288,3 +294,26 @@ class WhereToWatchOut(BaseModel):
     available: bool = False
     attribution: str = "Streaming data by JustWatch via TMDb"
     source: str = "tmdb"
+
+
+class WatchOptionOut(BaseModel):
+    name: str
+    logo_url: str | None = None
+
+
+class AvailabilityItemOut(BaseModel):
+    """Where one pick can be watched, short enough for a card."""
+
+    stream: list[WatchOptionOut] = Field(
+        default_factory=list, description="Subscription, free or ad-supported, best known first"
+    )
+    paid: list[WatchOptionOut] = Field(default_factory=list, description="Rent or buy")
+    link: str | None = Field(default=None, description="TMDb page with links to every service")
+
+
+class AvailabilityOut(BaseModel):
+    """Availability for a slate. A title that is missing is unknown, not unavailable."""
+
+    region: str
+    items: dict[UUID, AvailabilityItemOut] = Field(default_factory=dict)
+    attribution: str = "Streaming data by JustWatch via TMDb"
