@@ -61,7 +61,9 @@ export function PickCarousel({
   const trackRef = useRef<HTMLOListElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
-  const prevLength = useRef(items.length);
+  const shownIds = useRef<string[]>([]);
+  // Films acted on and taken out of the row, in case one is put back.
+  const removedIds = useRef<Set<string>>(new Set());
   const frame = useRef<number | null>(null);
   // Mirrors `active` for handlers that must not wait for a re-render.
   const activeRef = useRef(0);
@@ -128,14 +130,14 @@ export function PickCarousel({
   );
 
   const goTo = useCallback(
-    (index: number, focus = false) => {
+    (index: number, { focus = false, instant = false } = {}) => {
       const list = cards();
       if (list.length === 0) return;
       const clamped = Math.max(0, Math.min(index, list.length - 1));
       const card = list[clamped];
       const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
       card.scrollIntoView({
-        behavior: reduce ? "auto" : "smooth",
+        behavior: reduce || instant ? "auto" : "smooth",
         block: "nearest",
         inline: "start",
       });
@@ -150,14 +152,25 @@ export function PickCarousel({
 
   // A card was acted on and removed: the one that slid into its place is the
   // natural next thing to look at, so it gets focus and the counter follows.
+  // One put back (Undo) is what the person asked for, so the row returns to it:
+  // the browser alone would stay on the card it was showing.
   useLayoutEffect(() => {
-    if (items.length < prevLength.current && items.length > 0) {
+    const ids = items.map((item) => item.title.id);
+    const returned = ids.findIndex((id) => removedIds.current.has(id));
+    const shrank = ids.length < shownIds.current.length;
+    for (const id of shownIds.current) {
+      if (!ids.includes(id)) removedIds.current.add(id);
+    }
+    shownIds.current = ids;
+    if (returned >= 0) {
+      removedIds.current.delete(ids[returned]);
+      goTo(returned, { focus: true, instant: true });
+    } else if (shrank && items.length > 0) {
       const index = Math.min(active, items.length - 1);
       cards()[index]?.querySelector<HTMLElement>(".pick-title")?.focus({ preventScroll: true });
       select(index);
     }
-    prevLength.current = items.length;
-  }, [items.length, active, cards, select]);
+  }, [items, active, cards, select, goTo]);
 
   // Keep the current small still in view, without moving the page.
   useEffect(() => {
@@ -174,10 +187,10 @@ export function PickCarousel({
       // From the card last chosen, not the one the animation is passing.
       if (e.key === "ArrowRight") {
         e.preventDefault();
-        goTo(activeRef.current + 1, true);
+        goTo(activeRef.current + 1, { focus: true });
       } else if (e.key === "ArrowLeft") {
         e.preventDefault();
-        goTo(activeRef.current - 1, true);
+        goTo(activeRef.current - 1, { focus: true });
       }
     },
     [goTo],
@@ -210,7 +223,7 @@ export function PickCarousel({
         <button
           type="button"
           className="picks-arrow"
-          onClick={() => goTo(active - 1, true)}
+          onClick={() => goTo(active - 1, { focus: true })}
           disabled={active <= 0}
           aria-label="Previous pick"
         >
@@ -222,7 +235,7 @@ export function PickCarousel({
         <button
           type="button"
           className="picks-arrow picks-arrow-next"
-          onClick={() => goTo(active + 1, true)}
+          onClick={() => goTo(active + 1, { focus: true })}
           disabled={active >= items.length - 1}
           aria-label="Next pick"
         >
