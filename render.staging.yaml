@@ -50,7 +50,6 @@ services:
         value: "true"
       - key: REDIS_URL
         value: ""
-      # Vercel rewrite -> Render = two proxies appending X-Forwarded-For.
       # Reject requests with a Host we do not serve. The list must cover every
       # way the API is legitimately reached: its own Render hostname, the SPA
       # domain (Vercel proxies /api through it), Vercel preview domains, and
@@ -58,8 +57,10 @@ services:
       # before pointing DNS at it, or the API will answer 400.
       - key: TRUSTED_HOSTS
         value: cinetaste-staging.vercel.app,*.vercel.app
+      # Entries in X-Forwarded-For when a request comes through Vercel, as logged
+      # by the live API (forwarded=4). Only used when Vercel's own header is missing.
       - key: TRUSTED_PROXY_HOPS
-        value: "2"
+        value: "4"
       # The SPA proxies /api through its own domain, so the refresh
       # cookie is first-party (Safari blocks third-party cookies).
       - key: COOKIE_SAMESITE
