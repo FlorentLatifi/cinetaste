@@ -63,9 +63,10 @@ services:
       # The same value as ORIGIN_SECRET in Vercel (docs/DEPLOY.md, section 3b).
       - key: ORIGIN_SECRET
         sync: false
-      # Vercel rewrite -> Render = two proxies appending X-Forwarded-For.
+      # Entries in X-Forwarded-For when a request comes through Vercel, as logged
+      # by the live API (forwarded=4). Only used when Vercel's own header is missing.
       - key: TRUSTED_PROXY_HOPS
-        value: "2"
+        value: "4"
       # The SPA proxies /api through its own domain, so the refresh
       # cookie is first-party (Safari blocks third-party cookies).
       - key: COOKIE_SAMESITE

@@ -156,7 +156,8 @@ class Settings(BaseSettings):
     origin_secret: str = ""
 
     # Reverse proxies in front of the API that append to X-Forwarded-For
-    # (0 = ignore the header). Render alone: 1. Vercel rewrite → Render: 2.
+    # (0 = ignore the header). Vercel rewrite → Render: 4, as counted in the live
+    # access log. Only the fallback once ORIGIN_SECRET is set: see visitor_ip.
     trusted_proxy_hops: int = Field(default=0, ge=0, le=5)
 
     # Force Secure cookies even outside production (e.g. https:// local tunnels)
