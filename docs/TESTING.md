@@ -4,9 +4,9 @@ Three layers, each answering a different question.
 
 | Layer | Count | Question | Needs |
 |---|---|---|---|
-| Unit — backend (`backend/tests/*.py`) | 528 | Is the logic right? | nothing |
+| Unit — backend (`backend/tests/*.py`) | 532 | Is the logic right? | nothing |
 | Unit — frontend (`frontend/src/**/*.test.ts`) | 164 | Do the pure functions hold? | nothing |
-| Integration (`backend/tests/integration/`) | 103 | Do the API, migrations and database agree? | Postgres + pgvector |
+| Integration (`backend/tests/integration/`) | 113 | Do the API, migrations and database agree? | Postgres + pgvector |
 | End-to-end (`frontend/e2e/`) | 79 | Does the app work in a browser, accessibly? | built SPA |
 
 ## Coverage
@@ -100,7 +100,8 @@ uses; a re-implementation would measure the re-implementation.
 | Config safety, cookies, rate-limit IPs, cache store | `test_config_production.py`, `test_cookies.py`, `test_middleware_and_ready.py` |
 | TMDb retries | `test_tmdb_client.py` |
 | Every API endpoint | `integration/test_api_endpoints.py` |
-| Ingestion (failures, TV creators, idempotency) | `integration/test_catalog_ingest.py` |
+| Ingestion (failures, TV creators, idempotency, earlier films of a franchise) | `integration/test_catalog_ingest.py`, `test_catalog_discovery.py` |
+| A film and a series with one TMDb number, and its migration | `integration/test_shared_tmdb_ids.py`, `integration/test_catalog_ingest.py` |
 | Full user journey | `integration/test_api_flow.py`, `frontend/e2e/interactions.spec.ts` |
 
 ## Gaps worth knowing

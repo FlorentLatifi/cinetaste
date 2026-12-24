@@ -14,10 +14,11 @@ Design:
 * A dropped connection is *not* a bad payload and must not be treated as one.
   It is retried once on a fresh connection, and if that fails too the run stops
   with a single clear error. See ``_connection_is_lost``.
-* Re-running is safe: titles are upserted by TMDb id. Titles that only a
-  discovery pass (see ``catalog_discovery``) found are not fetched again once
-  they are in the catalog, so an interrupted run resumes cheaply; pass
-  ``refresh_existing=True`` to re-fetch everything.
+* Re-running is safe: titles are upserted by media type and TMDb id, because
+  TMDb numbers films and series separately. Titles that only a discovery pass
+  (see ``catalog_discovery``) found are not fetched again once they are in the
+  catalog, so an interrupted run resumes cheaply; pass ``refresh_existing=True``
+  to re-fetch everything.
 * Every run ends by refreshing catalog-wide popularity / vote-count
   percentiles in ``Title.extra`` (``catalog_percentiles``), which ranking uses
   for "hidden gem" and the cold-start prior.
@@ -25,9 +26,9 @@ Design:
   ``Title.extra["collection"]`` as ``{"id", "name"}`` for the per-collection
   slate cap. It comes with the movie detail call, so it costs no request.
   Titles stored before this existed gain it on ``refresh_existing=True``.
-* ``titles.external_tmdb_id`` is unique across movies *and* TV, but TMDb numbers
-  the two separately. A TV id that equals a stored movie id is skipped, never
-  allowed to overwrite the movie.
+* A run then adds the earlier films of every franchise in the catalog
+  (``_ingest_earlier_films``): a sequel waits for the films before it, and that
+  only works for films that are here.
 """
 
 from __future__ import annotations
@@ -55,6 +56,7 @@ from app.application.catalog_discovery import (
     Throttle,
     build_passes,
     collect_targets,
+    missing_earlier_films,
 )
 from app.application.catalog_percentiles import refresh_catalog_percentiles
 from app.data.onboarding_seed import all_seed_tmdb_ids
@@ -94,10 +96,6 @@ class IngestConnectionLost(RuntimeError):
     the ingest is idempotent, so re-running continues from the catalog as it
     stands.
     """
-
-
-class IdCollision(RuntimeError):
-    """A TMDb id already stored under the other media type."""
 
 
 def _connection_is_lost(exc: BaseException) -> bool:
@@ -406,17 +404,18 @@ class CatalogIngestService:
         passes = build_passes(pages=pages, include_tv=include_tv, plan=discovery)
         collected = await collect_targets(self._tmdb, passes, throttle=self._throttle)
 
-        to_fetch, skipped, collisions = await self._plan_fetch(collected.items, refresh_existing)
+        to_fetch, skipped = await self._plan_fetch(collected.items, refresh_existing)
         stats = await self._ingest_ids(to_fetch)
+        earlier_films = await self._ingest_earlier_films()
         await self._refresh_percentiles()
         return {
             "onboarding_seed": seed_stats,
             "discovered": len(collected.items),
             "skipped_existing": skipped,
-            "id_collisions": collisions,
             "discover_requests": collected.discover_requests,
             "failed_passes": collected.failed_passes,
             **stats,
+            "earlier_films": earlier_films,
         }
 
     async def _refresh_percentiles(self) -> None:
@@ -438,44 +437,65 @@ class CatalogIngestService:
 
     async def _plan_fetch(
         self, items: dict[tuple[str, int], bool], refresh_existing: bool
-    ) -> tuple[list[tuple[str, int]], int, int]:
+    ) -> tuple[list[tuple[str, int]], int]:
         """Drop discovery-only titles that are already stored.
 
-        Returns (targets to fetch, skipped as already present, skipped as id
-        collisions with the other media type).
+        Returns (targets to fetch, how many were skipped).
         """
         candidates = [
             ident for ident, refresh in items.items() if not refresh_existing and not refresh
         ]
-        stored: dict[int, str] = {}
+        stored: set[tuple[str, int]] = set()
         ids = [tmdb_id for _, tmdb_id in candidates]
         for i in range(0, len(ids), EXISTING_LOOKUP_CHUNK):
             rows = await self._session.execute(
-                select(Title.external_tmdb_id, Title.media_type).where(
+                select(Title.media_type, Title.external_tmdb_id).where(
                     Title.external_tmdb_id.in_(ids[i : i + EXISTING_LOOKUP_CHUNK])
                 )
             )
-            stored.update({tmdb_id: media for tmdb_id, media in rows.all()})
+            stored.update((media_type, tmdb_id) for media_type, tmdb_id in rows)
 
-        to_fetch: list[tuple[str, int]] = []
-        skipped = collisions = 0
-        candidate_set = set(candidates)
-        for ident in items:
-            media_type, tmdb_id = ident
-            if ident in candidate_set and tmdb_id in stored:
-                if stored[tmdb_id] == media_type:
-                    skipped += 1
-                else:
-                    collisions += 1
+        skip = stored.intersection(candidates)
+        return [ident for ident in items if ident not in skip], len(skip)
+
+    async def _ingest_earlier_films(self) -> dict[str, int]:
+        """Add the earlier films of every franchise that has a film in the catalog.
+
+        One TMDb request per franchise. Nothing stored says which franchises are
+        already complete, so each run asks about all of them: a few hundred small
+        requests, and a film TMDb adds to a franchise later is found too. One that
+        cannot be read is skipped until the next run.
+        """
+        collection = Title.extra[COLLECTION_KEY]["id"].astext
+        rows = await self._session.execute(
+            select(collection, Title.external_tmdb_id).where(
+                Title.media_type == "movie", collection.is_not(None)
+            )
+        )
+        franchises: dict[int, set[int]] = {}
+        for collection_id, tmdb_id in rows:
+            if str(collection_id).isdigit():
+                franchises.setdefault(int(collection_id), set()).add(tmdb_id)
+
+        semaphore = asyncio.Semaphore(self._concurrency)
+
+        async def missing(collection_id: int, stored: set[int]) -> list[int] | None:
+            async with semaphore:
+                await self._throttle.wait()
+                try:
+                    parts = await self._tmdb.get_collection(collection_id)
+                    return missing_earlier_films(parts, stored)
+                except Exception as exc:  # noqa: BLE001 — one franchise must not stop the run
                     logger.warning(
-                        "tmdb_id_collision tmdb_id=%s wanted=%s stored=%s",
-                        tmdb_id,
-                        media_type,
-                        stored[tmdb_id],
+                        "tmdb_collection_failed collection_id=%s error=%s",
+                        collection_id,
+                        type(exc).__name__,
                     )
-                continue
-            to_fetch.append(ident)
-        return to_fetch, skipped, collisions
+                    return None
+
+        found = await asyncio.gather(*(missing(c, stored) for c, stored in franchises.items()))
+        stats = await self._ingest_ids([("movie", i) for films in found for i in films or []])
+        return {"franchises": len(franchises), "franchises_failed": found.count(None), **stats}
 
     async def upsert_movie(self, tmdb_id: int) -> str:
         await self._ensure_genres()
@@ -608,7 +628,7 @@ class CatalogIngestService:
                 continue
             items.append((media_type, tmdb_id, payload))
 
-        outcomes: list[str | IdCollision] | None = None
+        outcomes: list[str] | None = None
         try:
             async with self._session.begin_nested():
                 outcomes = await self._write_titles(details)
@@ -627,14 +647,8 @@ class CatalogIngestService:
             created, updated, one_by_one_failed = await self._write_one_by_one(items)
             failed += one_by_one_failed
         else:
-            created = updated = 0
-            for outcome in outcomes:
-                if isinstance(outcome, IdCollision):
-                    failed += 1
-                    logger.warning("title_id_collision %s", outcome)
-                else:
-                    created += outcome == "created"
-                    updated += outcome == "updated"
+            created = outcomes.count("created")
+            updated = outcomes.count("updated")
 
         try:
             await self._session.commit()
@@ -653,10 +667,6 @@ class CatalogIngestService:
             try:
                 async with self._session.begin_nested():
                     status = await self._upsert_from_detail(media_type, payload)
-            except IdCollision as exc:
-                failed += 1
-                logger.warning("title_id_collision %s", exc)
-                continue
             except Exception as exc:
                 if _connection_is_lost(exc):
                     raise IngestConnectionLost(str(exc)) from exc
@@ -805,19 +815,15 @@ class CatalogIngestService:
     # ------------------------------------------------------------- upsert
 
     async def _upsert_from_detail(self, media_type: str, payload: dict[str, Any]) -> str:
-        """Upsert one title; raises what rejects it (a malformed payload, ``IdCollision``)."""
+        """Upsert one title; raises what rejects it, such as a malformed payload."""
         [outcome] = await self._write_titles([_Detail.parse(media_type, payload)])
-        if isinstance(outcome, IdCollision):
-            raise outcome
         return outcome
 
-    async def _write_titles(self, details: list[_Detail]) -> list[str | IdCollision]:
+    async def _write_titles(self, details: list[_Detail]) -> list[str]:
         """Upsert titles with a fixed number of statements, however many there are.
 
-        Returns one outcome per detail, in order: ``"created"``, ``"updated"``,
-        or the ``IdCollision`` that rejected it (which writes nothing and does
-        not stop the others). A failing *statement* raises instead: run this
-        inside a savepoint and roll it back.
+        Returns one outcome per detail, in order: ``"created"`` or ``"updated"``.
+        A failing statement raises: run this inside a savepoint and roll it back.
 
         Statements, whatever the number of titles: one SELECT each for titles,
         people and keywords (and genres, only when one is not cached), one
@@ -828,14 +834,15 @@ class CatalogIngestService:
         """
         if not details:
             return []
-        outcomes: list[str | IdCollision] = []
+        outcomes: list[str] = []
 
         # populate_existing: read what is stored, not a copy the session still
         # holds from earlier in the run. The percentile refresh rewrites
         # ``extra`` in SQL, behind the ORM's back, and a title can come round
-        # twice in one run (seed deck, then mainstream).
+        # twice in one run (seed deck, then mainstream). The id alone may also
+        # bring the film or series that shares it; the key tells them apart.
         stored = {
-            title.external_tmdb_id: title
+            (title.media_type, title.external_tmdb_id): title
             for title in await self._session.scalars(
                 select(Title)
                 .where(Title.external_tmdb_id == any_(_int_array([d.tmdb_id for d in details])))
@@ -848,18 +855,8 @@ class CatalogIngestService:
 
         staged: list[_Staged] = []
         updates: list[dict[str, Any]] = []
-        claimed: dict[int, str] = {}  # tmdb id -> media type, for titles earlier in this call
         for detail in details:
-            existing = stored.get(detail.tmdb_id)
-            stored_as = existing.media_type if existing is not None else claimed.get(detail.tmdb_id)
-            if stored_as is not None and stored_as != detail.media_type:
-                outcomes.append(
-                    IdCollision(
-                        f"tmdb id {detail.tmdb_id} is stored as {stored_as}, not {detail.media_type}"
-                    )
-                )
-                continue
-            claimed[detail.tmdb_id] = detail.media_type
+            existing = stored.get((detail.media_type, detail.tmdb_id))
             row, values = self._stage(detail, existing)
             if existing is None:
                 self._session.add(Title(id=row.title_id, external_tmdb_id=detail.tmdb_id, **values))

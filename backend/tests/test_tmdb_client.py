@@ -111,3 +111,14 @@ async def test_search_keeps_only_movies_and_tv_and_excludes_adult(
     assert seen[0].url.path.endswith("/search/multi")
     assert seen[0].url.params["include_adult"] == "false"
     assert seen[0].url.params["query"] == "harbor"
+
+
+@pytest.mark.asyncio
+async def test_a_collection_gives_its_films(monkeypatch: pytest.MonkeyPatch) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.path.endswith("/collection/8945")
+        return httpx.Response(200, json={"id": 8945, "parts": [{"id": 9659}, {"id": 8810}]})
+
+    client = _client(handler, monkeypatch)
+    assert await client.get_collection(8945) == [{"id": 9659}, {"id": 8810}]
+    await client.aclose()
