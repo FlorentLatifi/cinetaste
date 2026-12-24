@@ -238,6 +238,7 @@ def test_requiring_verification_without_smtp_is_refused_in_production() -> None:
         app_env="production",
         app_debug=False,
         jwt_secret="a-strong-unique-production-secret-value-1234",
+        origin_secret="o" * 64,
         database_url="postgresql+asyncpg://user:pw@db.example.com/ct",
         cors_origins="https://cinetaste.vercel.app",
         public_app_url="https://cinetaste.vercel.app",

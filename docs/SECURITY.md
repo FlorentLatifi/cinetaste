@@ -109,9 +109,9 @@ Rotating one header per request gave a fresh budget every time. `client_ip` now
 returns the socket peer whenever the chain is shorter than configured, and
 rejects entries that are not addresses.
 
-That closes the short chain. It does **not** close a forged full-length chain
-from a caller that reaches the origin directly, and no amount of header parsing
-will — which is why there is a second limiter.
+That closes the short chain. A forged full-length chain from a caller that
+reaches the origin directly cannot be told apart by parsing headers, so such a
+caller is refused before any limit is counted (next section).
 
 **Per account** ([`core/throttle.py`](../backend/app/core/throttle.py)) —
 counts failed logins and reset requests against the email in the request.
@@ -122,6 +122,24 @@ keys, so no address reaches Redis or a log line.
 Both fail **closed** on credential routes: if the counter store is unreachable
 we cannot distinguish an attacker from a user, and an open login form is worse
 than a brief outage. Everything else fails open.
+
+## Only Vercel reaches the API
+
+The API's own host on Render is public. Vercel adds `X-Origin-Secret` to every
+request it forwards, through a `routes` rule in
+[`vercel.json`](../frontend/vercel.json), and overwrites any value a visitor
+sent. `OriginSecretMiddleware`
+([`core/middleware.py`](../backend/app/core/middleware.py)) answers 403 to a
+request without it, before the rate limiter, CORS and every route. The
+comparison is timing-safe, and a wrong value is logged as wrong without being
+written down.
+
+- `/api/v1/health` stays open, because Render's health check has nothing to
+  send. It returns the app's name and environment and touches no data.
+- Production does not start without `ORIGIN_SECRET`, so a lost variable is a
+  failed deploy and not an open door.
+- The value lives in Vercel and Render only. It must never get a `VITE_` name,
+  which would publish it in the JavaScript bundle.
 
 ## Authorization
 
@@ -192,6 +210,11 @@ key.
 
 Auth logging records user ids only — never an email, a token or a password.
 
+A caller may name its own request with `X-Request-ID`, and that value is logged.
+Only 8 to 64 letters, digits and dashes are accepted; anything else is replaced
+with a new id, so nobody can write extra fields into a log line
+([`core/middleware.py`](../backend/app/core/middleware.py)).
+
 ## Transport and headers
 
 The API sets `X-Content-Type-Options`, `X-Frame-Options: DENY`,
@@ -220,18 +243,18 @@ write to the repository.
 
 ## Known gaps
 
-Stated rather than hidden:
+Stated rather than hidden, and last reviewed on 2026-12-24:
 
-- **A forged full-length `X-Forwarded-For` still picks its own IP bucket** when
-  the caller reaches the origin directly. The per-account limiter is the real
-  control; closing this properly needs a shared secret injected by the edge,
-  which `vercel.json` rewrites cannot do (it needs Edge Middleware).
-  For the one expensive public route, `POST /guest/recommendations`, there is
-  now a backstop that does not depend on who the caller claims to be: a
-  process-wide cap on concurrent guest ranking (`GUEST_RANK_MAX_CONCURRENT`,
-  503 + `Retry-After` when saturated). It bounds the *cost* of a flood, not the
-  number of requests; the forged-bucket gap itself stays open. Numbers and
-  limits: [GUEST_PERFORMANCE.md](GUEST_PERFORMANCE.md).
+- **The per-IP limit does not count visitors.** Measured on the live site on
+  2026-12-24: 167 of 200 requests sent within 7 seconds from one computer
+  passed a limit of 30 a minute. `TRUSTED_PROXY_HOPS=2` assumes two proxies, but
+  the entry it reads belongs to a proxy, so one caller is spread over several
+  buckets and visitors share them. What holds meanwhile: the per-account limit
+  on login, sign-up mail and password reset, and the cap on concurrent guest
+  ranking (`GUEST_RANK_MAX_CONCURRENT`, 503 + `Retry-After` when saturated,
+  [GUEST_PERFORMANCE.md](GUEST_PERFORMANCE.md)). The access log's `forwarded=`
+  and `vercel_ip=` fields show which address to read instead. That address can
+  be believed now that only Vercel reaches the API.
 - **Backups sit with one GitHub account.** The weekly encrypted backup is an
   artifact of a private repository
   ([RUNBOOK §5](RUNBOOK.md#the-weekly-backup)), so only that account can
@@ -240,11 +263,16 @@ Stated rather than hidden:
   editing the workflow, so its two-factor sign-in matters. Until 2026-12-24
   these copies were artifacts of this public repository. They are deleted, but
   anyone may have kept one, protected by the passphrase of its day.
-- **Registration reveals whether an email is already in use** through its `409`.
-  Removing that oracle means making registration always return success and
-  moving the "this address is already registered" message into an email, which
-  needs verification to be mandatory first.
 - **No 2FA.** A single-factor account holding viewing history is a reasonable
   trade for a project of this size; it would not be for one holding payments.
-- **HSTS in production is unverified until deploy.** Confirm with
-  `curl -sI https://<api-host>/api/v1/health | grep -i strict-transport`.
+
+Closed since the list was written:
+
+- **A forged `X-Forwarded-For` sent straight to the API host**: refused with 403
+  ([above](#only-vercel-reaches-the-api)).
+- **Registration revealing whether an email is in use**: production requires a
+  confirmed address (`REQUIRE_EMAIL_VERIFICATION=true` since 2026-12-16), and
+  that sign-up answers the same for every address. The `409` remains only where
+  the flag is off.
+- **HSTS unverified in production**: both hosts sent
+  `Strict-Transport-Security` on 2026-12-24.
