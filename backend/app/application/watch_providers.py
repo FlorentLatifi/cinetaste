@@ -6,13 +6,16 @@ Missing TMDb key / network errors degrade to an empty payload (never 500 the SPA
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import re
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass, field
 from typing import Any
 from uuid import UUID
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
@@ -25,7 +28,11 @@ logger = logging.getLogger(__name__)
 
 _REGION_RE = re.compile(r"^[A-Z]{2}$")
 _PROVIDER_KINDS = ("flatrate", "free", "ads", "rent", "buy")
+_MEDIA_TYPES = ("movie", "tv")
 _LOGO_BASE = "https://image.tmdb.org/t/p/w92"
+# Uncached titles of one slate are asked for this many at a time: a slate is
+# ready in about a second without spending TMDb's whole rate limit on it.
+_BATCH_CONCURRENCY = 6
 
 
 @dataclass(frozen=True)
@@ -62,6 +69,35 @@ class WhereToWatchResult:
             "attribution": self.attribution,
             "source": self.source,
         }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any], *, region: str) -> WhereToWatchResult:
+        """Read back what ``to_dict`` stored in the cache."""
+        offers = {k: [ProviderOffer(**p) for p in data.get(k) or []] for k in _PROVIDER_KINDS}
+        return cls(
+            region=data.get("region", region),
+            link=data.get("link"),
+            **offers,
+            available=bool(data.get("available")),
+            attribution=data.get("attribution", "Streaming data by JustWatch via TMDb"),
+            source=data.get("source", "cache"),
+        )
+
+    def streaming(self) -> list[ProviderOffer]:
+        """Included in a subscription, or free: what "can I press play" means."""
+        return _distinct([*self.flatrate, *self.free, *self.ads])
+
+    def paid(self) -> list[ProviderOffer]:
+        """Rent or buy this one title."""
+        return _distinct([*self.rent, *self.buy])
+
+
+def _distinct(offers: Sequence[ProviderOffer]) -> list[ProviderOffer]:
+    """Each service once, where it first appears (Netflix can be subscription *and* ads)."""
+    first: dict[int, ProviderOffer] = {}
+    for offer in offers:
+        first.setdefault(offer.provider_id, offer)
+    return list(first.values())
 
 
 def normalize_region(region: str | None, default: str = "US") -> str:
@@ -166,57 +202,98 @@ class WatchProvidersService:
             raise NotFoundError("Title not found")
 
         reg = normalize_region(region, self._settings.watch_provider_region)
-        empty = WhereToWatchResult(region=reg, available=False)
-
-        if title.media_type not in {"movie", "tv"}:
-            return empty
-
-        cache_key = f"watch_providers:{title.media_type}:{title.external_tmdb_id}:{reg}"
-        cached = await self._cache_get(cache_key)
-        if cached:
-            try:
-                data = json.loads(cached)
-                return WhereToWatchResult(
-                    region=data.get("region", reg),
-                    link=data.get("link"),
-                    flatrate=[ProviderOffer(**p) for p in data.get("flatrate") or []],
-                    free=[ProviderOffer(**p) for p in data.get("free") or []],
-                    ads=[ProviderOffer(**p) for p in data.get("ads") or []],
-                    rent=[ProviderOffer(**p) for p in data.get("rent") or []],
-                    buy=[ProviderOffer(**p) for p in data.get("buy") or []],
-                    available=bool(data.get("available")),
-                    attribution=data.get(
-                        "attribution", "Streaming data by JustWatch via TMDb"
-                    ),
-                    source=data.get("source", "cache"),
-                )
-            except Exception:
-                logger.warning("watch_providers_cache_invalid key=%s", cache_key, exc_info=True)
-
-        if not self._settings.tmdb_api_key:
-            return empty
-
-        try:
+        found = await self._cached(title.media_type, title.external_tmdb_id, reg)
+        if found is None and title.media_type in _MEDIA_TYPES and self._settings.tmdb_api_key:
             tmdb = TmdbClient(self._settings)
             try:
-                payload = await tmdb.get_watch_providers(
-                    title.media_type, title.external_tmdb_id
-                )
+                found = await self._fetch(tmdb, title.media_type, title.external_tmdb_id, reg)
             finally:
                 await tmdb.aclose()
-        except Exception:
+        return found or WhereToWatchResult(region=reg, available=False)
+
+    async def for_titles(
+        self,
+        title_ids: Sequence[UUID],
+        *,
+        region: str | None = None,
+    ) -> tuple[str, dict[UUID, WhereToWatchResult]]:
+        """Availability for a whole slate in one request: ``(region, by title id)``.
+
+        A title TMDb could not answer for is left out, so the app can tell "not
+        available there" from "we don't know". Unknown ids are left out too.
+        """
+        reg = normalize_region(region, self._settings.watch_provider_region)
+        rows = (
+            await self._session.execute(
+                select(Title.id, Title.media_type, Title.external_tmdb_id).where(
+                    Title.id.in_(title_ids), Title.media_type.in_(_MEDIA_TYPES)
+                )
+            )
+        ).all()
+        # Nothing below touches the database. End the transaction now so a slate
+        # waiting on TMDb does not sit on one of the pool's few connections.
+        await self._session.commit()
+
+        results: dict[UUID, WhereToWatchResult] = {}
+        missing = []
+        for title_id, media_type, tmdb_id in rows:
+            cached = await self._cached(media_type, tmdb_id, reg)
+            if cached is not None:
+                results[title_id] = cached
+            else:
+                missing.append((title_id, media_type, tmdb_id))
+        if not missing or not self._settings.tmdb_api_key:
+            return reg, results
+
+        slots = asyncio.Semaphore(_BATCH_CONCURRENCY)
+        tmdb = TmdbClient(self._settings)
+
+        async def ask(title_id: UUID, media_type: str, tmdb_id: int) -> None:
+            async with slots:
+                found = await self._fetch(tmdb, media_type, tmdb_id, reg)
+            if found is not None:
+                results[title_id] = found
+
+        try:
+            await asyncio.gather(*(ask(*row) for row in missing))
+        finally:
+            await tmdb.aclose()
+        return reg, results
+
+    @staticmethod
+    def _cache_key(media_type: str, tmdb_id: int, region: str) -> str:
+        return f"watch_providers:{media_type}:{tmdb_id}:{region}"
+
+    async def _cached(
+        self, media_type: str, tmdb_id: int, region: str
+    ) -> WhereToWatchResult | None:
+        key = self._cache_key(media_type, tmdb_id, region)
+        cached = await self._cache_get(key)
+        if not cached:
+            return None
+        try:
+            return WhereToWatchResult.from_dict(json.loads(cached), region=region)
+        except Exception:  # noqa: BLE001 - a bad cache entry is a miss
+            logger.warning("watch_providers_cache_invalid key=%s", key, exc_info=True)
+            return None
+
+    async def _fetch(
+        self, tmdb: TmdbClient, media_type: str, tmdb_id: int, region: str
+    ) -> WhereToWatchResult | None:
+        """Ask TMDb and cache the answer; None when it could not be reached."""
+        try:
+            payload = await tmdb.get_watch_providers(media_type, tmdb_id)
+        except Exception:  # noqa: BLE001 - availability is never worth a 500
             logger.warning(
-                "watch_providers_tmdb_failed title_id=%s tmdb_id=%s",
-                title_id,
-                title.external_tmdb_id,
+                "watch_providers_tmdb_failed media_type=%s tmdb_id=%s",
+                media_type,
+                tmdb_id,
                 exc_info=True,
             )
-            return empty
-
-        result = parse_watch_providers_payload(payload, region=reg)
-        result.source = "tmdb"
+            return None
+        result = parse_watch_providers_payload(payload, region=region)
         await self._cache_set(
-            cache_key,
+            self._cache_key(media_type, tmdb_id, region),
             json.dumps(result.to_dict()),
             ex=self._settings.watch_provider_cache_ttl_seconds,
         )
