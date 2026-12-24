@@ -119,7 +119,8 @@ at phone size (375 x 812).
 **Wrong "war" reasons:** a keyword such as "drug war" or "gang war" counts as the
 war mood, so crime films are explained as "A war story" (*Scarface*, *Boyz n the
 Hood*) and *Your taste* can say "Moods: war" without a single war film rated.
-Seen on both accounts tested.
+Seen on both accounts tested. Fixed the same day (#107) and checked on the live
+site: neither film is called a war story any more.
 
 **Kosovo gap:** of 74 well-known films asked for on the live API, 2 had a service
 listed in Kosovo and 32 in Albania. The source barely covers Kosovo, but the page
