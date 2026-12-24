@@ -148,6 +148,12 @@ class Settings(BaseSettings):
     # hardcoded list would then reject every request with a 400.
     render_external_hostname: str = ""
 
+    # Shared with Vercel, which adds it to every request it forwards (the route in
+    # frontend/vercel.json). It is how the API tells the site's requests from ones
+    # sent straight to its own host. Two comma-separated values are accepted while
+    # one replaces the other. Empty = not checked (local development, tests).
+    origin_secret: str = ""
+
     # Reverse proxies in front of the API that append to X-Forwarded-For
     # (0 = ignore the header). Render alone: 1. Vercel rewrite → Render: 2.
     trusted_proxy_hops: int = Field(default=0, ge=0, le=5)
@@ -261,6 +267,10 @@ class Settings(BaseSettings):
             if implicit and implicit not in hosts:
                 hosts.append(implicit)
         return hosts
+
+    @property
+    def origin_secret_list(self) -> list[str]:
+        return [secret.strip() for secret in self.origin_secret.split(",") if secret.strip()]
 
     @property
     def is_production(self) -> bool:
