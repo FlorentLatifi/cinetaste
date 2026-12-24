@@ -158,8 +158,8 @@ jobs:
       # A catalog rebuilt in an empty database gets new title ids, and the films
       # the site shows while the API wakes up would then be unknown to it.
       - name: Check the site's starter films are still in the catalog
-        if: env.SKIP != '1' && vars.API_BASE_URL != ''
+        if: env.SKIP != '1' && vars.APP_BASE_URL != ''
         working-directory: frontend
         env:
-          API_BASE_URL: ${{ vars.API_BASE_URL }}
+          APP_BASE_URL: ${{ vars.APP_BASE_URL }}
         run: node scripts/snapshot-starter-deck.mjs --check

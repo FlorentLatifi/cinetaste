@@ -17,7 +17,7 @@ Copy `.env.example`:
 
 | Variable | Local | Production (Vercel) |
 |----------|-------|---------------------|
-| `VITE_API_BASE_URL` | `/api/v1` (proxy) | `https://<api-host>/api/v1` |
+| `VITE_API_BASE_URL` | `/api/v1` (proxy) | `/api/v1` (Vercel rewrite) |
 | `VITE_SENTRY_DSN` | optional | optional |
 
 See [`../docs/DEPLOY.md`](../docs/DEPLOY.md) and [`../docs/SOFT_LAUNCH_CHECKLIST.md`](../docs/SOFT_LAUNCH_CHECKLIST.md).

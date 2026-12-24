@@ -9,8 +9,11 @@ name: Uptime
 #
 # Set these repository variables to switch it on (Settings → Secrets and
 # variables → Actions → Variables):
-#   API_BASE_URL  e.g. https://cinetaste-api-eu.onrender.com
 #   APP_BASE_URL  e.g. https://cinetaste.vercel.app
+#   API_BASE_URL  e.g. https://cinetaste-api-eu.onrender.com (optional: only
+#                 asked for /health, to explain a failure)
+# Readiness is checked through the site, the way visitors reach the API: only
+# requests that Vercel forwards carry the origin secret (docs/SECURITY.md).
 # Until they exist every run skips and reports why, so this is quiet before the
 # first deploy instead of crying wolf.
 
@@ -34,14 +37,15 @@ jobs:
     steps:
       - name: Check the API is ready
         env:
+          APP_BASE_URL: ${{ vars.APP_BASE_URL }}
           API_BASE_URL: ${{ vars.API_BASE_URL }}
         run: |
-          if [ -z "$API_BASE_URL" ]; then
-            echo "API_BASE_URL is not set — nothing deployed yet, skipping."
+          if [ -z "$APP_BASE_URL" ]; then
+            echo "APP_BASE_URL is not set — nothing deployed yet, skipping."
             exit 0
           fi
 
-          url="${API_BASE_URL%/}/api/v1/ready"
+          url="${APP_BASE_URL%/}/api/v1/ready"
           # Generous timeouts on purpose: a free instance waking from sleep can
           # take the better part of a minute, and that is not an outage.
           body=$(curl -sS --max-time 90 --retry 2 --retry-delay 15 \
@@ -57,11 +61,15 @@ jobs:
 
           if [ "$code" != "200" ]; then
             # Whose failure is it? 503 is the API saying its database is gone.
-            # 502 is Render saying there is no API, and x-render-routing is its
-            # reason. The /health answer shows whether that has passed already.
-            echo "Render's reason: $(grep -i '^x-render-routing' headers.txt | tail -n1 || true)"
-            echo "/health now: $(curl -s --max-time 60 -o /dev/null -w '%{http_code}' "${API_BASE_URL%/}/api/v1/health" || true)"
-            echo "::error::Readiness returned $code (503: the database is unreachable; 502: Render has no running API)"
+            # 502 is Render saying there is no API (x-render-routing is its
+            # reason) or Vercel failing to reach it (x-vercel-error). /health on
+            # the API's own host shows whether that has passed already.
+            echo "Reason given: $(grep -iE '^(x-render-routing|x-vercel-error)' headers.txt || true)"
+            if [ -n "$API_BASE_URL" ]; then
+              echo "/health now: $(curl -s --max-time 60 -D health.txt -o /dev/null -w '%{http_code}' "${API_BASE_URL%/}/api/v1/health" || true)"
+              grep -i '^x-render-routing' health.txt || true
+            fi
+            echo "::error::Readiness returned $code (503: the database is unreachable; 502: no running API, or Vercel cannot reach it)"
             exit 1
           fi
 
