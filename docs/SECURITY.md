@@ -232,11 +232,14 @@ Stated rather than hidden:
   503 + `Retry-After` when saturated). It bounds the *cost* of a flood, not the
   number of requests; the forged-bucket gap itself stays open. Numbers and
   limits: [GUEST_PERFORMANCE.md](GUEST_PERFORMANCE.md).
-- **Database backups can be downloaded by anyone.** The weekly backup is a
-  GitHub Actions artifact, and this repository is public, so any signed-in
-  GitHub user can fetch it for 90 days. What protects it is AES-256 with
-  `BACKUP_PASSPHRASE` alone, and a copy taken today can be attacked for years.
-  Move backups to private storage before inviting real users.
+- **Backups sit with one GitHub account.** The weekly encrypted backup is an
+  artifact of a private repository
+  ([RUNBOOK §5](RUNBOOK.md#the-weekly-backup)), so only that account can
+  download it, and AES-256 with `BACKUP_PASSPHRASE` protects it after that.
+  Whoever takes over the account can read the backup workflow's secrets by
+  editing the workflow, so its two-factor sign-in matters. Until 2026-12-24
+  these copies were artifacts of this public repository; anyone may have kept
+  one, protected by the passphrase of its day.
 - **Registration reveals whether an email is already in use** through its `409`.
   Removing that oracle means making registration always return success and
   moving the "this address is already registered" message into an email, which
