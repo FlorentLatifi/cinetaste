@@ -17,6 +17,7 @@ from app.infrastructure.db.models.user import PasswordResetToken, User
 def _settings(**kwargs) -> Settings:
     base = dict(
         jwt_secret="unit-test-secret-key-at-least-32-chars!",
+        origin_secret="o" * 64,
         database_url="postgresql+asyncpg://u:p@localhost/db",
         redis_url="redis://localhost:6379/0",
         app_env="local",

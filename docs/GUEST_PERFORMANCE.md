@@ -131,8 +131,8 @@ Cost of the instrumentation: one `ContextVar` read per SQL statement and a few
   production to find out. A fix on that list is an infrastructure change
   (region, plan, database): **out of scope here, per the brief.**
 - **The cap is per process.** With N workers the ceiling is N x limit. Production runs one.
-- **The cap bounds cost, not request count.** A forged-`X-Forwarded-For` flood still gets
-  through the per-IP limiter; it now meets the cap instead of the database. Cards are not
+- **The cap bounds cost, not request count.** One computer still gets past the
+  per-IP limiter ([SECURITY.md](SECURITY.md#known-gaps)); it meets the cap instead of the database. Cards are not
   capped.
 - **`GET /guest/cards` cold misses** were a stampede: 40 simultaneous requests for an
   uncached deck ran the deck query 40 times (120 SQL statements, ~1.25 s median, locally).
