@@ -16,17 +16,19 @@ the guest rows of section 3 on 2026-12-24.
       the `DATABASE_URL` repository secret.
       *2026-12-11: `/api/v1/ready` reports `"database":"ok"`; the repository
       secret `DATABASE_URL` exists.*
-- [x] **Backups.** A `BACKUP_PASSPHRASE` repository secret of at least 20
-      characters (keep a copy in a password manager), then Actions → Backup
-      once.
-      *2026-12-23: a new passphrase is set and a manual run succeeded. The runs
-      on 12-19 and 12-20 had failed: the one set on 12-16 was under 20
-      characters. Backups up to 12-16 should need the passphrase from before
-      that, so keep it too.*
-- [ ] **Restore drill.** Restore one Backup artifact into a scratch database
-      and write the date in
-      [RUNBOOK.md](RUNBOOK.md#5-database-backup-and-restore). The only drill
-      recorded (2026-09-24) predates the move to Neon.
+- [x] **Backups.** In the private repository
+      [cinetaste-backups](https://github.com/FlorentLatifi/cinetaste-backups): the
+      secrets `DATABASE_URL` and `BACKUP_PASSPHRASE` (20 or more characters,
+      with a copy in a password manager), then Actions → Backup once.
+      *2026-12-24: both are set, the passphrase is new, and a manual run
+      succeeded.*
+- [x] **Restore drill.** The Backup workflow restores every copy it makes into
+      a scratch database and compares row counts with production
+      ([RUNBOOK.md](RUNBOOK.md#5-database-backup-and-restore)).
+      *2026-12-24: passed on Neon's data; `users`, `interaction_events` and
+      `titles` match.*
+- [ ] **No public backups left.** Delete the 12 `cinetaste-db-*` artifacts that
+      the old workflow left in this public repository.
 - [x] **Email.** Set `BREVO_API_KEY` and `EMAIL_FROM` on the API (Render's free
       plan blocks SMTP; see [DEPLOY.md](DEPLOY.md)). Check that
       *Forgot password* delivers a mail, **then** set
