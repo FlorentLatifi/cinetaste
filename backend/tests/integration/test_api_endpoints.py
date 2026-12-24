@@ -10,6 +10,7 @@ import pytest
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.infrastructure.db.models.catalog import Title
 from tests.integration.conftest import seed_catalog
 
 pytestmark = pytest.mark.integration
@@ -522,6 +523,42 @@ async def test_a_verification_link_works_once_even_when_opened_twice_at_once(
         )
     )
     assert sorted([first.status_code, second.status_code]) == [200, 400]
+
+
+async def test_search_leaves_out_titles_that_only_look_alike(
+    client: AsyncClient, db_session: AsyncSession, api_prefix: str
+) -> None:
+    names = [
+        "The Matrix",
+        "The Matrix Reloaded",
+        "The Man",
+        "The Mask",
+        "The Master",
+        "The Godfather",
+        "The Stepfather",
+        "Spider-Man",
+        "The Amazing Spider-Man",
+    ]
+    db_session.add_all(
+        Title(media_type="movie", name=name, original_name=name, external_tmdb_id=810_000 + i)
+        for i, name in enumerate(names)
+    )
+    await db_session.commit()
+    headers = _auth(await _register(client, api_prefix))
+
+    async def search(q: str) -> list[str]:
+        response = await client.get(
+            f"{api_prefix}/titles/search", params={"q": q}, headers=headers
+        )
+        assert response.status_code == 200
+        return [t["name"] for t in response.json()]
+
+    assert await search("the matrix") == ["The Matrix", "The Matrix Reloaded"]
+    assert await search("the godfather") == ["The Godfather"]
+    # Typos and missing punctuation still find the film.
+    assert (await search("the matirx"))[0] == "The Matrix"
+    assert (await search("godfater"))[0] == "The Godfather"
+    assert await search("spiderman") == ["Spider-Man", "The Amazing Spider-Man"]
 
 
 async def test_rating_from_search_completes_onboarding(
