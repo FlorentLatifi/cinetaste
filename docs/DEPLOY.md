@@ -261,6 +261,7 @@ VITE_SENTRY_DSN=…                    # frontend error tracking
 | `REDIS_URL` | empty on free tier | Cache and rate limits fall back to an in-process store; with one worker that is equivalent |
 | `RATE_LIMIT_ENABLED` | `true` | No longer needs Redis. Leaving it off means no brute-force protection on login |
 | `TRUSTED_PROXY_HOPS` | `2` behind Vercel → Render (`1` for Render alone) | Which `X-Forwarded-For` entry is trusted. Too low and every request shares one rate-limit bucket; ignoring it lets clients forge the header |
+| `ORIGIN_SECRET` | the same value as in Vercel | Tells requests that came through Vercel from ones sent straight to the API host. The second kind is logged as `origin_secret=missing` or `origin_secret=wrong`. Accepts two comma-separated values while one replaces the other |
 | `COOKIE_SAMESITE` | `lax` with the same-origin proxy | `none` only when the browser calls the API cross-site |
 | `PUBLIC_APP_URL` | your SPA origin (https) | Password-reset links point here |
 | `TASTE_HALF_LIFE_DAYS` | `365` (0 disables) | How fast old ratings fade |
