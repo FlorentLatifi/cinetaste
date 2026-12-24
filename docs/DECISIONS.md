@@ -31,8 +31,10 @@ variable's value and replaced the one the caller sent.
 * **Allowing only Vercel's addresses**: they are shared by every Vercel project.
 
 ### Status
-Active. The per-IP limit has a second fault that this does not fix: see
-[SECURITY.md](SECURITY.md#known-gaps).
+Active since 2026-12-24. It also settled whose address the per-IP limit counts:
+`X-Vercel-Forwarded-For`, which only Vercel can now send. Counting
+`X-Forwarded-For` entries had read a proxy's address, because the chain has four
+entries and not two, and it would break again if Render added a hop.
 
 ---
 

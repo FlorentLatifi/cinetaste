@@ -93,6 +93,12 @@ able to spend the login budget. The public `GET /where-to-watch` has the guest
 limit and a counter of its own, takes at most 20 titles, and answers from a
 cache where it can, because each title it does not know costs a TMDb request.
 
+The visitor's address comes from `X-Vercel-Forwarded-For`, which Vercel writes
+itself. It is believed only while `ORIGIN_SECRET` is set, because then nobody
+but Vercel gets this far ([next section](#only-vercel-reaches-the-api)).
+Otherwise, or if the header is missing, `client_ip` counts entries in
+`X-Forwarded-For`, as described here.
+
 Deriving the client IP behind a proxy is genuinely hard, and this is where the
 audit found its worst bug. Each proxy appends the address it received from, so
 the entry `TRUSTED_PROXY_HOPS` from the right is the one our outermost trusted
@@ -245,16 +251,6 @@ write to the repository.
 
 Stated rather than hidden, and last reviewed on 2026-12-24:
 
-- **The per-IP limit does not count visitors.** Measured on the live site on
-  2026-12-24: 167 of 200 requests sent within 7 seconds from one computer
-  passed a limit of 30 a minute. `TRUSTED_PROXY_HOPS=2` assumes two proxies, but
-  the entry it reads belongs to a proxy, so one caller is spread over several
-  buckets and visitors share them. What holds meanwhile: the per-account limit
-  on login, sign-up mail and password reset, and the cap on concurrent guest
-  ranking (`GUEST_RANK_MAX_CONCURRENT`, 503 + `Retry-After` when saturated,
-  [GUEST_PERFORMANCE.md](GUEST_PERFORMANCE.md)). The access log's `forwarded=`
-  and `vercel_ip=` fields show which address to read instead. That address can
-  be believed now that only Vercel reaches the API.
 - **Backups sit with one GitHub account.** The weekly encrypted backup is an
   artifact of a private repository
   ([RUNBOOK §5](RUNBOOK.md#the-weekly-backup)), so only that account can
@@ -270,6 +266,10 @@ Closed since the list was written:
 
 - **A forged `X-Forwarded-For` sent straight to the API host**: refused with 403
   ([above](#only-vercel-reaches-the-api)).
+- **The per-IP limit counting proxies instead of visitors**: on 2026-12-24, 167
+  of 200 requests sent within 7 seconds from one computer passed a limit of 30 a
+  minute. `TRUSTED_PROXY_HOPS=2` read the address of a proxy in a chain of four.
+  The limiter now reads the visitor from Vercel's own header.
 - **Registration revealing whether an email is in use**: production requires a
   confirmed address (`REQUIRE_EMAIL_VERIFICATION=true` since 2026-12-16), and
   that sign-up answers the same for every address. The `409` remains only where
