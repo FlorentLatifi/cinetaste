@@ -16,6 +16,7 @@ from uuid import UUID
 
 import numpy as np
 
+from app.recommendation import subtitles
 from app.recommendation.embeddings import sparse_channel_scores
 from app.recommendation.explanations import (
     Reason,
@@ -412,6 +413,7 @@ def annotate_discovery_reasons(
                     "vote_average": round(float(vote_average), 2),
                     "popularity": round(float(popularity), 2),
                 },
+                line=subtitles.hidden_gem(vote_average),
             )
         )
 
@@ -421,6 +423,7 @@ def annotate_discovery_reasons(
                 code="discovery",
                 message="A deliberate stretch beyond your usual picks",
                 evidence={"candidate": title_name, "slot": "exploration"},
+                line=subtitles.OUTSIDE_USUAL,
             )
         )
 
@@ -1269,6 +1272,8 @@ def select_slate(
     # Themes already named on earlier cards: after a few, later cards name a
     # different shared theme where they have one (wording only, not scores).
     cited_themes: Counter[str] = Counter()
+    # And no mood in the same words twice in a row (the card's subtitle).
+    cited_moods: Counter[str] = Counter()
     for i in final:
         title = pool[i]
         reasons: list[Reason] = []
@@ -1277,6 +1282,7 @@ def select_slate(
             overused = frozenset(k for k, c in cited_themes.items() if c >= THEME_REPEAT_LIMIT)
             reasons = build_reasons(
                 overused_keywords=overused,
+                mood_uses=cited_moods,
                 user_features=scoring_features,
                 explain_memory=memory,
                 title_name=title_name,
@@ -1294,6 +1300,8 @@ def select_slate(
             for reason in reasons:
                 if reason.code in {"because_you_liked", "similar_themes"}:
                     cited_themes.update(reason.evidence.get("keywords") or [])
+            if reasons and (mood := reasons[0].evidence.get("mood")):
+                cited_moods[mood] += 1
         results.append(
             RankedItem(
                 title_id=title.id,

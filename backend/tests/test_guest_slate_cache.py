@@ -118,8 +118,12 @@ def test_payload_is_compact_json() -> None:
     from app.recommendation.pipeline import RankedItem
 
     item = RankedItem(
-        title_id=A, score=0.25, reasons=[Reason(code="c", message="m", evidence={"big": "x" * 500})]
+        title_id=A,
+        score=0.25,
+        reasons=[Reason(code="c", message="m", line="L.", evidence={"big": "x" * 500})],
     )
     payload = RecommendationService.slate_payload([item])
-    assert payload == [{"title_id": str(A), "score": 0.25, "reasons": [{"code": "c", "message": "m"}]}]
+    assert payload == [
+        {"title_id": str(A), "score": 0.25, "reasons": [{"code": "c", "message": "m", "line": "L."}]}
+    ]
     assert "big" not in json.dumps(payload), "evidence is not stored"
