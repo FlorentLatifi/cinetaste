@@ -315,6 +315,7 @@ def test_engagement_markdown_shows_rates_with_intervals() -> None:
         until=datetime(2026, 12, 29, tzinfo=UTC),
         window_days=7,
         volume={"impressions": 50, "slates": 3, "users": 2},
+        accounts={"created": 4, "onboarded": 3, "unconfirmed": 1},
         tables={"by_position": [row]},
     )
     text = format_markdown(report)

@@ -1,4 +1,4 @@
-"""Online engagement with For You: action rate by slate position and reason code.
+"""Launch numbers: accounts, onboarding, and what people do with their picks.
 
     python -m app.scripts.engagement_report                       # last 28 days
     python -m app.scripts.engagement_report --since 2026-12-01 --window-days 7
@@ -9,8 +9,14 @@ measures what users did with what they were *shown*, from
 ``recommendation_impressions`` (written once per computed slate) and
 ``interaction_events``.
 
+Before that it counts accounts created in the period and how many of them
+finished onboarding, whenever they did. Guests are not in the database: visitors
+to ``/`` and ``/picks`` come from Vercel Web Analytics.
+
 Counting rules:
 
+* **Unconfirmed sign-ups** — addresses whose emailed link was not used. Expired
+  ones are deleted at the next sign-up, so this is a minimum.
 * **Unit** — a (user, title) pair, at its *first* impression in the period.
   A slate recomputed after a rating shows mostly the same titles again;
   counting every impression would inflate the denominator.
@@ -126,7 +132,17 @@ SELECT count(*) AS impressions,
 FROM recommendation_impressions
 WHERE created_at >= :since AND created_at < :until
 """,
+    "accounts": """
+SELECT count(*) AS created,
+       count(onboarding_completed_at) AS onboarded,
+       (SELECT count(*) FROM pending_registrations
+        WHERE created_at >= :since AND created_at < :until) AS unconfirmed
+FROM users
+WHERE created_at >= :since AND created_at < :until
+""",
 }
+# One row of counts each; every other query is a table of rates.
+_COUNT_QUERIES = frozenset({"volume", "accounts"})
 
 
 def wilson(successes: int, total: int, z: float = 1.96) -> tuple[float, float]:
@@ -146,6 +162,7 @@ class EngagementReport:
     until: datetime
     window_days: int
     volume: dict[str, int]
+    accounts: dict[str, int]
     tables: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
 
     def as_dict(self) -> dict[str, Any]:
@@ -154,6 +171,7 @@ class EngagementReport:
             "until": self.until.isoformat(),
             "window_days": self.window_days,
             "volume": self.volume,
+            "accounts": self.accounts,
             "tables": self.tables,
         }
 
@@ -167,12 +185,13 @@ async def collect(
 ) -> EngagementReport:
     """Run every query on ``conn`` (an AsyncConnection or AsyncSession)."""
     params = {"since": since, "until": until, "window_days": window_days, **event_classes()}
-    volume_row = (await conn.execute(text(QUERIES["volume"]), params)).mappings().one()
-    report = EngagementReport(
-        since=since, until=until, window_days=window_days, volume=dict(volume_row)
-    )
+    counts = {
+        name: dict((await conn.execute(text(QUERIES[name]), params)).mappings().one())
+        for name in _COUNT_QUERIES
+    }
+    report = EngagementReport(since=since, until=until, window_days=window_days, **counts)
     for name, sql in QUERIES.items():
-        if name == "volume":
+        if name in _COUNT_QUERIES:
             continue
         rows = (await conn.execute(text(sql), params)).mappings().all()
         report.tables[name] = [_with_rates(dict(row)) for row in rows]
@@ -188,10 +207,29 @@ def _with_rates(row: dict[str, Any]) -> dict[str, Any]:
     return row
 
 
+def _accounts_lines(accounts: dict[str, int]) -> list[str]:
+    created, onboarded = accounts["created"], accounts["onboarded"]
+    share = ""
+    if created:
+        low, high = wilson(onboarded, created)
+        share = f" ({onboarded / created:.0%}, {low:.0%}–{high:.0%})"
+    return [
+        "## Accounts",
+        "",
+        f"- Created: {created}",
+        f"- Finished onboarding: {onboarded}{share}",
+        f"- Signed up but not confirmed: at least {accounts['unconfirmed']}",
+    ]
+
+
 def format_markdown(report: EngagementReport) -> str:
     v = report.volume
     lines = [
-        f"# For You engagement {report.since:%Y-%m-%d} → {report.until:%Y-%m-%d}",
+        f"# Launch numbers {report.since:%Y-%m-%d} → {report.until:%Y-%m-%d}",
+        "",
+        *_accounts_lines(report.accounts),
+        "",
+        "## Picks",
         "",
         f"{v['impressions']} impressions in {v['slates']} slates for {v['users']} users; "
         f"actions counted within {report.window_days} days of a title's first impression.",
@@ -239,7 +277,7 @@ def _date(value: str) -> datetime:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="For You engagement by position and reason")
+    parser = argparse.ArgumentParser(description="Accounts, onboarding and engagement with picks")
     parser.add_argument("--since", type=_date, help=f"Start date (default: {DEFAULT_PERIOD_DAYS} days ago)")
     parser.add_argument("--until", type=_date, help="End date, exclusive (default: now)")
     parser.add_argument("--window-days", type=int, default=DEFAULT_WINDOW_DAYS)

@@ -9,8 +9,13 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.infrastructure.db.models.interaction import InteractionEvent, RecommendationImpression
-from app.infrastructure.db.models.user import User
-from app.scripts.engagement_report import collect, ensure_local_database, event_classes
+from app.infrastructure.db.models.user import PendingRegistration, User
+from app.scripts.engagement_report import (
+    collect,
+    ensure_local_database,
+    event_classes,
+    format_markdown,
+)
 from tests.integration.conftest import seed_catalog
 
 pytestmark = pytest.mark.integration
@@ -91,6 +96,49 @@ async def test_report_counts_first_impressions_and_explicit_actions(
     assert events == {"(no action)": 3, "watchlist": 1, "not_interested": 1}
     low, high = overall["acted_ci"]
     assert low < overall["acted_rate"] < high
+
+
+async def test_report_counts_accounts_and_onboarding(db_session: AsyncSession) -> None:
+    def account(created: datetime, onboarded: datetime | None = None) -> User:
+        return User(
+            id=uuid4(),
+            email=f"acc-{uuid4().hex[:8]}@example.com",
+            password_hash="x",
+            created_at=created,
+            onboarding_completed_at=onboarded,
+        )
+
+    db_session.add_all(
+        [
+            account(T0, onboarded=T0 + timedelta(minutes=5)),
+            account(T0 + timedelta(days=1), onboarded=T0 + timedelta(days=9)),  # late, but done
+            account(T0 + timedelta(days=2)),
+            account(T0 - timedelta(days=1), onboarded=T0),  # made before the launch
+            PendingRegistration(
+                email=f"pending-{uuid4().hex[:8]}@example.com",
+                password_hash="x",
+                token_hash=uuid4().hex,
+                expires_at=T0 + timedelta(days=2),
+                created_at=T0,
+            ),
+        ]
+    )
+    await db_session.flush()
+
+    report = await collect(db_session, since=T0, until=T0 + timedelta(days=7))
+
+    assert report.accounts == {"created": 3, "onboarded": 2, "unconfirmed": 1}
+    text = format_markdown(report)
+    assert "- Created: 3" in text
+    assert "- Finished onboarding: 2 (67%, " in text
+
+
+async def test_report_without_accounts_has_no_share(db_session: AsyncSession) -> None:
+    long_ago = datetime(2020, 1, 1, tzinfo=UTC)
+
+    report = await collect(db_session, since=long_ago, until=long_ago + timedelta(days=1))
+
+    assert "- Finished onboarding: 0\n" in format_markdown(report)
 
 
 def test_event_classes_follow_the_signal_policies() -> None:
