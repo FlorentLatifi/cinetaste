@@ -423,7 +423,7 @@ def annotate_discovery_reasons(
                 code="discovery",
                 message="A deliberate stretch beyond your usual picks",
                 evidence={"candidate": title_name, "slot": "exploration"},
-                line=subtitles.OUTSIDE_USUAL,
+                line=subtitles.outside_usual(),
             )
         )
 
