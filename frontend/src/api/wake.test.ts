@@ -90,6 +90,23 @@ describe("wakeApi", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it("counts the API as awake once /health answers, not when the host says 502", async () => {
+    // A page load of its own: the flag lives as long as the module.
+    vi.resetModules();
+    const { apiHasAnswered } = await import("./client");
+    const { wakeApi: wake } = await import("./wake");
+    stubFetch(() => Promise.resolve(new Response("", { status: 502 })));
+    visit("/");
+    wake();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(apiHasAnswered()).toBe(false);
+
+    stubFetch();
+    visit("/");
+    wake();
+    await vi.waitFor(() => expect(apiHasAnswered()).toBe(true));
+  });
+
   it("swallows a failed request instead of surfacing an error", async () => {
     stubFetch(() => Promise.reject(new TypeError("Failed to fetch")));
     visit("/");

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { installApiMock } from "./helpers/mockApi";
+import { installApiMock, mockDeck } from "./helpers/mockApi";
 
 /**
  * The first page a visitor opens starts waking the sleeping API with one
@@ -70,15 +70,65 @@ test("A sleeping API does not hold up the first films", async ({ page }) => {
   expect(new Set(names).size).toBe(36);
 });
 
-test("Waiting for picks from a sleeping API says why", async ({ page }) => {
-  await installApiMock(page, { signedOut: true });
-  await sleepingGuestApi(page);
-  await page.goto("/");
-
+/** Tap the first three films and ask for picks. */
+async function tapThree(page: Page) {
   const films = page.getByRole("list", { name: "Films to rate" }).getByRole("button");
   await expect(films.first()).toBeVisible();
   for (let i = 0; i < 3; i++) await films.nth(i).click();
   await page.getByRole("button", { name: "Show my picks" }).click();
+}
+
+test("A sleeping API does not hold up the first picks, and its own join them", async ({ page }) => {
+  await installApiMock(page, { signedOut: true });
+  await page.route("**/api/v1/guest/cards**", () => undefined);
+  let wakeUp = () => {};
+  const awake = new Promise<void>((resolve) => (wakeUp = resolve));
+  await page.route("**/api/v1/guest/recommendations", async (route) => {
+    await awake;
+    await route.fallback();
+  });
+  await page.goto("/");
+  await tapThree(page);
+
+  await expect(page.getByRole("heading", { name: "Picks for tonight" })).toBeVisible({
+    timeout: 5_000,
+  });
+  const picks = page.getByRole("list").getByRole("listitem").filter({ has: page.locator(".pick-title") });
+  await expect(picks).toHaveCount(10);
+  const before = await page.locator(".pick-title").allTextContents();
+  // Each one says why, though no server was asked.
+  for (const line of await page.locator(".pick .frame-line").allTextContents()) {
+    expect(line.trim()).not.toBe("");
+  }
+
+  // Answered before the server is up: it stays answered.
+  await page.getByRole("button", { name: `Not for me — ${before[0]}` }).click();
+  await expect(picks).toHaveCount(9);
+  wakeUp();
+
+  await expect(picks).toHaveCount(11);
+  const after = await page.locator(".pick-title").allTextContents();
+  expect(after).toEqual([...before.slice(1), "Mock Discovery", "Mock Gem"]);
+});
+
+test("Waiting for picks from a sleeping API says why", async ({ page }) => {
+  // Films the copy knows nothing about: only the server can answer.
+  await page.addInitScript(
+    ([draft]) => window.localStorage.setItem("cinetaste.guestDraft.v1", draft),
+    [
+      JSON.stringify({
+        savedAt: Date.now(),
+        saved: [],
+        reactions: mockDeck.slice(0, 3).map(({ id }) => ({ title_id: id, action: "rate_4" })),
+        films: Object.fromEntries(
+          mockDeck.slice(0, 3).map(({ id, name }) => [id, { name, poster_path: null }]),
+        ),
+      }),
+    ],
+  );
+  await installApiMock(page, { signedOut: true });
+  await sleepingGuestApi(page);
+  await page.goto("/picks");
 
   await expect(page.getByRole("heading", { name: "Finding picks for you" })).toBeAttached();
   await expect(page.getByText(/^Finding films for someone who loves/)).toBeVisible();

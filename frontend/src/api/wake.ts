@@ -1,4 +1,4 @@
-import { API_BASE } from "./client";
+import { API_BASE, noteApiAnswered } from "./client";
 
 /**
  * Start waking the API the moment a visitor arrives where they will need it.
@@ -36,7 +36,10 @@ export function wakeApi(): void {
   if (!WAKE_PATHS.has(window.location.pathname)) return;
   if (alreadySent()) return;
   markSent();
-  void fetch(`${API_BASE}/health`, { credentials: "omit", cache: "no-store" }).catch(
+  void fetch(`${API_BASE}/health`, { credentials: "omit", cache: "no-store" }).then(
+    (response) => {
+      if (response.ok) noteApiAnswered();
+    },
     () => undefined,
   );
 }

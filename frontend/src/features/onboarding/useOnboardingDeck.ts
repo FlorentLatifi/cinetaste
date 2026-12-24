@@ -11,6 +11,7 @@ import {
   type FilmLabel,
 } from "../guest/guestDraft";
 import { getStarterCards } from "../guest/starterDeck";
+import { loadStarterPicks } from "../guest/starterPicks";
 import {
   BATCH_SIZE,
   GUEST_MIN_POSITIVE,
@@ -134,6 +135,8 @@ export function useOnboardingDeck(mode: DeckMode = "account") {
   const rate = useCallback(
     (film: Pick<Title, "id" | "name" | "poster_path">, action: OnboardingAction) => {
       setError(null);
+      // On its way before the third tap, so the picks are there to show.
+      if (guest) void loadStarterPicks();
       const label = { [film.id]: { name: film.name, poster_path: film.poster_path } };
       setFilms((prev) => ({ ...prev, ...label }));
       setReactions((prev) => {
