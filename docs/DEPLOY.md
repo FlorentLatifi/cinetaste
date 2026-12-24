@@ -274,7 +274,7 @@ openssl rand -hex 32
 | `APP_ENV` | `production` | Validated against a fixed list; anything else (a typo, `prod-eu`) used to silently disable production safety checks |
 | `REDIS_URL` | empty on free tier | Cache and rate limits fall back to an in-process store; with one worker that is equivalent |
 | `RATE_LIMIT_ENABLED` | `true` | No longer needs Redis. Leaving it off means no brute-force protection on login |
-| `TRUSTED_PROXY_HOPS` | `2` behind Vercel → Render (`1` for Render alone) | Which `X-Forwarded-For` entry is trusted. Too low and every request shares one rate-limit bucket; ignoring it lets clients forge the header |
+| `TRUSTED_PROXY_HOPS` | `4` behind Vercel → Render | Which `X-Forwarded-For` entry, counted from the right, is the visitor. A fallback: with `ORIGIN_SECRET` set, the visitor comes from Vercel's `X-Vercel-Forwarded-For`. The access log's `forwarded=` is the number to use |
 | `ORIGIN_SECRET` | the same value as in Vercel | Requests sent straight to the API host get a 403; only `/health` is open to them. Production does not start without it. Accepts two comma-separated values while one replaces the other ([RUNBOOK §6](RUNBOOK.md#6-a-secret-leaked)) |
 | `COOKIE_SAMESITE` | `lax` with the same-origin proxy | `none` only when the browser calls the API cross-site |
 | `PUBLIC_APP_URL` | your SPA origin (https) | Password-reset links point here |

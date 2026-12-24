@@ -64,9 +64,9 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
             response.status_code,
             duration_ms,
             request_id,
-            # How long the proxy chain really is, never the addresses in it: the
-            # per-IP limit counts proxies instead of visitors on the live site
-            # (docs/SECURITY.md, Known gaps), and this says what it should read.
+            # What visitor_ip has to work with, never the addresses themselves: the
+            # length of the proxy chain, and whether Vercel named the visitor. The
+            # limit once counted proxies instead, and nothing in the log showed it.
             sum(1 for hop in request.headers.get("x-forwarded-for", "").split(",") if hop.strip()),
             "yes" if "x-vercel-forwarded-for" in request.headers else "no",
         )
@@ -204,6 +204,22 @@ def client_ip(request: Request, *, trusted_proxy_hops: int = 0) -> str:
     return _parsed_ip(hops[-trusted_proxy_hops]) or peer
 
 
+def visitor_ip(request: Request, settings: Settings) -> str:
+    """Whose rate limit a request counts against.
+
+    Vercel names the visitor in X-Vercel-Forwarded-For. That holds however many
+    proxies the host puts behind Vercel, where counting X-Forwarded-For entries
+    breaks as soon as the number changes. The header is only worth believing when
+    OriginSecretMiddleware has refused everyone but Vercel; without a secret a
+    caller could write it, so then only the counted chain is used.
+    """
+    if settings.origin_secret_list:
+        visitor = _parsed_ip(request.headers.get("x-vercel-forwarded-for", ""))
+        if visitor:
+            return visitor
+    return client_ip(request, trusted_proxy_hops=settings.trusted_proxy_hops)
+
+
 class RateLimitMiddleware(BaseHTTPMiddleware):
     """Fixed-window rate limiting per client IP and route family.
 
@@ -262,7 +278,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         if path.endswith("/health") or path.endswith("/ready"):
             return await call_next(request)
 
-        ip = client_ip(request, trusted_proxy_hops=self._settings.trusted_proxy_hops)
+        ip = visitor_ip(request, self._settings)
         # Bucket by route family, not full path+query, to limit cardinality.
         max_requests, window, family = self._limits_for(path)
         bucket = f"rl:{ip}:{family}:{window}"
