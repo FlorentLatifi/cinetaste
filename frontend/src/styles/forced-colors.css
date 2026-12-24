@@ -1,0 +1,61 @@
+/* Windows High Contrast and the like: the system picks every colour, so what
+   was said with a background has to be said with a border. */
+
+@media (forced-colors: active) {
+  .btn,
+  .filter,
+  .rate-btn,
+  .tile-rate,
+  .picks-thumb,
+  .toast,
+  .dock,
+  .topbar,
+  .tabs {
+    border: 1px solid ButtonText;
+  }
+
+  .btn.primary,
+  .filter[aria-pressed="true"],
+  .rate-btn[aria-pressed="true"],
+  .tile-rate[aria-pressed="true"],
+  .picks-thumb.is-current {
+    border-color: Highlight;
+    outline: 2px solid Highlight;
+    outline-offset: -4px;
+  }
+
+  .tab[aria-current="page"],
+  .topbar-link[aria-current="page"] {
+    border-bottom: 3px solid Highlight;
+  }
+
+  .tile.is-chosen .tile-poster {
+    outline-color: Highlight;
+  }
+
+  .tile-mark {
+    border: 1px solid Highlight;
+    background: Canvas;
+    color: Highlight;
+  }
+
+  .strength-bar {
+    border: 1px solid CanvasText;
+  }
+
+  .strength-bar > span {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+
+  .btn.is-on::before {
+    forced-color-adjust: none;
+    background: ButtonText;
+  }
+
+  .brand-mark-line,
+  .nav-icon,
+  .rating-icon {
+    stroke: currentColor;
+  }
+}

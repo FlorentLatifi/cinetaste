@@ -1,0 +1,186 @@
+/* A still with its line, and the posters. */
+
+.frame {
+  background: var(--film);
+  color: var(--subtitle);
+}
+
+.frame-picture {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--film);
+}
+
+.frame-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A poster standing in for a still: faces are in its upper half. */
+.frame-picture .frame-poster {
+  object-position: 50% 22%;
+}
+
+.frame-title-card {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem 2rem;
+}
+
+.frame-title-card::before {
+  content: attr(data-name);
+  color: var(--film-ink);
+  font-size: 1.75rem;
+  font-stretch: var(--narrow);
+  font-weight: var(--heavy);
+  line-height: 1.1;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Two lines of room whether it needs them or not, so the pictures and the
+   films below them don't jump from one reason to the next. */
+.frame-line {
+  display: grid;
+  place-items: center;
+  min-height: 4.625rem;
+  padding: 0.625rem 1.25rem 0.875rem;
+  color: var(--subtitle);
+  font-size: var(--large);
+  font-stretch: 100%;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.frame-line > span {
+  max-width: 36ch;
+  text-wrap: balance;
+}
+
+.frame-line > span > span {
+  display: inline-block;
+  text-wrap: balance;
+}
+
+@media (max-width: 47.99rem) {
+  .frame-line.is-long {
+    padding-block: 0.375rem 0.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.3;
+  }
+
+  .frame-line.is-long > span {
+    max-width: 44ch;
+  }
+}
+
+.rating-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+}
+
+.poster {
+  container-type: inline-size;
+  position: relative;
+  display: block;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--sunk);
+}
+
+.poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.poster-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0.5rem;
+  background: var(--film);
+}
+
+.poster-fallback::before {
+  content: attr(data-name);
+  max-width: 100%;
+  color: var(--film-ink);
+  font-size: clamp(0.75rem, 14cqi, 1.375rem);
+  font-stretch: var(--narrow);
+  font-weight: var(--heavy);
+  line-height: 1.1;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.film-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
+  gap: 1.5rem 0.75rem;
+}
+
+@media (min-width: 48rem) {
+  .film-grid {
+    grid-template-columns: repeat(auto-fill, minmax(8.75rem, 1fr));
+    gap: 2rem 1.25rem;
+  }
+}
+
+.film {
+  display: grid;
+  justify-items: start;
+  gap: 0.125rem;
+}
+
+.film > .poster,
+.film-link {
+  width: 100%;
+}
+
+.film-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.film-link:hover .film-name {
+  text-decoration: underline;
+}
+
+.film-name {
+  margin-top: 0.5rem;
+  font-size: 1rem;
+  line-height: 1.2;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.film-year,
+.film-answer {
+  color: var(--soft);
+  font-size: var(--small);
+}
+
+.film-answer strong {
+  color: var(--ink);
+  font-weight: 620;
+}
+
+.film > .btn {
+  margin-top: 0.5rem;
+}
+
+.film > .text-button {
+  font-size: var(--small);
+}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { RecommendationItem } from "../api/titles";
 import { POST_WATCH_RATINGS } from "../features/taste/ratingScale";
 import type { FeedbackAction } from "./ActionToast";
+import { RatingIcon } from "./RatingIcon";
 
 type Props = {
   item: RecommendationItem;
@@ -43,24 +44,24 @@ export function PickActions({
 
   if (open) {
     return (
-      <div className="pick-rate" role="group" aria-label={`Rate ${name}`}>
-        <div className="pick-rate-head">
-          <p className="pick-rate-prompt">How was it?</p>
-          <button type="button" className="ob-back" onClick={() => setOpen(false)}>
-            ← Back
+      <div className="rate" role="group" aria-label={`Rate ${name}`}>
+        <div className="rate-head">
+          <p>How was it?</p>
+          <button type="button" className="text-button" onClick={() => setOpen(false)}>
+            Back
           </button>
         </div>
-        <div className="pick-rate-grid">
+        <div className="rate-row">
           {POST_WATCH_RATINGS.map((option, i) => (
             <button
               key={option.event}
               ref={i === 0 ? firstRating : undefined}
               type="button"
-              className={`pick-rate-btn ${option.className}`}
+              className="rate-btn"
               aria-label={`${option.label} — ${name}`}
               onClick={() => onAct(item, option.event)}
             >
-              <span aria-hidden="true">{option.emoji}</span>
+              <RatingIcon event={option.event} />
               <span>{option.label}</span>
             </button>
           ))}
@@ -70,20 +71,20 @@ export function PickActions({
   }
 
   return (
-    <div className="pick-choice" role="group" aria-label={`Actions for ${name}`}>
+    <div className="choice" role="group" aria-label={`Actions for ${name}`}>
       <button
         type="button"
-        className="pick-btn pick-btn-primary"
+        className="btn primary choice-want"
         aria-label={`Want to watch — ${name}`}
         aria-keyshortcuts={shortcuts ? "w" : undefined}
         onClick={() => onAct(item, "watchlist")}
       >
-        <span aria-hidden="true">＋</span> Want to watch
+        Want to watch
       </button>
       <button
         ref={seenButton}
         type="button"
-        className="pick-btn"
+        className="btn"
         aria-label={`Seen it — rate ${name}`}
         aria-keyshortcuts={shortcuts ? "s" : undefined}
         aria-expanded={false}
@@ -93,7 +94,7 @@ export function PickActions({
       </button>
       <button
         type="button"
-        className="pick-btn pick-btn-quiet"
+        className="btn"
         aria-label={`Not for me — ${name}`}
         aria-keyshortcuts={shortcuts ? "n" : undefined}
         onClick={() => onAct(item, "not_interested")}

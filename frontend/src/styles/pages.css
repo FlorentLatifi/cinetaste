@@ -1,0 +1,123 @@
+/* One-column pages: sign-in, the emails' pages, the policies, start-up, 404. */
+
+.auth,
+.legal {
+  width: 100%;
+  margin-inline: auto;
+  padding: 2rem var(--gutter) 0;
+}
+
+.auth {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+  max-width: calc(26rem + 2 * var(--gutter));
+}
+
+.auth > .btn,
+.auth > .auth-actions {
+  justify-self: start;
+}
+
+.auth-intro {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.auth-carried {
+  padding-left: 0.875rem;
+  border-left: 3px solid var(--good);
+  font-weight: 560;
+}
+
+.legal {
+  max-width: calc(var(--column) + 2 * var(--gutter));
+}
+
+.legal > h2 {
+  margin-top: 2.25rem;
+  font-size: var(--h3);
+}
+
+.legal > p,
+.legal > ul,
+.legal > dl {
+  margin-top: 0.75rem;
+}
+
+.legal > .lead {
+  margin-top: 1rem;
+  font-size: var(--large);
+}
+
+.legal > .note {
+  margin-top: 2.5rem;
+}
+
+.legal dl {
+  display: grid;
+  gap: 1rem;
+}
+
+.legal dt {
+  font-weight: 620;
+}
+
+.legal ul {
+  display: grid;
+  gap: 0.5rem;
+  padding-left: 1.25rem;
+  list-style-type: disc;
+}
+
+.legal code {
+  font: inherit;
+  font-weight: 620;
+}
+
+.boot {
+  display: grid;
+  align-content: start;
+  width: 100%;
+  background: var(--film);
+}
+
+div.boot {
+  align-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.boot .frame-picture {
+  max-height: 34vh;
+}
+
+.boot h1.frame-line {
+  min-height: 0;
+  font-size: 1.5rem;
+}
+
+.boot-more {
+  --focus: #a7b0ff;
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  padding: 0.5rem var(--gutter) 3.5rem;
+  color: var(--film-soft);
+  text-align: center;
+}
+
+.boot-more a:not(.btn) {
+  color: #a7b0ff;
+}
+
+.boot-actions {
+  justify-content: center;
+}
+
+@media (min-width: 60rem) {
+  .auth,
+  .legal {
+    padding-top: 3.5rem;
+  }
+}

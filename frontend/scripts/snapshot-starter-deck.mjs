@@ -1,5 +1,5 @@
-// Refresh src/features/guest/starterDeck.json, the films /try and the landing
-// page show while the API is still waking up (see starterDeck.ts).
+// Refresh src/features/guest/starterDeck.json, the films the front page shows
+// while the API is still waking up (see starterDeck.ts).
 //
 //   node scripts/snapshot-starter-deck.mjs            write a new snapshot
 //   node scripts/snapshot-starter-deck.mjs --check    fail if the live catalog no longer has these ids

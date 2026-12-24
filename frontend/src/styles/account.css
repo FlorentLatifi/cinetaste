@@ -1,0 +1,82 @@
+/* The account page: who you are, then one row per subject. */
+
+.you {
+  width: 100%;
+  max-width: calc(var(--wide) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: 1.75rem var(--gutter) 0;
+}
+
+.you-head {
+  display: grid;
+  gap: 0.25rem;
+  padding-bottom: 2rem;
+}
+
+.you-head > h1 {
+  overflow-wrap: anywhere;
+}
+
+.you-head > p {
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+
+.you-head-actions,
+.you-actions,
+.auth-actions,
+.boot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.you-head-actions {
+  margin-top: 1rem;
+}
+
+.you-section {
+  display: grid;
+  gap: 1rem;
+  padding-block: 2rem;
+  border-top: 1px solid var(--line);
+}
+
+.you-content {
+  display: grid;
+  gap: 1rem;
+  max-width: var(--column);
+}
+
+.you-content > h3 {
+  margin-top: 0.5rem;
+}
+
+.you-file {
+  display: grid;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.you-preview {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+@media (min-width: 60rem) {
+  .you {
+    padding-top: 2.5rem;
+  }
+
+  .you-section {
+    grid-template-columns: 1fr 2.4fr;
+    gap: 2rem;
+  }
+
+  .fields {
+    grid-template-columns: 1fr 1fr;
+  }
+}

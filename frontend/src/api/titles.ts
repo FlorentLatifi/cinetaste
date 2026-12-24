@@ -68,6 +68,8 @@ export type RecommendationItem = {
   title: Title;
   score: number;
   reasons: Reason[];
+  /** The first reason in one or two short sentences, for under the still. */
+  subtitle?: string;
 };
 
 /** Onboarding / interaction actions that move (or don't move) taste. */

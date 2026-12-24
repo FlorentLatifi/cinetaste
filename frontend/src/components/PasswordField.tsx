@@ -1,5 +1,5 @@
-import { useId, useState, type ChangeEvent } from "react";
-import { evaluatePassword } from "../lib/passwordStrength";
+import { useId, useState } from "react";
+import { evaluatePassword, passwordAdvice } from "../lib/passwordStrength";
 
 type Props = {
   label: string;
@@ -8,7 +8,7 @@ type Props = {
   autoComplete: string;
   required?: boolean;
   minLength?: number;
-  /** Show strength meter + checklist (register / reset). */
+  /** Say how strong it is while it is typed (sign-up and reset). */
   showStrength?: boolean;
   disabled?: boolean;
   name?: string;
@@ -28,18 +28,12 @@ export function PasswordField({
   const [visible, setVisible] = useState(false);
   const inputId = useId();
   const strengthId = useId();
-  const strength = showStrength ? evaluatePassword(value) : null;
-
-  function handleChange(e: ChangeEvent<HTMLInputElement>) {
-    onChange(e.target.value);
-  }
+  const strength = showStrength && value ? evaluatePassword(value) : null;
 
   return (
-    <div className="password-field">
-      <label className="password-field-label" htmlFor={inputId}>
-        {label}
-      </label>
-      <div className="password-field-control">
+    <div className="password">
+      <label htmlFor={inputId}>{label}</label>
+      <div className="password-box">
         <input
           id={inputId}
           name={name}
@@ -48,13 +42,13 @@ export function PasswordField({
           required={required}
           minLength={minLength}
           value={value}
-          onChange={handleChange}
+          onChange={(e) => onChange(e.target.value)}
           disabled={disabled}
-          aria-describedby={showStrength && value ? strengthId : undefined}
+          aria-describedby={strength ? strengthId : undefined}
         />
         <button
           type="button"
-          className="password-toggle"
+          className="password-show"
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? "Hide password" : "Show password"}
           aria-pressed={visible}
@@ -63,36 +57,14 @@ export function PasswordField({
           {visible ? "Hide" : "Show"}
         </button>
       </div>
-
-      {showStrength && value.length > 0 && strength && (
-        <div id={strengthId} className="password-strength" aria-live="polite">
-          <div className="password-strength-top">
-            <span className="password-strength-label">
-              Strength:{" "}
-              <strong data-score={strength.score}>{strength.label}</strong>
-            </span>
-            <div
-              className="password-strength-bar"
-              role="meter"
-              aria-valuemin={0}
-              aria-valuemax={4}
-              aria-valuenow={strength.score}
-              aria-label="Password strength"
-            >
-              <span
-                className="password-strength-fill"
-                data-score={strength.score}
-                style={{ width: `${(strength.score / 4) * 100}%` }}
-              />
-            </div>
-          </div>
-          <ul className="password-strength-checks">
-            {strength.checks.map((c) => (
-              <li key={c.id} data-met={c.met ? "true" : "false"}>
-                <span aria-hidden="true">{c.met ? "✓" : "○"}</span> {c.label}
-              </li>
-            ))}
-          </ul>
+      {strength && (
+        <div id={strengthId} className="strength" aria-live="polite">
+          <span className="strength-bar" data-score={strength.score} aria-hidden="true">
+            <span style={{ width: `${(strength.score / 4) * 100}%` }} />
+          </span>
+          <p>
+            {strength.label}. {passwordAdvice(strength)}
+          </p>
         </div>
       )}
     </div>

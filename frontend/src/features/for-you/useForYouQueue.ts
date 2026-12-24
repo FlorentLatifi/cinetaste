@@ -5,7 +5,7 @@ import { getForYou, interact } from "../../api/titles";
 import type { RecommendationItem } from "../../api/titles";
 import {
   ACTION_TOAST_MS,
-  FEEDBACK_ACTION_LABELS,
+  toastMessage,
   type FeedbackAction,
 } from "../../components/ActionToast";
 import { useAuth } from "../auth/AuthContext";
@@ -26,7 +26,7 @@ export type ForYouUndoToast = {
 const LEAVE_MS = 180;
 
 /**
- * For You slate state: load, act on any card optimistically, undo.
+ * The signed-in picks: load, act on any of them optimistically, undo.
  * Keeps HomePage presentational.
  */
 export function useForYouQueue() {
@@ -53,7 +53,7 @@ export function useForYouQueue() {
 
   // Rating enough titles from search or a title page finishes onboarding on
   // the server, but the user object here was loaded at sign-in. Look once
-  // before showing "Train your taste" to someone who already did.
+  // before asking for films again from someone who already did.
   const recheckedOnboarding = useRef(false);
   useEffect(() => {
     if (!needsOnboarding || !accessToken || recheckedOnboarding.current) return;
@@ -87,7 +87,7 @@ export function useForYouQueue() {
           setError(
             err instanceof ApiError
               ? err.message
-              : "Could not load recommendations",
+              : "The picks didn't arrive. Try again.",
           );
         }
       } finally {
@@ -154,7 +154,7 @@ export function useForYouQueue() {
         (err: unknown) => {
           restore(item, index);
           dismissToast();
-          setError(err instanceof ApiError ? err.message : "Action failed");
+          setError(err instanceof ApiError ? err.message : "That didn't save. Try again.");
           return false;
         },
       );
@@ -162,7 +162,7 @@ export function useForYouQueue() {
       showUndoToast({
         item,
         action: event,
-        message: `${FEEDBACK_ACTION_LABELS[event]} · ${item.title.name}`,
+        message: toastMessage(event, item.title.name),
         index,
       });
 
@@ -191,7 +191,7 @@ export function useForYouQueue() {
       restore(item, index);
       dismissToast();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not undo");
+      setError(err instanceof ApiError ? err.message : "Undo didn't work. Try again.");
     } finally {
       setUndoBusy(false);
     }
