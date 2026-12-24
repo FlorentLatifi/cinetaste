@@ -68,7 +68,7 @@ A box is ticked only with evidence, and the evidence is dated. Last check:
 - [x] **Visitor counts.** Vercel Web Analytics on (Hobby: 50,000 events a
       month, 30 days of history, no charge; collection pauses at the cap).
       Guests store nothing server-side, so this is the only count of how many
-      people open `/` and `/try`. Export what you need within 30 days.
+      people open `/` and `/picks`. Export what you need within 30 days.
       *2026-12-11: enabled in the Vercel project.*
 - [x] **TMDb logo** at `frontend/public/tmdb.svg`. The required wording is
       already in the footer; the mark appears once the file exists.
@@ -92,26 +92,26 @@ A box is ticked only with evidence, and the evidence is dated. Last check:
 
 | Step | Expect |
 |------|--------|
-| Open `/` in a private window | Landing with the poster wall, instantly (no spinner even if the API sleeps) |
-| *Try it now* → rate 3 posters → *Show my picks* | A row of explained picks; *Want to watch* counts up |
-| *Keep my picks* → sign up | "Check your inbox" (with verification on); the link asks for the password and continues to onboarding with the guest answers carried over |
-| Finish onboarding | For You: swipeable picks, at most 3 labelled "Hidden gem" and none of them a famous film; no more than 2 picks by one director (S2) or 1 from one franchise in 20. Measured offline in [EVALUATION.md](EVALUATION.md#before-and-after-director-and-franchise-caps-catalog-percentile-gems) |
-| Open a pick | Detail shows *Want to watch / Seen it / Not for me*; after saving, a reload still says "In your watchlist" |
+| Open `/` in a private window | A still with "What are we watching tonight?" and films to tap, at once (no spinner even if the API sleeps) |
+| Tap 3 films → *Show my picks* | One pick at a time: still, reason and buttons visible without scrolling; *Want to watch* counts "1 saved" |
+| Look at a pick | It says which service has the film in your country, or asks for the country; Kosovo and Albania are in the list |
+| *Create a free account* | "Check your inbox" (with verification on); the link asks for the password and continues to rating films, with the three answers carried over |
+| Rate six films | *Tonight*: picks to go through, at most 3 "little known" and none of them a famous film; no more than 2 by one director (S2) or 1 from one franchise in 20. Measured offline in [EVALUATION.md](EVALUATION.md#before-and-after-director-and-franchise-caps-catalog-percentile-gems) |
+| Open a pick | The film's page keeps the reason and shows *Want to watch / Seen it / Not for me*; after saving, a reload still says it is on your watchlist |
 | Watchlist, History, Search | Saved titles listed; history shows the ratings; search finds by title |
-| Sign out | Back to the landing page |
+| Sign out | Back to the front page |
 | Forgot password | Mail arrives; reset works; old sessions are signed out |
-| Account → Delete | Landing page confirms the deletion; signing in again fails |
+| *You* → Delete | The front page confirms the deletion; signing in again fails |
 | Unknown URL | Real 404 page |
 | Share the site link in a chat | Preview card with the CineTaste image |
 
-**2026-12-11, automated at iPhone 13 size against the live site:** the guest
-rows passed (landing, *Try it now* → three ratings → *Show my picks* → picks
-with reasons, *Want to watch* counted "1 saved", *Keep my picks* shown), and an
-unknown URL shows the 404 page. The share-image file answers, but a real chat
-preview was not tried. The only console errors were the expected 401s from
-`/auth/refresh` for a visitor who is not signed in. Still to do by hand: every
-row from *Keep my picks → sign up* on, because each one needs a real account
-and a real mailbox.
+**2026-12-24, the new screens, on a local stack** (the real API and database
+with 76 films, phone size): every row up to and including *Open a pick* passed,
+without e-mail confirmation and without a TMDb key, so where to watch only
+showed its "didn't load" state. **Repeat the whole table on the live site after
+the deploy.** The last live pass was 2026-12-11, on the old screens: the guest
+rows and the 404 page. A real chat preview was never tried, and every row from
+*Create a free account* on needs a real account and mailbox.
 
 ## 4. Automated gates
 
@@ -122,5 +122,5 @@ build, and the Playwright suite including axe accessibility checks.
 ## 5. Done when
 
 Someone who has never heard of it can open the link on a phone, get picks
-without signing up, create an account, and come back the next day to a
-For You that remembers them — without anyone on call — and `/ready` stays green.
+without signing up, create an account, and come back the next day to picks
+that remember them, without anyone on call, and `/ready` stays green.

@@ -237,10 +237,12 @@ write the date here:
   fast instead of queueing. Raise `DB_POOL_SIZE` only while
   `WEB_CONCURRENCY * (DB_POOL_SIZE + DB_MAX_OVERFLOW)` stays under the host's
   connection limit (~97 on Render free).
-- **TMDb rate limit.** Only `/titles/{id}/where-to-watch` calls TMDb from a
-  request, and it caches per title and region for 12 hours. If it is still
-  being hit hard, raise `WATCH_PROVIDER_CACHE_TTL_SECONDS`; the endpoint soft-
-  fails to `available: false` rather than erroring.
+- **TMDb rate limit.** Requests reach TMDb for three things: where to watch
+  (`/where-to-watch` for a row of picks, at most 20 titles and six at a time, and
+  `/titles/{id}/where-to-watch` for one film), the wider search, and adding a
+  title. Where to watch is cached per title and region for 12 hours; if it is
+  still being hit hard, raise `WATCH_PROVIDER_CACHE_TTL_SECONDS`. When TMDb does
+  not answer, nothing errors: the page says the list didn't load.
 - **One user hammering the API.** 120 requests a minute per IP, separate
   budgets for login and password reset, plus a per-account limit that a forged
   `X-Forwarded-For` cannot escape. See [SECURITY.md](SECURITY.md).

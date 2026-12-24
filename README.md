@@ -1,14 +1,17 @@
 # CineTaste
 
-A movie and TV recommender that learns what you like and **explains every pick**
-in a sentence you can check.
+Tap three films you love and get picks for tonight, **each with its reason
+written under it like a subtitle**, in words you can check.
 
-> "Because you rated *The Shawshank Redemption* highly (same director — Frank Darabont)"
+> Because you loved Parasite.
+> Same director, Bong Joon Ho.
+
+Live at **https://cinetaste-rho.vercel.app**. No account needed to try it.
 
 Not a TMDb browser with a search box: a taste profile that updates on every
-rating, ranks a catalog against it, keeps the slate varied, and says why.
+rating, ranks a catalog against it, keeps the picks varied, and says why.
 
-![For You: one poster, the reasons behind it, and the four-step rating scale](docs/screenshots/03-for-you.png)
+![A pick: a still from the film with the reason as its subtitle, and three buttons](docs/screenshots/02-picks.png)
 
 ---
 
@@ -23,13 +26,14 @@ rating, ranks a catalog against it, keeps the slate varied, and says why.
 
 | | |
 |---|---|
-| **Low-friction onboarding** | Rate a curated deck of recognisable titles on a four-step scale (Didn't like it · It was ok · Really liked it · Loved it). A poster you leave alone counts as "haven't seen it" and costs nothing. |
+| **Picks before an account** | The front page is a set of films to tap. Three are enough for a first evening's picks, and they come with you if you sign up. |
+| **Low-friction onboarding** | With an account, rate six films you've seen on a four-step scale (Didn't like it · It was ok · Really liked it · Loved it). A poster you leave alone counts as "haven't seen it" and costs nothing. |
 | **A taste profile, not a genre checkbox** | Every rating moves weights over genres, keywords, directors, writers, cast, tone, decade, language and country. |
-| **Explained recommendations** | Every card carries reasons built from real evidence — a shared director, shared themes, a tone you keep rating highly. Nothing that is true of most films, and nothing said twice. |
+| **Explained recommendations** | Every pick says why in at most two short sentences built from real evidence: a shared director, a shared theme, a mood you keep liking. Nothing that is true of most films, nothing said twice, and nothing that gives an ending away. |
 | **Sensible picks** | A sequel waits until you have seen the films before it, children's films wait until you like one, and each of your most loved films gets a pick of its own where the catalog has a match. |
 | **Discovery on purpose** | Diversity control, per-genre, per-director and per-franchise caps, language and TV caps sized to your own mix, exploration slots and hidden gems (well-rated titles less known than most of the catalog). |
-| **You can inspect and undo it** | The Taste tab in Account shows the signals learned, History lists every action, Undo reverses one, and the taste snapshot exports as JSON. |
-| **Where to watch** | Streaming, rent and buy options per region (TMDb/JustWatch). |
+| **You can inspect and undo it** | *You* shows what the app has worked out (only what at least two films support), History lists every action, Undo reverses one, and your taste downloads as a file. |
+| **Where to watch** | Every pick says which service has it in your country, with or without an account (TMDB/JustWatch). |
 
 ## How the recommender works
 
@@ -118,16 +122,18 @@ What the evaluation changed or found:
 
 ## Screenshots
 
-| Onboarding | Title detail |
+| Front page | Rating films |
 |---|---|
-| ![Onboarding deck](docs/screenshots/02-onboarding.png) | ![Title detail](docs/screenshots/04-title-detail.png) |
+| ![The front page: films to tap, and the question of the evening](docs/screenshots/01-front-page.png) | ![Rating films you've seen on a four-step scale](docs/screenshots/03-rating.png) |
 
-| Taste profile | Dark theme |
+| A film | Your taste |
 |---|---|
-| ![Learned taste signals](docs/screenshots/05-taste-profile.png) | ![For You in dark theme](docs/screenshots/06-for-you-dark.png) |
+| ![A film's page, with the reason it was picked](docs/screenshots/04-film.png) | ![What the app has worked out about your taste](docs/screenshots/05-taste.png) |
+
+<img src="docs/screenshots/06-phone-dark.png" width="260" alt="A pick on a phone in dark colours: still, reason and buttons without scrolling">
 
 Captured from a running stack by `frontend/scripts/capture-screenshots.mjs`
-(it registers, onboards and rates through the real API).
+(it chooses films as a guest, registers and rates through the real API).
 
 ## Run it locally
 
@@ -157,7 +163,7 @@ cd frontend && npm install && npm run dev     # http://localhost:5173
 
 - API http://localhost:8000 · docs http://localhost:8000/docs
 - Health `/api/v1/health` · readiness `/api/v1/ready`
-- Register → rate the onboarding deck → For You
+- Tap three films → your picks → create an account
 
 Deployment (Render + Vercel, free tiers): [docs/DEPLOY.md](docs/DEPLOY.md).
 
@@ -188,7 +194,7 @@ without Redis at all.
 
 ## API
 
-28 endpoints under `/api/v1`. Access tokens are short-lived JWTs held in memory;
+34 endpoints under `/api/v1`. Access tokens are short-lived JWTs held in memory;
 the rotating refresh token lives in an httpOnly cookie scoped to `/auth`.
 The threat model and the controls behind these routes are written up in
 [docs/SECURITY.md](docs/SECURITY.md); what to do when something breaks is in
@@ -197,19 +203,21 @@ The threat model and the controls behind these routes are written up in
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/health` · `/ready` | Liveness; readiness (database required, cache reported) |
-| POST | `/auth/register` · `/auth/login` | Create a session |
+| POST | `/auth/register` · `/auth/confirm-registration` · `/auth/login` | Create an account (verify-first when switched on) or a session |
 | POST | `/auth/refresh` · `/auth/logout` | Rotate / end a session |
 | POST | `/auth/forgot-password` · `/auth/reset-password` | One-time reset tokens |
 | POST | `/auth/verify-email` · `/auth/resend-verification` | One-time email-ownership tokens |
 | GET | `/me` · `/me/taste` · `/me/history` | Account, learned taste, activity (keyset paginated) |
 | GET/POST/DELETE | `/me/taste/export` · `/me/taste/import` | Portable taste snapshot |
 | DELETE | `/me` | Delete the account and its data |
+| GET/POST | `/guest/cards` · `/guest/recommendations` | Films to tap and picks without an account; nothing is stored |
 | GET/POST | `/onboarding/cards` · `/onboarding/complete` | Cold-start deck and gate |
-| GET | `/recommendations/for-you` | Ranked slate with reasons |
+| GET | `/recommendations/for-you` | Ranked slate with reasons, each also worded as a film subtitle |
 | GET | `/titles/search` · `/titles/{id}` · `/titles/{id}/similar` | Catalog (fuzzy search via pg_trgm) |
 | GET | `/titles/external-search` | TMDb movies & TV for titles the catalog lacks (needs `TMDB_API_KEY`) |
 | POST | `/titles/import` | Add a TMDb title to the catalog so it can be rated (30 per user per hour) |
-| GET | `/titles/{id}/where-to-watch` | Streaming availability by region |
+| GET | `/where-to-watch` | Where up to 20 titles can be watched in one country; public |
+| GET | `/titles/{id}/where-to-watch` | Every service that has one title, by country |
 | POST | `/titles/{id}/interactions` | Record a rating / save / undo; six ratings (two positive) also complete onboarding |
 | GET | `/watchlist` · `/catalog/status` | Saved titles; catalog readiness |
 
@@ -218,11 +226,11 @@ Errors share one shape: `{code, message, request_id}` (validation adds `errors[]
 ## Testing
 
 ```bash
-cd backend && pytest -m "not integration"   # 489 unit tests
+cd backend && pytest -m "not integration"   # 565 unit tests
 docker compose up -d db                      # integration needs Postgres
-INTEGRATION_REQUIRED=1 pytest -m integration # 94 API + DB tests, run the migrations
-cd frontend && npm test                     # 122 unit tests (vitest)
-cd frontend && npx playwright test           # 69 e2e + axe accessibility tests
+INTEGRATION_REQUIRED=1 pytest -m integration # 121 API + DB tests, run the migrations
+cd frontend && npm test                     # 228 unit tests (vitest)
+cd frontend && npx playwright test           # 112 e2e + axe accessibility tests
 ```
 
 Integration tests build the schema with `alembic upgrade head` (migrations are

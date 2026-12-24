@@ -89,7 +89,9 @@ Two independent limiters, because neither is sufficient alone.
 **Per IP** ([`core/middleware.py`](../backend/app/core/middleware.py)) — fixed
 window, separate budgets for login, password reset, other auth routes, and the
 rest of the API. Families do not share a counter: refresh traffic must not be
-able to spend the login budget.
+able to spend the login budget. The public `GET /where-to-watch` has the guest
+limit and a counter of its own, takes at most 20 titles, and answers from a
+cache where it can, because each title it does not know costs a TMDb request.
 
 Deriving the client IP behind a proxy is genuinely hard, and this is where the
 audit found its worst bug. Each proxy appends the address it received from, so
@@ -230,6 +232,11 @@ Stated rather than hidden:
   503 + `Retry-After` when saturated). It bounds the *cost* of a flood, not the
   number of requests; the forged-bucket gap itself stays open. Numbers and
   limits: [GUEST_PERFORMANCE.md](GUEST_PERFORMANCE.md).
+- **Database backups can be downloaded by anyone.** The weekly backup is a
+  GitHub Actions artifact, and this repository is public, so any signed-in
+  GitHub user can fetch it for 90 days. What protects it is AES-256 with
+  `BACKUP_PASSPHRASE` alone, and a copy taken today can be attacked for years.
+  Move backups to private storage before inviting real users.
 - **Registration reveals whether an email is already in use** through its `409`.
   Removing that oracle means making registration always return success and
   moving the "this address is already registered" message into an email, which

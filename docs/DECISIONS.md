@@ -4,6 +4,65 @@ Lightweight ADR-style log. Newest first.
 
 ---
 
+## 2026-12-24 — The reason is the film's subtitle, and the front page is the films
+
+### Decision
+* **One pick at a time.** A pick is a still from the film with its reason under
+  it, set as a subtitle: at most two short sentences, written for that place
+  (`recommendation/subtitles.py`). The same black bar speaks for the app
+  everywhere else: the question on the front page, waiting, errors.
+* **The front page is the films.** Tap three, get picks at `/picks`, no account.
+  `/try` redirects there.
+* **Where to watch on every pick**, guests included: one public request for the
+  whole row, for the country the browser's time zone and languages suggest. When
+  they don't settle it, the page asks. A failed lookup is "didn't load", never
+  "on no service".
+* **The taste page claims only patterns.** A genre, director or theme is listed
+  when at least two rated films share it (`recommendation/recurring.py`), and
+  what is true of most films, such as English, is left out.
+* **No spoilers.** TMDb tags such as "twist ending" and "split personality"
+  appear in no reason and on no film page.
+
+### Rationale
+The reason is what this product adds to a list of films, and on a phone both it
+and the buttons were below the fold. The look (cream background, serif headlines,
+three numbered cards) could have belonged to any site. *Where to watch* offered 11
+countries, not Kosovo or Albania, and started on the United States for everyone.
+The taste page opened with "English, United States, 2010s" and named actors on the
+strength of one film.
+
+### Rejected alternatives
+* **Posters with a list of reasons beside them** — the same information, but the
+  reason stays a footnote, and a phone has no room beside a poster.
+* **Finding the country from the IP address** — it would tell a third party who
+  visits, for something the browser mostly knows and a person can choose once.
+* **One availability request per card** — twenty requests for one page.
+* **An Albanian version now** — titles, plots and reasons would stay English, so
+  it would be half a translation. It is an open decision in
+  [PRODUCT.md](PRODUCT.md#open-product-decisions-need-founder-input-soon).
+
+### Status
+Active once deployed. The API and the site can go live in either order.
+
+---
+
+## 2026-12-24 — No title is kept longer than TMDb allows
+
+### Decision
+Every title records the day its data was fetched (`extra.tmdb_fetched_on`), and
+each catalog run fetches again whatever is older than 150 days.
+
+### Rationale
+TMDb's API terms allow caching for six months at most. Titles that only a
+discovery pass had found were never fetched again once stored, so a film that
+dropped off every list kept its first copy for good.
+
+### Status
+Active with the next Catalog run in `popular` mode. No stored title has a date
+yet, so that run fetches the whole catalog once.
+
+---
+
 ## 2026-12-23 — Titles keyed by media type and TMDb id; earlier films of a franchise
 
 ### Decision

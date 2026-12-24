@@ -43,7 +43,7 @@ Generic platforms optimize for watch-time and licensing. We optimize for **taste
 ## Core product loop
 
 ```
-Onboard (swipe / starter packs)
+Tap a few films (no account)
     → Build Taste Profile
     → Personalized + diversified slate
     → Show human reasons
@@ -64,8 +64,8 @@ If this loop is weak, no amount of pages will save the product.
 |------|------------|---------------------|
 | Auth | Email/password + secure JWT (access + refresh) | Private profiles & history |
 | Catalog | Movies + TV basics (title, poster, year, genres, overview, key cast/crew) | Something to recommend from |
-| Guest mode | Rate 3 cards at `/try`, get an explained slate; nothing stored server-side, answers carried into sign-up | Value before commitment: no account wall in front of the first pick |
-| Onboarding | Swipe-style like/dislike on ~12–20 curated cards + optional starter moods | Preference data without search |
+| Guest mode | Tap 3 films on the front page, get explained picks; nothing stored server-side, answers carried into sign-up | Value before commitment: no account wall in front of the first pick |
+| Onboarding | Rate 6 films from a curated deck, all visible at once | Preference data without search |
 | Taste profile | Weighted signals: genres, keywords, people (cast/crew), year/runtime buckets, popularity preference | System “understands me” |
 | Home feed | “For you” slate (e.g. 20 items) with diversity + light exploration | Instant value |
 | Explanations | 1–3 short reasons per item | Trust |
@@ -98,8 +98,8 @@ These are valuable later; they do not prove product-market fit faster than the c
 
 | Metric | MVP target (directional) |
 |--------|---------------------------|
-| **Guest → account** | Share of `/try` sessions that reach results and then register (the saved-picks count is the hook) |
-| **Onboarding completion** | ≥ 70% of signups finish swipe set |
+| **Guest → account** | Share of `/picks` visitors who then register (what they saved is the hook) |
+| **Onboarding completion** | ≥ 70% of signups rate six films |
 | **Time-to-first-save/like post-onboarding** | < 60s median |
 | **Feedback rate** | ≥ 30% of shown cards get an action in session |
 | **D7 return** | Track; aim to improve week-over-week |
@@ -180,7 +180,7 @@ If it doesn’t improve the loop or remove friction, defer.
 |----------|------|-----|
 | Letterboxd | Social + logging | Taste engine first; social later if ever |
 | Netflix row | Opaque + popularity | Explainable + discovery-weighted |
-| JustWatch | “Where to watch” | “What you’ll love” (where-to-watch is Phase later) |
+| JustWatch | “Where to watch” | “What you’ll love”, with where to watch it on every pick |
 | TMDb wrappers | Browse catalog | **Taste profile product** |
 
 ---
@@ -190,8 +190,9 @@ If it doesn’t improve the loop or remove friction, defer.
 1. **Brand name** — CineTaste is placeholder.
 2. **Movies only first vs Movies+TV day one** — recommendation: both in schema, TV in UI if ingest cost is low; else movies-first UI.
 3. **Auth providers** — email first; Google OAuth after MVP if signup friction shows up.
-4. **Where-to-watch** — shipped on title detail via TMDb/JustWatch (region selector; not deep-link into every app).
-5. **Primary market language** — English catalog UX first unless you specify otherwise.
+4. **Where-to-watch** — shipped on every pick and on the film's page, for guests too, via TMDb/JustWatch (no deep link into each app).
+5. **Primary market language** — the interface is English only. The first people invited read Albanian, so an Albanian version is the next open question.
+6. **Data licence** — TMDb's API is free for non-commercial use, and its terms exclude use in connection with machine learning or AI applications. The ranking here is not trained on their data, but that reading is ours: ask TMDb for written permission before growing beyond invited people, and get a commercial licence before earning anything.
 
 ---
 
