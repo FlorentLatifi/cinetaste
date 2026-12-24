@@ -4,6 +4,49 @@ Lightweight ADR-style log. Newest first.
 
 ---
 
+## 2026-12-24 — Where the source barely covers a country, an empty answer is "no reliable list"
+
+### Decision
+Eight countries are listed in `features/watch/region.ts` as thinly covered:
+Azerbaijan, Burkina Faso, Congo-Kinshasa, Cuba, Guadeloupe, Kosovo, Malawi and
+Papua New Guinea. There, a film with no service listed says "No reliable list for
+Kosovo" instead of "Not on any service in Kosovo". A listed service still shows,
+and every other country keeps the plain answer.
+
+### Rationale
+Unknown must never read as "nowhere". Measured on the live API on 2026-12-24: 8
+well-known films in each of the 140 countries (20 in the first ten), then 40 in
+those where half or fewer had a service.
+
+| Country | Films with any service, of 40 |
+|---|---|
+| Kosovo, Guadeloupe | 0 |
+| Burkina Faso, Cuba | 2 |
+| Congo-Kinshasa, Malawi | 3 |
+| Azerbaijan, Papua New Guinea | 5 |
+| Chad, the next one up | 8 |
+| Angola, Madagascar, Mali | 9 |
+| Montenegro | 18 |
+| North Macedonia | 22 |
+| Albania, Serbia | 23 |
+
+The line is drawn at 15%, in the gap between 5 and 8. Being on the list by mistake
+costs little: the sentence claims less, and no service is hidden.
+
+### Rejected alternatives
+* **"No data at all for this country"** — misses Kosovo, where a few films do have
+  a service (2 of 74 in an earlier check).
+* **Measuring coverage while the app runs** — a job, a table and a threshold to
+  keep, for a list that fits on one line.
+* **The softer sentence everywhere** — less useful in Germany or Albania, where
+  the list is full enough for "not on any service" to mean something.
+
+### Status
+Active once deployed. The list is a snapshot: measure again if JustWatch adds one
+of these countries.
+
+---
+
 ## 2026-12-24 — The reason is the film's subtitle, and the front page is the films
 
 ### Decision
