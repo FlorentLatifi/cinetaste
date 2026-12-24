@@ -4,14 +4,14 @@ Three layers, each answering a different question.
 
 | Layer | Count | Question | Needs |
 |---|---|---|---|
-| Unit — backend (`backend/tests/*.py`) | 532 | Is the logic right? | nothing |
-| Unit — frontend (`frontend/src/**/*.test.ts`) | 164 | Do the pure functions hold? | nothing |
-| Integration (`backend/tests/integration/`) | 113 | Do the API, migrations and database agree? | Postgres + pgvector |
-| End-to-end (`frontend/e2e/`) | 79 | Does the app work in a browser, accessibly? | built SPA |
+| Unit — backend (`backend/tests/*.py`) | 565 | Is the logic right? | nothing |
+| Unit — frontend (`frontend/src/**/*.test.ts`) | 228 | Do the pure functions hold? | nothing |
+| Integration (`backend/tests/integration/`) | 121 | Do the API, migrations and database agree? | Postgres + pgvector |
+| End-to-end (`frontend/e2e/`) | 112 | Does the app work in a browser, accessibly, and fit a phone? | built SPA |
 
 ## Coverage
 
-Backend 90% (89.8% in a full run, unit + integration), gated in CI two ways: `--cov-fail-under=80` on the total, and
+Backend 91% (90.7% in a full run, unit + integration), gated in CI two ways: `--cov-fail-under=80` on the total, and
 `backend/tools/coverage_gate.py` on each package, because a total is easy to
 hold up with well-covered trivia while ranking and taste quietly rot.
 
@@ -25,7 +25,7 @@ Frontend unit coverage is scoped to the pure-logic modules (`vite.config.ts`),
 since components and pages are the e2e suite's job and blending the two would
 make one number mean neither. It is gated too: `npm run test:coverage` runs in
 CI with thresholds of 95% statements, 92% branches, 95% functions and 95% lines
-(98.5% statements in a full run).
+(98.1% statements in a full run).
 
 ## The test database
 
@@ -94,13 +94,16 @@ uses; a re-implementation would measure the re-implementation.
 | Signal policy, tiers, decay, undo | `test_taste_signals.py`, `test_recommender_invariants.py` |
 | Profile building, ranking, diversity, explanations | `test_recommender_invariants.py`, `test_recommendation_pipeline.py`, `test_explanations.py` |
 | What a person notices: franchise order, children's films, loved films, honest reasons | `test_better_picks.py`, `test_story_cache.py`, `integration/test_franchise_order.py` |
+| The reason as a subtitle, and what the taste page may claim | `test_subtitles.py`, `test_taste_summary.py` |
+| Where to watch: one title, a whole slate, unknown is not "nowhere" | `test_watch_providers.py`, `integration/test_availability.py`, `frontend/e2e/layout.spec.ts` |
+| What a phone shows without scrolling, and what may never cover what | `frontend/e2e/layout.spec.ts` |
 | Features and content vectors | `test_embeddings_and_rank.py` |
 | Metrics and evaluation | `test_metrics_and_evaluation.py` |
 | Auth, reset tokens, refresh families | `test_auth_account.py`, `test_refresh_families.py`, `test_security.py` |
 | Config safety, cookies, rate-limit IPs, cache store | `test_config_production.py`, `test_cookies.py`, `test_middleware_and_ready.py` |
 | TMDb retries | `test_tmdb_client.py` |
 | Every API endpoint | `integration/test_api_endpoints.py` |
-| Ingestion (failures, TV creators, idempotency, earlier films of a franchise) | `integration/test_catalog_ingest.py`, `test_catalog_discovery.py` |
+| Ingestion (failures, TV creators, idempotency, earlier films of a franchise, nothing older than TMDb allows) | `integration/test_catalog_ingest.py`, `test_catalog_discovery.py` |
 | A film and a series with one TMDb number, and its migration | `integration/test_shared_tmdb_ids.py`, `integration/test_catalog_ingest.py` |
 | Full user journey | `integration/test_api_flow.py`, `frontend/e2e/interactions.spec.ts` |
 
