@@ -1,6 +1,4 @@
-import { Link } from "react-router-dom";
-import { ContrastToggle } from "../components/ContrastToggle";
-import { CONTACT_EMAIL, ISSUES_URL } from "../lib/contact";
+import { ContactLink, LegalLayout } from "../components/LegalLayout";
 
 /**
  * Written from what the code actually stores, not from a template. Every list
@@ -12,185 +10,129 @@ import { CONTACT_EMAIL, ISSUES_URL } from "../lib/contact";
  */
 export function PrivacyPage() {
   return (
-    <div className="legal-page">
-      <header className="legal-head">
-        <Link className="brand-back" to="/">
-          CineTaste
-        </Link>
-        <ContrastToggle compact />
-      </header>
+    <LegalLayout title="Privacy" updated="23 December 2026">
+      <p className="lead">
+        CineTaste needs to know which films you like, and an email address if you want an account.
+        It keeps that and little else, and none of it is sold or used for advertising.
+      </p>
 
-      <main className="legal-body" id="main-content">
-        <h1>Privacy</h1>
-        <p className="lede">
-          CineTaste is a personal project that recommends films and television. It
-          keeps the minimum it needs to do that, and nothing it does not.
-        </p>
+      <h2>Without an account</h2>
+      <p>
+        The films you tap stay in this browser, for up to seven days, so they can move into an
+        account if you create one. To choose your picks they are sent to our server, which ranks
+        films against them and doesn&rsquo;t store who asked. The picks themselves are kept for
+        five minutes so that a reload is quick. Clearing this site&rsquo;s data in your browser
+        removes everything.
+      </p>
 
-        <h2>What is stored</h2>
-        <dl className="legal-list">
-          <dt>Your account</dt>
-          <dd>
-            Email address, a bcrypt hash of your password (never the password
-            itself), an optional display name, and whether you have confirmed the
-            address.
-          </dd>
+      <h2>With an account</h2>
+      <dl>
+        <dt>Who you are</dt>
+        <dd>
+          Your email address, whether you confirmed it, the name you gave if you gave one, and a
+          bcrypt hash of your password. Never the password itself.
+        </dd>
 
-          <dt>What you tell the recommender</dt>
-          <dd>
-            Every rating, watchlist save, “not interested” and undo, with the
-            title and the time. This log is append-only — undo records a new
-            event rather than erasing the old one — because the taste profile is
-            rebuilt from it.
-          </dd>
+        <dt>What you told us about films</dt>
+        <dd>
+          Every rating, every film you saved or turned down, and every time you took one back, with
+          the time. Taking something back adds a line rather than erasing one, because your taste
+          is worked out from the whole list.
+        </dd>
 
-          <dt>Your taste profile</dt>
-          <dd>
-            Derived from the above: a list of weighted signals (genres, people,
-            keywords, eras) and a numeric vector. It can be rebuilt from your
-            history at any time.
-          </dd>
+        <dt>Your taste</dt>
+        <dd>
+          Worked out from that list: the genres, people, themes and years you keep liking, and a
+          set of numbers that stands for them.
+        </dd>
 
-          <dt>What you were shown</dt>
-          <dd>
-            Which titles appeared in each For You slate, in what position, with
-            what score and which explanation codes. This exists to measure
-            whether the recommendations are any good.
-          </dd>
+        <dt>What you were shown</dt>
+        <dd>
+          Which films were in your picks, in which order and with which kind of reason. We use it
+          to measure whether the picks are any good.
+        </dd>
 
-          <dt>Unfinished sign-ups</dt>
-          <dd>
-            When this server requires a confirmed email, signing up stores the
-            address, a hash of the password and the display name until the
-            confirmation link is used or expires (48 hours). No account exists
-            until then.
-          </dd>
+        <dt>Links and sessions</dt>
+        <dd>
+          Sign-in sessions and the links we email you are stored as hashes, so a copy of the
+          database can&rsquo;t be turned back into a working link.
+        </dd>
 
-          <dt>Guest mode</dt>
-          <dd>
-            Trying CineTaste without an account stores nothing on our servers:
-            your answers are sent with each request, used to rank that one
-            slate, and discarded. This browser keeps them (and any picks you
-            saved) in local storage for up to seven days, so they can move into
-            an account if you create one. Clearing site data removes them.
-          </dd>
+        <dt>Sign-ups you didn&rsquo;t finish</dt>
+        <dd>
+          Your address, name and password hash wait up to 48 hours for you to open the link in the
+          email. There is no account until you do.
+        </dd>
+      </dl>
 
-          <dt>Session tokens</dt>
-          <dd>
-            Sign-in, password-reset and email-confirmation tokens are stored as
-            hashes, so a copy of the database cannot be turned back into a
-            working link.
-          </dd>
-        </dl>
+      <h2>In your browser</h2>
+      <p>
+        One cookie, <code>ct_refresh</code>, keeps you signed in. Scripts can&rsquo;t read it and
+        it is only sent when a session is checked. There are no advertising or tracking cookies.
+      </p>
+      <p>
+        Your colours, contrast and country are remembered in this browser too. The country is
+        guessed on your device from its time zone and languages, not from your location, and is
+        sent along when a page asks where a film can be watched. It isn&rsquo;t stored with your
+        account.
+      </p>
 
-        <h2>Cookies</h2>
-        <p>
-          One: <code>ct_refresh</code>, which keeps you signed in. It is
-          httpOnly, scoped to the authentication routes, and cannot be read by
-          JavaScript. There is no advertising or analytics cookie, and no
-          third-party tracker; the visitor counts below use no cookie.
-        </p>
-        <p>
-          Your theme, contrast and streaming-region choices are kept in your
-          browser’s local storage. They never reach the server.
-        </p>
+      <h2>Others who see something</h2>
+      <dl>
+        <dt>TMDB</dt>
+        <dd>
+          Pictures load straight from TMDB, so they see your IP address and which pictures you
+          asked for. When we look up where a film can be watched, they see the film and the
+          country, not you. Your ratings and account never go to them.
+        </dd>
 
-        <h2>Who else sees anything</h2>
-        <dl className="legal-list">
-          <dt>TMDb</dt>
-          <dd>
-            Film and television metadata comes from TMDb. Posters load directly
-            from their image servers, so <strong>TMDb sees your IP address and
-            which posters your browser requested</strong> — the same as any site
-            that loads images from a CDN. Your account and ratings are never sent
-            to them.
-          </dd>
+        <dt>Where this runs</dt>
+        <dd>
+          Vercel serves the pages, Render runs the server and Neon the database, the last two in
+          Frankfurt. They see ordinary connection data such as IP addresses.
+        </dd>
 
-          <dt>Hosting</dt>
-          <dd>
-            The API runs on Render, the database on Neon, and the web app is
-            served by Vercel. They see ordinary request metadata such as IP
-            addresses.
-          </dd>
+        <dt>Visitor counts</dt>
+        <dd>
+          Vercel counts page views: the page, the site you came from, a rough location, and the
+          kind of device and browser. It sets no cookie and recognises a visit only by a hash that
+          is thrown away after 24 hours. Everything after a <code>?</code> or <code>#</code> is
+          removed first, so the link in a password email never leaves the page. With Do Not Track
+          or Global Privacy Control on, you aren&rsquo;t counted.
+        </dd>
 
-          <dt>Visitor counts</dt>
-          <dd>
-            Vercel Web Analytics counts page views: which page, the referring
-            site, your approximate location (country, region, city), operating
-            system, browser and device type. It uses no cookie and cannot follow
-            you to other sites; a visit is recognised only by a hash of the
-            request, discarded after 24 hours. Query strings and fragments are
-            removed before anything is sent, so the one-time token in a reset or
-            confirmation link never leaves the page. If your browser sends Do
-            Not Track or Global Privacy Control, nothing is counted.
-          </dd>
+        <dt>Email</dt>
+        <dd>
+          Password and confirmation emails go through a mail service, which sees the address they
+          are sent to.
+        </dd>
 
-          <dt>Error reporting</dt>
-          <dd>
-            When enabled, Sentry receives crash reports. It is configured not to
-            attach personal data, so reports carry a request id and a stack
-            trace, not your email or your history.
-          </dd>
+        <dt>Error reports</dt>
+        <dd>
+          When something breaks, a report may go to Sentry: where in the code it happened, not your
+          email or your ratings.
+        </dd>
+      </dl>
 
-          <dt>Email</dt>
-          <dd>
-            Password-reset and confirmation messages go through an email
-            provider, which necessarily sees the address they are sent to.
-          </dd>
-        </dl>
-        <p>Nothing is sold, and nothing is shared for advertising.</p>
+      <h2>How long</h2>
+      <p>
+        Until you delete your account, which removes everything above at once. The database is also
+        copied every week into an encrypted backup, and a deleted account disappears from the last
+        of those after 90 days.
+      </p>
 
-        <h2>What you can do</h2>
-        <ul className="legal-list-plain">
-          <li>
-            <strong>Take it with you.</strong> Account → Taste → Download JSON
-            exports your taste profile as a readable file.
-          </li>
-          <li>
-            <strong>Delete everything.</strong> Account → Delete account removes
-            your account, your history, your profile and your tokens. It asks for
-            your password because it cannot be undone.
-          </li>
-          <li>
-            <strong>Ask.</strong> Anything the two buttons above do not cover,
-            write and ask.
-          </li>
-        </ul>
+      <h2>What you can do</h2>
+      <p>
+        On your account page you can download your taste as a file, see and remove every answer you
+        gave, change your password, and delete your account. For anything else, including a copy of
+        everything we hold about you, write to us.
+      </p>
 
-        <h2>How long it is kept</h2>
-        <p>
-          Until you delete your account. Reset and confirmation tokens expire on
-          their own — an hour and 48 hours respectively — and cached
-          recommendations expire within minutes.
-        </p>
-
-        <h2>Honest limitations</h2>
-        <p>
-          This is a portfolio project on free hosting, not a company. It has no
-          dedicated security team, and at the time of writing the database has no
-          automated off-site backup. Do not store anything here you would be upset
-          to lose, and use a password you do not use elsewhere.
-        </p>
-
-        <h2>Contact</h2>
-        <p>
-          Questions, or a request this page does not cover:{" "}
-          {CONTACT_EMAIL ? (
-            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-          ) : (
-            <a href={ISSUES_URL} target="_blank" rel="noreferrer noopener">
-              open an issue
-            </a>
-          )}
-          .
-        </p>
-
-        <p className="legal-updated">Last updated 20 October 2026.</p>
-
-        <p>
-          <Link to="/">Back to CineTaste</Link>
-        </p>
-      </main>
-    </div>
+      <h2>Who runs this</h2>
+      <p>
+        One person, not a company. The code is public, so you can check what this page says. To ask
+        something or report a problem: <ContactLink />.
+      </p>
+    </LegalLayout>
   );
 }

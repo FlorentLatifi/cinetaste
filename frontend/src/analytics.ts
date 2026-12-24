@@ -1,8 +1,8 @@
 /**
  * Vercel Web Analytics: anonymous page views, no cookies, served from this
  * origin (/_vercel/insights), so the CSP needs no new host. It exists to count
- * how many visitors reach / and /try, which the database cannot: guests store
- * nothing server-side.
+ * how many visitors reach / and /picks, which the database cannot: guests
+ * store nothing server-side.
  *
  * Loaded without the @vercel/analytics package; the queue below is all that
  * package's inject() adds for a plain SPA.

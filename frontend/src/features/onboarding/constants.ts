@@ -4,15 +4,13 @@ import { ONBOARDING_RATINGS } from "../taste/ratingScale";
 /** Must match backend MIN_ONBOARDING_RATINGS / MIN_ONBOARDING_POSITIVE. */
 export const MIN_RATINGS = 6;
 export const MIN_POSITIVE = 2;
-export const BATCH_SIZE = 15;
+/** Fills whole rows of two, three and six posters: phones and wider screens. */
+export const BATCH_SIZE = 18;
 
 /** Ratings shown during onboarding (worst → best), from the shared scale. */
 export const RATE_OPTIONS = ONBOARDING_RATINGS.map((option) => ({
   action: option.event as OnboardingAction,
   label: option.label,
-  hint: option.hint,
-  emoji: option.emoji,
-  className: option.className,
 }));
 
 export function isRating(action: OnboardingAction): boolean {

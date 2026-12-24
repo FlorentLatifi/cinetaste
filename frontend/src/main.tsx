@@ -8,23 +8,21 @@ import { wakeApi } from "./api/wake";
 import { AuthProvider } from "./features/auth/AuthContext";
 import { initColorScheme } from "./features/theme/colorScheme";
 import { initFrontendObservability } from "./observability";
-// Fonts are bundled, not loaded from Google: no visitor IP goes to a third
-// party just to draw text, and the CSP needs no outside font host.
-import "@fontsource-variable/dm-sans";
-import "@fontsource-variable/dm-sans/wght-italic.css";
-import "@fontsource/instrument-serif/400.css";
-import "@fontsource/instrument-serif/400-italic.css";
-import "./styles/global.css";
-import "./styles/layout.css";
-import "./styles/auth.css";
+// Bundled, not loaded from Google: no visitor's address goes to a third party
+// just to draw text, and the CSP needs no outside font host.
+import "@fontsource-variable/archivo/wdth.css";
+import "./styles/tokens.css";
+import "./styles/base.css";
+import "./styles/controls.css";
+import "./styles/chrome.css";
+import "./styles/film.css";
 import "./styles/landing.css";
-import "./styles/for-you.css";
-import "./styles/onboarding.css";
-import "./styles/posters.css";
-import "./styles/history.css";
-import "./styles/title-detail.css";
+import "./styles/deck.css";
+import "./styles/picks.css";
+import "./styles/title.css";
+import "./styles/browse.css";
 import "./styles/account.css";
-import "./styles/legal.css";
+import "./styles/pages.css";
 import "./styles/forced-colors.css";
 
 // First, before anything renders: the API may need most of a minute to wake.

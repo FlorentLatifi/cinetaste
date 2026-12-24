@@ -34,6 +34,7 @@ export default defineConfig({
         "src/features/auth/sessionChannel.ts",
         "src/features/auth/sessionHint.ts",
         "src/features/guest/**/*.ts",
+        "src/features/watch/region.ts",
       ],
       // Set from a measured run, a little under where each sits, so a real
       // regression trips them and ordinary churn does not.

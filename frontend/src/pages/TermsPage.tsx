@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
-import { ContrastToggle } from "../components/ContrastToggle";
-import { CONTACT_EMAIL, ISSUES_URL } from "../lib/contact";
+import { ContactLink, LegalLayout } from "../components/LegalLayout";
 
 /**
  * Plain-language terms for a small, free service. Written to match what the
@@ -9,111 +8,62 @@ import { CONTACT_EMAIL, ISSUES_URL } from "../lib/contact";
  */
 export function TermsPage() {
   return (
-    <div className="legal-page">
-      <header className="legal-head">
-        <Link className="brand-back" to="/">
-          CineTaste
-        </Link>
-        <ContrastToggle compact />
-      </header>
+    <LegalLayout title="Terms" updated="23 December 2026">
+      <p className="lead">
+        CineTaste suggests films and series from what you tell it you like. Using it means agreeing
+        to what follows.
+      </p>
 
-      <main className="legal-body" id="main-content">
-        <h1>Terms of use</h1>
-        <p className="lede">
-          CineTaste recommends films and television from what you tell it you
-          like. Using it means agreeing to the terms below. They are short on
-          purpose.
-        </p>
+      <h2>What it is</h2>
+      <p>
+        It is free. It suggests films and says why. It doesn&rsquo;t stream or sell anything, and
+        it can&rsquo;t promise that you&rsquo;ll like a pick. Film information comes from TMDB, and
+        where to watch from JustWatch by way of TMDB. Neither endorses CineTaste, and what they
+        list can be incomplete or out of date.
+      </p>
 
-        <h2>The service</h2>
-        <p>
-          CineTaste is free. It suggests titles and explains why; it does not
-          stream anything, sell anything, or guarantee that a recommendation will
-          suit you. Film and TV information comes from TMDB, and where-to-watch
-          data from JustWatch via TMDB. CineTaste is not endorsed or certified by
-          either, and that information can be incomplete or out of date.
-        </p>
+      <h2>Your account</h2>
+      <ul>
+        <li>
+          You need to be at least 16, or older where the law says so for giving consent online.
+        </li>
+        <li>Use an email address that is yours.</li>
+        <li>
+          Keep your password to yourself and don&rsquo;t use it anywhere else. What happens under
+          your account is your responsibility.
+        </li>
+        <li>You can delete your account whenever you like, on your account page.</li>
+      </ul>
 
-        <h2>Your account</h2>
-        <ul className="legal-list-plain">
-          <li>
-            You need to be at least 16, or the age of digital consent where you
-            live if that is higher.
-          </li>
-          <li>
-            Use an email address you own. When this service requires a confirmed
-            address, an account is only created once you open the link sent to it.
-          </li>
-          <li>
-            Keep your password to yourself and use one you do not use elsewhere.
-            You are responsible for what happens under your account.
-          </li>
-          <li>
-            You can delete your account at any time from Account → Delete
-            account. That removes your profile, history and ratings.
-          </li>
-        </ul>
+      <h2>Please don&rsquo;t</h2>
+      <ul>
+        <li>copy the catalog or the picks in bulk, or call the server automatically;</li>
+        <li>try to get around the limits that keep it available for everyone;</li>
+        <li>sign up with other people&rsquo;s addresses, or use it to bother anyone.</li>
+      </ul>
+      <p>An account that does can be closed, normally after a warning.</p>
 
-        <h2>Fair use</h2>
-        <p>Please do not:</p>
-        <ul className="legal-list-plain">
-          <li>
-            scrape the catalogue or the recommendations, or call the API in bulk;
-          </li>
-          <li>
-            try to get around rate limits, sign-in protections or anything else
-            that keeps the service available for everyone;
-          </li>
-          <li>
-            open accounts under other people's email addresses, or use the
-            service to harass anyone.
-          </li>
-        </ul>
-        <p>
-          Accounts that do any of this may be suspended or removed, normally after
-          a warning.
-        </p>
+      <h2>What you can count on</h2>
+      <p>
+        CineTaste is offered as it is, without a warranty. It can be slow, be down, or change. If
+        it ever closes, the site will say so first, and you can download your taste before that.
+      </p>
+      <p>
+        As far as the law allows, whoever runs CineTaste isn&rsquo;t liable for indirect losses
+        from using it. Nothing here takes away rights you have where you live.
+      </p>
 
-        <h2>What you can expect</h2>
-        <p>
-          The service is provided as it is, without any warranty. It may be slow,
-          unavailable, or change how it works. If it is ever shut down, there will
-          be notice on the site first, and the export in Account → Taste lets you
-          keep your taste profile.
-        </p>
-        <p>
-          To the extent the law allows, the people running CineTaste are not
-          liable for indirect losses from using it — a disappointing evening
-          included. Nothing here limits rights you have under the law where you
-          live.
-        </p>
+      <h2>Changes</h2>
+      <p>
+        If these terms change in a way that matters, the site shows it before the change applies.
+        If you don&rsquo;t agree with it, you can delete your account.
+      </p>
 
-        <h2>Changes</h2>
-        <p>
-          If these terms change in a way that matters, the change will be shown on
-          the site before it applies. Continuing to use CineTaste after that means
-          accepting the new terms; deleting your account is always an option.
-        </p>
-
-        <h2>Contact</h2>
-        <p>
-          Questions about these terms, or something to report:{" "}
-          {CONTACT_EMAIL ? (
-            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-          ) : (
-            <a href={ISSUES_URL} target="_blank" rel="noreferrer noopener">
-              open an issue
-            </a>
-          )}
-          . How your data is handled is on the <Link to="/privacy">privacy page</Link>.
-        </p>
-
-        <p className="legal-updated">Last updated 20 October 2026.</p>
-
-        <p>
-          <Link to="/">Back to CineTaste</Link>
-        </p>
-      </main>
-    </div>
+      <h2>Questions</h2>
+      <p>
+        About these terms, or to report something: <ContactLink />. How your data is handled is on
+        the <Link to="/privacy">privacy page</Link>.
+      </p>
+    </LegalLayout>
   );
 }
