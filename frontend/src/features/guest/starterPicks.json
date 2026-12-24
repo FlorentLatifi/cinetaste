@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T12:57:42.648Z",
+  "generated_at": "2026-12-24T14:41:29.526Z",
   "titles": {
     "e017f884-3eb3-4c93-a4ea-02af2ea58b84": {
       "media_type": "movie",
@@ -131,6 +131,31 @@
         }
       ]
     },
+    "2db0d176-60c7-4f70-a025-5e00e95e7282": {
+      "media_type": "movie",
+      "name": "Training Day",
+      "overview": "On his first day on the job as a narcotics officer, a rookie cop works with a rogue detective who isn't what he appears.",
+      "release_date": "2001-10-05",
+      "runtime": 122,
+      "vote_average": 7.539,
+      "poster_path": "/bUeiwBQdupBLQthMCHKV7zv56uv.jpg",
+      "backdrop_path": "/nuO8o9ltxhI7AZQxePavEZ4TyHa.jpg",
+      "original_language": "en",
+      "genres": [
+        {
+          "id": "445a7e50-434a-4bbf-96b1-1807ab58dd90",
+          "name": "Action"
+        },
+        {
+          "id": "00dc9ba1-0d93-4a02-85b8-2ed3d0160284",
+          "name": "Crime"
+        },
+        {
+          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
+          "name": "Drama"
+        }
+      ]
+    },
     "2b991ccf-4aeb-41b9-9c0c-0e672cae2cf1": {
       "media_type": "movie",
       "name": "The Stoning of Soraya M.",
@@ -198,27 +223,6 @@
         }
       ]
     },
-    "85d23101-40a3-45ec-b4fc-6812638f71dc": {
-      "media_type": "movie",
-      "name": "American Me",
-      "overview": "During his 18 years in Folsom Prison, street-gang leader Santana rules over all the drug-and-murder activities behind bars. Upon his release, Santana goes back to his old neighborhood, intending to lead a peaceful, crime-free life. But his old gang buddies force him back into his old habits.",
-      "release_date": "1992-03-13",
-      "runtime": 125,
-      "vote_average": 7.5,
-      "poster_path": "/eeoK2gRfAxZyYn9SiBgAlzfTiBI.jpg",
-      "backdrop_path": "/l7JoZghpEh7rfzc5eRKKUzlv3BY.jpg",
-      "original_language": "en",
-      "genres": [
-        {
-          "id": "00dc9ba1-0d93-4a02-85b8-2ed3d0160284",
-          "name": "Crime"
-        },
-        {
-          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
-          "name": "Drama"
-        }
-      ]
-    },
     "c31290dc-5f70-4aea-9719-dffead81f9ea": {
       "media_type": "movie",
       "name": "Castle in the Sky",
@@ -274,6 +278,31 @@
         {
           "id": "f65a4590-38e3-47f1-b4b4-f3c0dddb3399",
           "name": "Fantasy"
+        }
+      ]
+    },
+    "02befb38-646c-4e2b-b667-370fd9342ba2": {
+      "media_type": "movie",
+      "name": "Howl's Moving Castle",
+      "overview": "Sophie, a young milliner, is turned into an elderly woman by a witch who enters her shop and curses her. She encounters a wizard named Howl and gets caught up in his resistance to fighting for the king.",
+      "release_date": "2004-09-09",
+      "runtime": 119,
+      "vote_average": 8.4,
+      "poster_path": "/13kOl2v0nD2OLbVSHnHk8GUFEhO.jpg",
+      "backdrop_path": "/nv5wwZou159v5OC61i4ElR7OqyY.jpg",
+      "original_language": "ja",
+      "genres": [
+        {
+          "id": "f65a4590-38e3-47f1-b4b4-f3c0dddb3399",
+          "name": "Fantasy"
+        },
+        {
+          "id": "6924aa1f-ba2d-4f59-aed2-cf6a491456b2",
+          "name": "Adventure"
+        },
+        {
+          "id": "de7d1a72-fc6b-43e3-87fe-e44552939f71",
+          "name": "Animation"
         }
       ]
     },
@@ -457,31 +486,6 @@
         {
           "id": "e2b96ad8-519c-4305-b844-059f0fbfd234",
           "name": "Family"
-        }
-      ]
-    },
-    "101c8faa-1b32-4f02-9578-2c2730639b80": {
-      "media_type": "movie",
-      "name": "Pretty Guardian Sailor Moon Eternal the Movie Part 1",
-      "overview": "After a total solar eclipse, a dark circus troupe appears, Mamoru is stricken with a mysterious malady and bad things start happening across the city.  Sequel to the Sailor Moon Crystal TV series.",
-      "release_date": "2021-01-08",
-      "runtime": 81,
-      "vote_average": 7.9,
-      "poster_path": "/dJaGPwYJh3c6EXNX8JlHBYQH0Ij.jpg",
-      "backdrop_path": "/1y4sTs4pAbilS9eyx8OZV4E66Qa.jpg",
-      "original_language": "ja",
-      "genres": [
-        {
-          "id": "de7d1a72-fc6b-43e3-87fe-e44552939f71",
-          "name": "Animation"
-        },
-        {
-          "id": "445a7e50-434a-4bbf-96b1-1807ab58dd90",
-          "name": "Action"
-        },
-        {
-          "id": "f65a4590-38e3-47f1-b4b4-f3c0dddb3399",
-          "name": "Fantasy"
         }
       ]
     },
@@ -685,31 +689,6 @@
         }
       ]
     },
-    "7eebc2bb-6db1-4a69-9d80-a4d64e5f5b32": {
-      "media_type": "movie",
-      "name": "John Wick: Chapter 4",
-      "overview": "With the price on his head ever increasing, John Wick uncovers a path to defeating The High Table. But before he can earn his freedom, Wick must face off against a new enemy with powerful alliances across the globe and forces that turn old friends into foes.",
-      "release_date": "2023-03-21",
-      "runtime": 170,
-      "vote_average": 7.711,
-      "poster_path": "/vZloFAK7NmvMGKE7VkF5UHaz0I.jpg",
-      "backdrop_path": "/7I6VUdPj6tQECNHdviJkUHD2u89.jpg",
-      "original_language": "en",
-      "genres": [
-        {
-          "id": "445a7e50-434a-4bbf-96b1-1807ab58dd90",
-          "name": "Action"
-        },
-        {
-          "id": "00dc9ba1-0d93-4a02-85b8-2ed3d0160284",
-          "name": "Crime"
-        },
-        {
-          "id": "b2de9ef5-ed9e-4358-a1ab-475daa07fde6",
-          "name": "Thriller"
-        }
-      ]
-    },
     "eeb34718-6807-4319-ab6b-7032cfdc608f": {
       "media_type": "movie",
       "name": "Night and the City",
@@ -732,6 +711,31 @@
         {
           "id": "b2de9ef5-ed9e-4358-a1ab-475daa07fde6",
           "name": "Thriller"
+        }
+      ]
+    },
+    "3d37a32e-16d5-4f43-9dda-73a545712f47": {
+      "media_type": "movie",
+      "name": "Heat",
+      "overview": "Obsessive master thief Neil McCauley leads a top-notch crew on various daring heists throughout Los Angeles while determined detective Vincent Hanna pursues him without rest. Each man recognizes and respects the ability and the dedication of the other even though they are aware their cat-and-mouse game may end in violence.",
+      "release_date": "1995-12-15",
+      "runtime": 170,
+      "vote_average": 7.952,
+      "poster_path": "/umSVjVdbVwtx5ryCA2QXL44Durm.jpg",
+      "backdrop_path": "/uI22JkEMediWyiRqhllNqeeGtW0.jpg",
+      "original_language": "en",
+      "genres": [
+        {
+          "id": "00dc9ba1-0d93-4a02-85b8-2ed3d0160284",
+          "name": "Crime"
+        },
+        {
+          "id": "445a7e50-434a-4bbf-96b1-1807ab58dd90",
+          "name": "Action"
+        },
+        {
+          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
+          "name": "Drama"
         }
       ]
     },
@@ -766,7 +770,7 @@
       "overview": "In a future where a failed global-warming experiment kills off most life on the planet, a class system evolves aboard the Snowpiercer; a train that travels around the globe via a perpetual-motion engine.",
       "release_date": "2013-08-01",
       "runtime": 127,
-      "vote_average": 6.9,
+      "vote_average": 6.911,
       "poster_path": "/kw6YQudA0TMcNmGUGy5XIw7zbnV.jpg",
       "backdrop_path": "/55vkNtb83bSwbdWrQTVZTGLBcLx.jpg",
       "original_language": "ko",
@@ -782,31 +786,6 @@
         {
           "id": "03dfad0a-3ddb-4da8-9ed9-a5e3d5908922",
           "name": "Science Fiction"
-        }
-      ]
-    },
-    "5578cb73-2b77-45c3-836b-c997d5f24b81": {
-      "media_type": "movie",
-      "name": "Mother",
-      "overview": "A mother lives quietly with her son. One day, a girl is brutally killed, and the boy is charged with the murder. Now, it's his mother's mission to prove him innocent.",
-      "release_date": "2009-05-28",
-      "runtime": 129,
-      "vote_average": 7.7,
-      "poster_path": "/8oBnSkZE6GDVugAbLPO6uJd4GcS.jpg",
-      "backdrop_path": "/mjtocjdhqJNnppHIgBesT3BBIOi.jpg",
-      "original_language": "ko",
-      "genres": [
-        {
-          "id": "00dc9ba1-0d93-4a02-85b8-2ed3d0160284",
-          "name": "Crime"
-        },
-        {
-          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
-          "name": "Drama"
-        },
-        {
-          "id": "b782efcb-70c7-4742-961e-0a167d9b73c9",
-          "name": "Mystery"
         }
       ]
     },
@@ -860,6 +839,31 @@
         }
       ]
     },
+    "047b26cc-014e-4eea-a865-0a076a61aec9": {
+      "media_type": "movie",
+      "name": "Get Out",
+      "overview": "Chris and his girlfriend Rose go upstate to visit her parents for the weekend. At first, Chris reads the family's overly accommodating behavior as nervous attempts to deal with their daughter's interracial relationship, but as the weekend progresses, a series of increasingly disturbing discoveries lead him to a truth that he never could have imagined.",
+      "release_date": "2017-02-24",
+      "runtime": 104,
+      "vote_average": 7.627,
+      "poster_path": "/tFXcEccSQMf3lfhfXKSU9iRBpa3.jpg",
+      "backdrop_path": "/bBQHALHRAaaORlPNXv7fNcRXYdx.jpg",
+      "original_language": "en",
+      "genres": [
+        {
+          "id": "b782efcb-70c7-4742-961e-0a167d9b73c9",
+          "name": "Mystery"
+        },
+        {
+          "id": "ba14e985-29b4-49c0-a46e-9a43c477af7d",
+          "name": "Horror"
+        },
+        {
+          "id": "b2de9ef5-ed9e-4358-a1ab-475daa07fde6",
+          "name": "Thriller"
+        }
+      ]
+    },
     "1b924f2f-e50c-4f13-9ffe-79d7c6220f72": {
       "media_type": "movie",
       "name": "Regular Show: The Movie",
@@ -886,31 +890,6 @@
         {
           "id": "03dfad0a-3ddb-4da8-9ed9-a5e3d5908922",
           "name": "Science Fiction"
-        }
-      ]
-    },
-    "047b26cc-014e-4eea-a865-0a076a61aec9": {
-      "media_type": "movie",
-      "name": "Get Out",
-      "overview": "Chris and his girlfriend Rose go upstate to visit her parents for the weekend. At first, Chris reads the family's overly accommodating behavior as nervous attempts to deal with their daughter's interracial relationship, but as the weekend progresses, a series of increasingly disturbing discoveries lead him to a truth that he never could have imagined.",
-      "release_date": "2017-02-24",
-      "runtime": 104,
-      "vote_average": 7.627,
-      "poster_path": "/tFXcEccSQMf3lfhfXKSU9iRBpa3.jpg",
-      "backdrop_path": "/bBQHALHRAaaORlPNXv7fNcRXYdx.jpg",
-      "original_language": "en",
-      "genres": [
-        {
-          "id": "b782efcb-70c7-4742-961e-0a167d9b73c9",
-          "name": "Mystery"
-        },
-        {
-          "id": "ba14e985-29b4-49c0-a46e-9a43c477af7d",
-          "name": "Horror"
-        },
-        {
-          "id": "b2de9ef5-ed9e-4358-a1ab-475daa07fde6",
-          "name": "Thriller"
         }
       ]
     },
@@ -990,6 +969,39 @@
         {
           "id": "b2de9ef5-ed9e-4358-a1ab-475daa07fde6",
           "name": "Thriller"
+        }
+      ]
+    },
+    "eaabbef7-ee2c-45ce-9077-7638862ee371": {
+      "media_type": "movie",
+      "name": "El Infierno",
+      "overview": "After being deported back to Mexico, a man has no choice but to join the vicious drug cartel that has corrupted his hometown in order to survive.",
+      "release_date": "2010-09-03",
+      "runtime": 148,
+      "vote_average": 7.993,
+      "poster_path": "/ar8BpJ5xAzTIw9bqD9Sra6TjBvw.jpg",
+      "backdrop_path": "/bQObbnj0TY2Q1c55w78m1AN6VNX.jpg",
+      "original_language": "es",
+      "genres": [
+        {
+          "id": "445a7e50-434a-4bbf-96b1-1807ab58dd90",
+          "name": "Action"
+        },
+        {
+          "id": "7e29413e-7bbc-4de0-be0e-3a8fcd652fbe",
+          "name": "Comedy"
+        },
+        {
+          "id": "00dc9ba1-0d93-4a02-85b8-2ed3d0160284",
+          "name": "Crime"
+        },
+        {
+          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
+          "name": "Drama"
+        },
+        {
+          "id": "620a033e-0aa0-44fc-9397-c34fa4cf6713",
+          "name": "Western"
         }
       ]
     },
@@ -1091,7 +1103,7 @@
       "overview": "Clarence marries hooker Alabama, steals cocaine from her pimp, and tries to sell it in Hollywood, while the owners of the coke try to reclaim it.",
       "release_date": "1993-09-09",
       "runtime": 119,
-      "vote_average": 7.536,
+      "vote_average": 7.535,
       "poster_path": "/39lXk6ud6KiJgGbbWI2PUKS7y2.jpg",
       "backdrop_path": "/1Uh8yuXlFcMDpVHWZJidjanT06e.jpg",
       "original_language": "en",
@@ -1214,31 +1226,6 @@
         }
       ]
     },
-    "be39755c-6b33-418a-bb0d-fc299d351383": {
-      "media_type": "movie",
-      "name": "Monsieur Verdoux",
-      "overview": "The film is about an unemployed banker, Henri Verdoux, and his sociopathic methods of attaining income. While being both loyal and competent in his work, Verdoux has been laid-off. To make money for his wife and child, he marries wealthy widows and then murders them. His crime spree eventually works against him when two particular widows break his normal routine.",
-      "release_date": "1947-08-27",
-      "runtime": 124,
-      "vote_average": 7.7,
-      "poster_path": "/mUPXIinTQsBdLlDaWiSl7GwQXVs.jpg",
-      "backdrop_path": "/pXAudXOkmQSiI6sFQyEfkibQxZp.jpg",
-      "original_language": "en",
-      "genres": [
-        {
-          "id": "7e29413e-7bbc-4de0-be0e-3a8fcd652fbe",
-          "name": "Comedy"
-        },
-        {
-          "id": "00dc9ba1-0d93-4a02-85b8-2ed3d0160284",
-          "name": "Crime"
-        },
-        {
-          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
-          "name": "Drama"
-        }
-      ]
-    },
     "4b73dcfa-a4ab-4bc5-a2b9-b7c726e58244": {
       "media_type": "movie",
       "name": "The Truth",
@@ -1308,7 +1295,7 @@
       "overview": "An on-the-lam punk rocker and a young woman obsessed with a local band go on an unexpected and epic journey through the decaying suburbs of the American Midwest.",
       "release_date": "2022-05-27",
       "runtime": 108,
-      "vote_average": 7.827,
+      "vote_average": 7.824,
       "poster_path": "/t63UhnHaWQGcuE3pViuW3LSjBJj.jpg",
       "backdrop_path": "/cOPonfWB5T2jE8eo10OSHQNSRXr.jpg",
       "original_language": "en",
@@ -1365,28 +1352,28 @@
         }
       ]
     },
-    "5c904893-f2f5-40ba-8787-cef86c5acb44": {
+    "7cf93f91-b3c4-42a9-89cf-392a224b879c": {
       "media_type": "movie",
-      "name": "The Wise Guys",
-      "overview": "Hector Valentin returns to France from Canada when he inherits a small sawmill. He has difficulties restarting the run-down operation which has inefficient workers and is hampered by the dirty tactics of its bigger...",
-      "release_date": "1965-10-22",
-      "runtime": 128,
-      "vote_average": 7.9,
-      "poster_path": "/y1OV7AbXCPPacXpASpL6X7csU7B.jpg",
-      "backdrop_path": "/bONqGKL72vZup5huGNaGGxrdOpw.jpg",
+      "name": "Elevator to the Gallows",
+      "overview": "A self-assured businessman murders his employer, husband of his mistress, which unintentionally provokes an ill-fated chain of events.",
+      "release_date": "1958-01-29",
+      "runtime": 92,
+      "vote_average": 7.6,
+      "poster_path": "/jgeZS97po2luaeElfUh07VAbVfV.jpg",
+      "backdrop_path": "/r8fEOeDjlbtvaxYZ3QDh21gzpKh.jpg",
       "original_language": "fr",
       "genres": [
         {
-          "id": "6924aa1f-ba2d-4f59-aed2-cf6a491456b2",
-          "name": "Adventure"
-        },
-        {
-          "id": "7e29413e-7bbc-4de0-be0e-3a8fcd652fbe",
-          "name": "Comedy"
+          "id": "00dc9ba1-0d93-4a02-85b8-2ed3d0160284",
+          "name": "Crime"
         },
         {
           "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
           "name": "Drama"
+        },
+        {
+          "id": "b2de9ef5-ed9e-4358-a1ab-475daa07fde6",
+          "name": "Thriller"
         }
       ]
     },
@@ -1611,6 +1598,35 @@
         }
       ]
     },
+    "cef6ebce-3b7d-4a22-90c3-54fdd5653bbd": {
+      "media_type": "movie",
+      "name": "The Defiant Ones",
+      "overview": "Two convicts—one white, one black—escape while chained to each other.",
+      "release_date": "1958-08-14",
+      "runtime": 96,
+      "vote_average": 7.157,
+      "poster_path": "/tGGNyImEXgedDjrCORbC9cTJp0X.jpg",
+      "backdrop_path": "/jhIdEe9oCZjxLt2Cq1KR8IbnJvj.jpg",
+      "original_language": "en",
+      "genres": [
+        {
+          "id": "00dc9ba1-0d93-4a02-85b8-2ed3d0160284",
+          "name": "Crime"
+        },
+        {
+          "id": "6924aa1f-ba2d-4f59-aed2-cf6a491456b2",
+          "name": "Adventure"
+        },
+        {
+          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
+          "name": "Drama"
+        },
+        {
+          "id": "b2de9ef5-ed9e-4358-a1ab-475daa07fde6",
+          "name": "Thriller"
+        }
+      ]
+    },
     "fc832858-5647-464d-ac3e-936bdf3c198f": {
       "media_type": "movie",
       "name": "Prisoners",
@@ -1690,31 +1706,6 @@
         }
       ]
     },
-    "681f707f-a7da-4023-aee5-7d4c4901a1c6": {
-      "media_type": "movie",
-      "name": "Bugonia",
-      "overview": "Two conspiracy obsessed young men kidnap the high-powered CEO of a major company, convinced that she is an alien intent on destroying planet Earth.",
-      "release_date": "2025-10-23",
-      "runtime": 119,
-      "vote_average": 7.297,
-      "poster_path": "/rSdOua3wKMEaFWDcKAYWRjXQWOt.jpg",
-      "backdrop_path": "/tN3pTxkQoP96wtaEahYuRVdUWb2.jpg",
-      "original_language": "en",
-      "genres": [
-        {
-          "id": "03dfad0a-3ddb-4da8-9ed9-a5e3d5908922",
-          "name": "Science Fiction"
-        },
-        {
-          "id": "7e29413e-7bbc-4de0-be0e-3a8fcd652fbe",
-          "name": "Comedy"
-        },
-        {
-          "id": "b2de9ef5-ed9e-4358-a1ab-475daa07fde6",
-          "name": "Thriller"
-        }
-      ]
-    },
     "e4a35256-f466-464b-a884-ef696a29adbc": {
       "media_type": "movie",
       "name": "Mad Max",
@@ -1765,36 +1756,15 @@
         }
       ]
     },
-    "9f286ae6-dbe9-4ac7-8a29-0e918975a532": {
-      "media_type": "movie",
-      "name": "Edge of Tomorrow",
-      "overview": "Major Bill Cage is an officer who has never seen a day of combat when he is unceremoniously demoted and dropped into combat. Cage is killed within minutes, managing to take an alpha alien down with him. He awakens back at the beginning of the same day and is forced to fight and die again... and again - as physical contact with the alien has thrown him into a time loop.",
-      "release_date": "2014-05-27",
-      "runtime": 114,
-      "vote_average": 7.647,
-      "poster_path": "/nBM9MMa2WCwvMG4IJ3eiGUdbPe6.jpg",
-      "backdrop_path": "/4V1yIoAKPMRQwGBaSses8Bp2nsi.jpg",
-      "original_language": "en",
-      "genres": [
-        {
-          "id": "445a7e50-434a-4bbf-96b1-1807ab58dd90",
-          "name": "Action"
-        },
-        {
-          "id": "03dfad0a-3ddb-4da8-9ed9-a5e3d5908922",
-          "name": "Science Fiction"
-        }
-      ]
-    },
     "814dfa29-ff16-4c83-b226-21b3b5171b0e": {
       "media_type": "movie",
       "name": "The Running Man",
       "overview": "Desperate to save his sick daughter, working-class Ben Richards is convinced by The Running Man's charming but ruthless producer to enter the deadly competition game as a last resort. But Ben's defiance, instincts, and grit turn him into an unexpected fan favorite — and a threat to the entire system. As ratings skyrocket, so does the danger, and Ben must outwit not just the Hunters, but a nation addicted to watching him fall.",
       "release_date": "2025-11-11",
-      "runtime": 133,
-      "vote_average": 6.715,
+      "runtime": 136,
+      "vote_average": 6.675,
       "poster_path": "/dKL78O9zxczVgjtNcQ9UkbYLzqX.jpg",
-      "backdrop_path": "/aHj7d7wSLqrg5cjAcgHhiGr97Ih.jpg",
+      "backdrop_path": "/8fMOzkMoTB7IR1z50yeOv40NOUU.jpg",
       "original_language": "en",
       "genres": [
         {
@@ -1826,6 +1796,27 @@
           "id": "6924aa1f-ba2d-4f59-aed2-cf6a491456b2",
           "name": "Adventure"
         },
+        {
+          "id": "445a7e50-434a-4bbf-96b1-1807ab58dd90",
+          "name": "Action"
+        },
+        {
+          "id": "03dfad0a-3ddb-4da8-9ed9-a5e3d5908922",
+          "name": "Science Fiction"
+        }
+      ]
+    },
+    "9f286ae6-dbe9-4ac7-8a29-0e918975a532": {
+      "media_type": "movie",
+      "name": "Edge of Tomorrow",
+      "overview": "Major Bill Cage is an officer who has never seen a day of combat when he is unceremoniously demoted and dropped into combat. Cage is killed within minutes, managing to take an alpha alien down with him. He awakens back at the beginning of the same day and is forced to fight and die again... and again - as physical contact with the alien has thrown him into a time loop.",
+      "release_date": "2014-05-27",
+      "runtime": 114,
+      "vote_average": 7.647,
+      "poster_path": "/nBM9MMa2WCwvMG4IJ3eiGUdbPe6.jpg",
+      "backdrop_path": "/4V1yIoAKPMRQwGBaSses8Bp2nsi.jpg",
+      "original_language": "en",
+      "genres": [
         {
           "id": "445a7e50-434a-4bbf-96b1-1807ab58dd90",
           "name": "Action"
@@ -1869,64 +1860,6 @@
         }
       ]
     },
-    "bbc5c582-d6e7-4368-8776-be05f415e80f": {
-      "media_type": "movie",
-      "name": "The Terminator",
-      "overview": "In the post-apocalyptic future, reigning tyrannical supercomputers teleport a cyborg assassin known as the \"Terminator\" back to 1984 to kill Sarah Connor, whose unborn son is destined to lead insurgents against 21st century mechanical hegemony. Meanwhile, the human-resistance movement dispatches a lone warrior to safeguard Sarah. Can he stop the virtually indestructible killing machine?",
-      "release_date": "1984-10-26",
-      "runtime": 108,
-      "vote_average": 7.702,
-      "poster_path": "/qvktm0BHcnmDpul4Hz01GIazWPr.jpg",
-      "backdrop_path": "/ffdqHMWkh1h9MABwIfbfRJhgFW6.jpg",
-      "original_language": "en",
-      "genres": [
-        {
-          "id": "445a7e50-434a-4bbf-96b1-1807ab58dd90",
-          "name": "Action"
-        },
-        {
-          "id": "03dfad0a-3ddb-4da8-9ed9-a5e3d5908922",
-          "name": "Science Fiction"
-        },
-        {
-          "id": "b2de9ef5-ed9e-4358-a1ab-475daa07fde6",
-          "name": "Thriller"
-        }
-      ]
-    },
-    "cf698f01-a4d0-42ee-a6cc-4d9df5a282cf": {
-      "media_type": "movie",
-      "name": "No Game No Life: Zero",
-      "overview": "Six thousand years before Sora and Shiro were even a blink in the history of Disboard, war consumed the land, tearing apart the heavens, destroying stars, and even threatening to wipe out the human race. Amid the chaos and destruction, a young man named Riku leads humanity toward the tomorrow his heart believes in. One day, in the ruins of an Elf city, he meets Schwi, a female exiled \"Ex Machina\" android who asks him to teach her what it means to have a human heart.",
-      "release_date": "2017-07-15",
-      "runtime": 106,
-      "vote_average": 7.835,
-      "poster_path": "/cCBB6BGRj5nCTaEgogDtkHfjOLK.jpg",
-      "backdrop_path": "/zmJtqKaByFqYrxipeXyoAUSTD1w.jpg",
-      "original_language": "ja",
-      "genres": [
-        {
-          "id": "6924aa1f-ba2d-4f59-aed2-cf6a491456b2",
-          "name": "Adventure"
-        },
-        {
-          "id": "de7d1a72-fc6b-43e3-87fe-e44552939f71",
-          "name": "Animation"
-        },
-        {
-          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
-          "name": "Drama"
-        },
-        {
-          "id": "f65a4590-38e3-47f1-b4b4-f3c0dddb3399",
-          "name": "Fantasy"
-        },
-        {
-          "id": "ebd5c906-7493-4631-882c-838b6ae71391",
-          "name": "Romance"
-        }
-      ]
-    },
     "e1b5df03-c8ec-44d6-b5f8-7739c316086c": {
       "media_type": "movie",
       "name": "The Maze Runner",
@@ -1956,13 +1889,71 @@
         }
       ]
     },
+    "41648e95-4012-4ed9-be67-d35db2ccf1a2": {
+      "media_type": "movie",
+      "name": "Planet of the Apes",
+      "overview": "Astronaut Taylor crash lands on a distant planet ruled by apes who use a primitive race of humans for experimentation and sport. Soon Taylor finds himself among the hunted, his life in the hands of a benevolent chimpanzee scientist.",
+      "release_date": "1968-02-07",
+      "runtime": 112,
+      "vote_average": 7.657,
+      "poster_path": "/2r9iKnlSYEk4daQadsXfcjHfIjQ.jpg",
+      "backdrop_path": "/5t6ImiTApy90YJ2QgYOCkjeav58.jpg",
+      "original_language": "en",
+      "genres": [
+        {
+          "id": "03dfad0a-3ddb-4da8-9ed9-a5e3d5908922",
+          "name": "Science Fiction"
+        },
+        {
+          "id": "445a7e50-434a-4bbf-96b1-1807ab58dd90",
+          "name": "Action"
+        },
+        {
+          "id": "6924aa1f-ba2d-4f59-aed2-cf6a491456b2",
+          "name": "Adventure"
+        },
+        {
+          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
+          "name": "Drama"
+        }
+      ]
+    },
+    "f7e750e1-bee6-43d4-bf62-3267b9677944": {
+      "media_type": "movie",
+      "name": "Attack on Titan: Crimson Bow and Arrow",
+      "overview": "When man-eating Titans first appeared 100 years ago, humans found safety behind massive walls that stopped the giants in their tracks. But the safety they have had for so long is threatened when a colossal Titan smashes through the barriers, causing a flood of the giants into what had been the humans' safe zone.",
+      "release_date": "2014-11-22",
+      "runtime": 118,
+      "vote_average": 8.081,
+      "poster_path": "/k4E04qJvSTQYUPOpYp5YYvdrdcc.jpg",
+      "backdrop_path": "/sUnJT97Fp9uHkwwhuIzAxtxs3wO.jpg",
+      "original_language": "ja",
+      "genres": [
+        {
+          "id": "de7d1a72-fc6b-43e3-87fe-e44552939f71",
+          "name": "Animation"
+        },
+        {
+          "id": "445a7e50-434a-4bbf-96b1-1807ab58dd90",
+          "name": "Action"
+        },
+        {
+          "id": "6924aa1f-ba2d-4f59-aed2-cf6a491456b2",
+          "name": "Adventure"
+        },
+        {
+          "id": "f65a4590-38e3-47f1-b4b4-f3c0dddb3399",
+          "name": "Fantasy"
+        }
+      ]
+    },
     "c5e63e17-97b5-4d71-8cb6-1d2246171ccf": {
       "media_type": "movie",
       "name": "The Godfather Part II",
       "overview": "In the continuing saga of the Corleone crime family, a young Vito Corleone grows up in Sicily and in 1910s New York. In the 1950s, Michael Corleone attempts to expand the family business into Las Vegas, Hollywood and Cuba.",
       "release_date": "1974-12-20",
       "runtime": 202,
-      "vote_average": 8.575,
+      "vote_average": 8.574,
       "poster_path": "/8a1lJs7mFyGhGhZZDT1azJUoQiZ.jpg",
       "backdrop_path": "/pGzqRKrYeK4LogoysNro0vG8d8N.jpg",
       "original_language": "en",
@@ -2023,31 +2014,6 @@
         }
       ]
     },
-    "586d0d0a-0c87-4cbb-948b-8e25d87da417": {
-      "media_type": "movie",
-      "name": "Scarface",
-      "overview": "After getting a green card in exchange for assassinating a Cuban government official, Tony Montana stakes a claim on the drug trade in Miami. Viciously murdering anyone who stands in his way, Tony eventually becomes the biggest drug lord in the state, controlling nearly all the cocaine that comes through Miami. But increased pressure from the police, wars with Colombian drug cartels and his own drug-fueled paranoia serve to fuel the flames of his eventual downfall.",
-      "release_date": "1983-12-09",
-      "runtime": 170,
-      "vote_average": 8.153,
-      "poster_path": "/iQ5ztdjvteGeboxtmRdXEChJOHh.jpg",
-      "backdrop_path": "/cCvp5Sni75agCtyJkNOMapORUQV.jpg",
-      "original_language": "en",
-      "genres": [
-        {
-          "id": "445a7e50-434a-4bbf-96b1-1807ab58dd90",
-          "name": "Action"
-        },
-        {
-          "id": "00dc9ba1-0d93-4a02-85b8-2ed3d0160284",
-          "name": "Crime"
-        },
-        {
-          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
-          "name": "Drama"
-        }
-      ]
-    },
     "b6eba5b6-acf6-4827-aa77-a1e29c682fcb": {
       "media_type": "movie",
       "name": "Dog Day Afternoon",
@@ -2073,6 +2039,31 @@
         }
       ]
     },
+    "586d0d0a-0c87-4cbb-948b-8e25d87da417": {
+      "media_type": "movie",
+      "name": "Scarface",
+      "overview": "After getting a green card in exchange for assassinating a Cuban government official, Tony Montana stakes a claim on the drug trade in Miami. Viciously murdering anyone who stands in his way, Tony eventually becomes the biggest drug lord in the state, controlling nearly all the cocaine that comes through Miami. But increased pressure from the police, wars with Colombian drug cartels and his own drug-fueled paranoia serve to fuel the flames of his eventual downfall.",
+      "release_date": "1983-12-09",
+      "runtime": 170,
+      "vote_average": 8.153,
+      "poster_path": "/iQ5ztdjvteGeboxtmRdXEChJOHh.jpg",
+      "backdrop_path": "/cCvp5Sni75agCtyJkNOMapORUQV.jpg",
+      "original_language": "en",
+      "genres": [
+        {
+          "id": "445a7e50-434a-4bbf-96b1-1807ab58dd90",
+          "name": "Action"
+        },
+        {
+          "id": "00dc9ba1-0d93-4a02-85b8-2ed3d0160284",
+          "name": "Crime"
+        },
+        {
+          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
+          "name": "Drama"
+        }
+      ]
+    },
     "e3d1dede-eb3f-4ee1-bdbb-031675495031": {
       "media_type": "movie",
       "name": "Donnie Brasco",
@@ -2095,52 +2086,6 @@
         {
           "id": "b2de9ef5-ed9e-4358-a1ab-475daa07fde6",
           "name": "Thriller"
-        }
-      ]
-    },
-    "c5d6700e-42db-441d-bac6-c4ae6b86480b": {
-      "media_type": "movie",
-      "name": "Boyz n the Hood",
-      "overview": "Three friends growing up in South Central Los Angeles navigate a neighborhood plagued by violence, unemployment, and crime, each responding differently to the harsh realities of street life. As tragedy strikes close to home, their friendship, choices, and hopes for a better future are put to the ultimate test.",
-      "release_date": "1991-07-12",
-      "runtime": 112,
-      "vote_average": 7.645,
-      "poster_path": "/kaS8BkTZESnkoB5i1zRQ02FIRGk.jpg",
-      "backdrop_path": "/ojzo9tMl8ZLrQgdGApZJFLuS331.jpg",
-      "original_language": "en",
-      "genres": [
-        {
-          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
-          "name": "Drama"
-        },
-        {
-          "id": "00dc9ba1-0d93-4a02-85b8-2ed3d0160284",
-          "name": "Crime"
-        }
-      ]
-    },
-    "2a4ba37d-830e-4e88-b370-0496a3e3b688": {
-      "media_type": "movie",
-      "name": "Patton",
-      "overview": "\"Patton\" tells the tale of General George S. Patton, famous tank commander of World War II. The film begins with Patton's career in North Africa and progresses through the invasion of Germany and the fall of the Third Reich. Side plots also speak of Patton's numerous faults such his temper and habit towards insubordination.",
-      "release_date": "1970-01-25",
-      "runtime": 172,
-      "vote_average": 7.4,
-      "poster_path": "/rLM7jIEPTjj4CF7F1IrzzNjLUCu.jpg",
-      "backdrop_path": "/txXPooNu7fr4YhLwx7AlXkU0PnN.jpg",
-      "original_language": "en",
-      "genres": [
-        {
-          "id": "e3f8d652-f924-46c7-ac0f-e654cfda2c19",
-          "name": "War"
-        },
-        {
-          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
-          "name": "Drama"
-        },
-        {
-          "id": "ec76e633-f99f-4757-b690-ad9e0fb3a45d",
-          "name": "History"
         }
       ]
     },
@@ -2191,6 +2136,23 @@
         {
           "id": "b2de9ef5-ed9e-4358-a1ab-475daa07fde6",
           "name": "Thriller"
+        }
+      ]
+    },
+    "427cfa34-17df-4199-93e9-e73627ae20b5": {
+      "media_type": "movie",
+      "name": "Where Hope Grows",
+      "overview": "Calvin Campbell is a former professional baseball player sent to an early retirement due to his panic attacks at the plate. Even though he had all the talent for the big leagues, he struggles with the curveballs life has thrown him. Today, he mindlessly sleepwalks through his days and the challenge of raising his teenager daughter. His life is in a slow downward spiral when it is suddenly awakened and invigorated by the most unlikely person – Produce, a young-man with Down syndrome who works at the local grocery store.",
+      "release_date": "2014-04-06",
+      "runtime": 95,
+      "vote_average": 7.874,
+      "poster_path": "/gQmOsU2hA0PrGvxGjzty1S2OO3H.jpg",
+      "backdrop_path": "/fLJUO27NcQymwcBkNX4Na8NNk64.jpg",
+      "original_language": "en",
+      "genres": [
+        {
+          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
+          "name": "Drama"
         }
       ]
     },
@@ -2317,7 +2279,7 @@
       "overview": "A boy growing up in Dublin during the 1980s escapes his strained family life by starting a band to impress the mysterious girl he likes.",
       "release_date": "2016-03-11",
       "runtime": 105,
-      "vote_average": 7.858,
+      "vote_average": 7.856,
       "poster_path": "/sUWpVlrvzU2SJbnVZqIeKulPKwk.jpg",
       "backdrop_path": "/eiJ8s0akgzHFhbMxw75B6UtRzQ4.jpg",
       "original_language": "en",
@@ -2386,15 +2348,15 @@
         }
       ]
     },
-    "f0c53fec-8d24-48ae-b07d-8852eb6b5c84": {
+    "f4cd6e47-793a-4b06-947c-a5485b48c492": {
       "media_type": "movie",
-      "name": "The Shop Around the Corner",
-      "overview": "Two employees at a gift shop can barely stand one another, without realising that they are falling in love through the post as each other's anonymous pen pal.",
-      "release_date": "1940-01-12",
-      "runtime": 99,
-      "vote_average": 8.029,
-      "poster_path": "/dZ1aEzGYRiqJwPfjS6VL7wUkHmF.jpg",
-      "backdrop_path": "/wqgZSvgoctaadgwUdPYVsksivxn.jpg",
+      "name": "Forrest Gump",
+      "overview": "A man with a low IQ has accomplished great things in his life and been present during significant historic events—in each case, far exceeding what anyone imagined he could do. But despite all he has achieved, his one true love eludes him.",
+      "release_date": "1994-06-23",
+      "runtime": 142,
+      "vote_average": 8.461,
+      "poster_path": "/Cw4hIUIAmSYfK9QfaUW5igp9La.jpg",
+      "backdrop_path": "/66Kn4XWhkuPkJxOJyPEx4U2CUfN.jpg",
       "original_language": "en",
       "genres": [
         {
@@ -2482,32 +2444,28 @@
         }
       ]
     },
-    "091bd38d-d2d3-4536-85f4-d570484e275c": {
+    "7349652d-89b8-4dd5-b239-de5678c92ab0": {
       "media_type": "movie",
-      "name": "Lupin the 3rd: Goemon's Blood Spray",
-      "overview": "A yakuza boss hires Goemon Ishikawa, a modern day samurai, to protect him aboard his cruise ship casino. Everything goes sideways when the famous thief, Lupin the Third, tries to rob the vessel. Lupin's being hunted by a powerful and mysterious man: the so called “Ghost of Bermuda.” With Goemon's employer dead in the ensuing chaos, his honor is at stake, and the only way to preserve it is with blood. But this opponent is like no other, and to make things right, Goemon may need to sharpen not only his sword, but himself as well!",
-      "release_date": "2017-02-04",
-      "runtime": 54,
-      "vote_average": 7.8,
-      "poster_path": "/gdITbnd5QJzSWhntA3KkvQV4JHV.jpg",
-      "backdrop_path": "/pHIF6Uc79qcquP5LEz22yPUpSOc.jpg",
-      "original_language": "ja",
+      "name": "Kingsman: The Secret Service",
+      "overview": "The story of a super-secret spy organization that recruits an unrefined but promising street kid into the agency's ultra-competitive training program just as a global threat emerges from a twisted tech genius.",
+      "release_date": "2015-01-24",
+      "runtime": 129,
+      "vote_average": 7.612,
+      "poster_path": "/r6q9wZK5a2K51KFj4LWVID6Ja1r.jpg",
+      "backdrop_path": "/qzUIOTk0E3F1zjvYjcBRTKUTgf9.jpg",
+      "original_language": "en",
       "genres": [
         {
-          "id": "de7d1a72-fc6b-43e3-87fe-e44552939f71",
-          "name": "Animation"
+          "id": "00dc9ba1-0d93-4a02-85b8-2ed3d0160284",
+          "name": "Crime"
         },
         {
           "id": "445a7e50-434a-4bbf-96b1-1807ab58dd90",
           "name": "Action"
         },
         {
-          "id": "00dc9ba1-0d93-4a02-85b8-2ed3d0160284",
-          "name": "Crime"
-        },
-        {
-          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
-          "name": "Drama"
+          "id": "7e29413e-7bbc-4de0-be0e-3a8fcd652fbe",
+          "name": "Comedy"
         }
       ]
     },
@@ -2548,31 +2506,6 @@
         }
       ]
     },
-    "7349652d-89b8-4dd5-b239-de5678c92ab0": {
-      "media_type": "movie",
-      "name": "Kingsman: The Secret Service",
-      "overview": "The story of a super-secret spy organization that recruits an unrefined but promising street kid into the agency's ultra-competitive training program just as a global threat emerges from a twisted tech genius.",
-      "release_date": "2015-01-24",
-      "runtime": 129,
-      "vote_average": 7.612,
-      "poster_path": "/r6q9wZK5a2K51KFj4LWVID6Ja1r.jpg",
-      "backdrop_path": "/qzUIOTk0E3F1zjvYjcBRTKUTgf9.jpg",
-      "original_language": "en",
-      "genres": [
-        {
-          "id": "00dc9ba1-0d93-4a02-85b8-2ed3d0160284",
-          "name": "Crime"
-        },
-        {
-          "id": "445a7e50-434a-4bbf-96b1-1807ab58dd90",
-          "name": "Action"
-        },
-        {
-          "id": "7e29413e-7bbc-4de0-be0e-3a8fcd652fbe",
-          "name": "Comedy"
-        }
-      ]
-    },
     "ea268436-50c6-4b48-b84f-304eba9fb39b": {
       "media_type": "movie",
       "name": "Le Deuxième Souffle",
@@ -2598,28 +2531,45 @@
         }
       ]
     },
-    "f0fd6c1e-afc8-44b1-9180-6fa2b972f275": {
+    "848b7965-3ce6-4936-8878-f911c817d8df": {
       "media_type": "movie",
-      "name": "Elite Squad",
-      "overview": "In 1997, before the visit of the pope to Rio de Janeiro, Captain Nascimento from BOPE (Special Police Operations Battalion) is assigned to eliminate the risks of the drug dealers in a dangerous slum nearby where the pope intends to be lodged.",
-      "release_date": "2007-10-05",
-      "runtime": 115,
-      "vote_average": 8.055,
-      "poster_path": "/lwIXz785N2fXi8hsBr1IXciFlkM.jpg",
-      "backdrop_path": "/huUgrGkCetYSkDl5fMvZCXCbFKl.jpg",
-      "original_language": "pt",
+      "name": "Killers of the Flower Moon",
+      "overview": "When oil is discovered in 1920s Oklahoma under Osage Nation land, the Osage people are murdered one by one—until the FBI steps in to unravel the mystery.",
+      "release_date": "2023-10-18",
+      "runtime": 206,
+      "vote_average": 7.396,
+      "poster_path": "/dB6Krk806zeqd0YNp2ngQ9zXteH.jpg",
+      "backdrop_path": "/jwjCWMPWSQ7h3sqG4mqI7pMEZu0.jpg",
+      "original_language": "en",
       "genres": [
+        {
+          "id": "00dc9ba1-0d93-4a02-85b8-2ed3d0160284",
+          "name": "Crime"
+        },
         {
           "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
           "name": "Drama"
         },
         {
-          "id": "445a7e50-434a-4bbf-96b1-1807ab58dd90",
-          "name": "Action"
-        },
+          "id": "ec76e633-f99f-4757-b690-ad9e0fb3a45d",
+          "name": "History"
+        }
+      ]
+    },
+    "9c5a5c6d-6452-44e5-b237-1b341011aaac": {
+      "media_type": "movie",
+      "name": "City of Men",
+      "overview": "Best buddies Acerola and Laranjinha, about to turn 18, discover things about their missing fathers' pasts which will shatter their solid friendship, in the middle of a war between rival drug gangs from Rio's favelas.",
+      "release_date": "2007-08-31",
+      "runtime": 106,
+      "vote_average": 7.021,
+      "poster_path": "/eVqTDE0seY23gw9aCpBmWTjIPdc.jpg",
+      "backdrop_path": "/1mJFeIf51DKAz84895htRmRzhs7.jpg",
+      "original_language": "pt",
+      "genres": [
         {
-          "id": "00dc9ba1-0d93-4a02-85b8-2ed3d0160284",
-          "name": "Crime"
+          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
+          "name": "Drama"
         }
       ]
     },
@@ -2648,20 +2598,49 @@
         }
       ]
     },
-    "9c5a5c6d-6452-44e5-b237-1b341011aaac": {
+    "f0fd6c1e-afc8-44b1-9180-6fa2b972f275": {
       "media_type": "movie",
-      "name": "City of Men",
-      "overview": "Best buddies Acerola and Laranjinha, about to turn 18, discover things about their missing fathers' pasts which will shatter their solid friendship, in the middle of a war between rival drug gangs from Rio's favelas.",
-      "release_date": "2007-08-31",
-      "runtime": 106,
-      "vote_average": 7.021,
-      "poster_path": "/eVqTDE0seY23gw9aCpBmWTjIPdc.jpg",
-      "backdrop_path": "/1mJFeIf51DKAz84895htRmRzhs7.jpg",
+      "name": "Elite Squad",
+      "overview": "In 1997, before the visit of the pope to Rio de Janeiro, Captain Nascimento from BOPE (Special Police Operations Battalion) is assigned to eliminate the risks of the drug dealers in a dangerous slum nearby where the pope intends to be lodged.",
+      "release_date": "2007-10-05",
+      "runtime": 115,
+      "vote_average": 8.055,
+      "poster_path": "/lwIXz785N2fXi8hsBr1IXciFlkM.jpg",
+      "backdrop_path": "/huUgrGkCetYSkDl5fMvZCXCbFKl.jpg",
       "original_language": "pt",
       "genres": [
         {
           "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
           "name": "Drama"
+        },
+        {
+          "id": "445a7e50-434a-4bbf-96b1-1807ab58dd90",
+          "name": "Action"
+        },
+        {
+          "id": "00dc9ba1-0d93-4a02-85b8-2ed3d0160284",
+          "name": "Crime"
+        }
+      ]
+    },
+    "c5d6700e-42db-441d-bac6-c4ae6b86480b": {
+      "media_type": "movie",
+      "name": "Boyz n the Hood",
+      "overview": "Three friends growing up in South Central Los Angeles navigate a neighborhood plagued by violence, unemployment, and crime, each responding differently to the harsh realities of street life. As tragedy strikes close to home, their friendship, choices, and hopes for a better future are put to the ultimate test.",
+      "release_date": "1991-07-12",
+      "runtime": 112,
+      "vote_average": 7.6,
+      "poster_path": "/kaS8BkTZESnkoB5i1zRQ02FIRGk.jpg",
+      "backdrop_path": "/ojzo9tMl8ZLrQgdGApZJFLuS331.jpg",
+      "original_language": "en",
+      "genres": [
+        {
+          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
+          "name": "Drama"
+        },
+        {
+          "id": "00dc9ba1-0d93-4a02-85b8-2ed3d0160284",
+          "name": "Crime"
         }
       ]
     },
@@ -2728,27 +2707,6 @@
         }
       ]
     },
-    "3e92f0e6-0735-4b8b-a9e3-34b723cfcff3": {
-      "media_type": "movie",
-      "name": "The Pianist",
-      "overview": "The true story of pianist Władysław Szpilman's experiences in Warsaw during the Nazi occupation. When the Jews of the city find themselves forced into a ghetto, Szpilman finds work playing in a café; and when his family is deported in 1942, he stays behind, works for a while as a laborer, and eventually goes into hiding in the ruins of the war-torn city.",
-      "release_date": "2002-09-17",
-      "runtime": 150,
-      "vote_average": 8.368,
-      "poster_path": "/2hFvxCCWrTmCYwfy7yum0GKRi3Y.jpg",
-      "backdrop_path": "/c0fB9xk7D1aVb3Bg2rk2SVJcGn.jpg",
-      "original_language": "en",
-      "genres": [
-        {
-          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
-          "name": "Drama"
-        },
-        {
-          "id": "e3f8d652-f924-46c7-ac0f-e654cfda2c19",
-          "name": "War"
-        }
-      ]
-    },
     "7833d686-a635-49c0-a99a-a2142062ca4a": {
       "media_type": "movie",
       "name": "The Way He Looks",
@@ -2767,6 +2725,31 @@
         {
           "id": "ebd5c906-7493-4631-882c-838b6ae71391",
           "name": "Romance"
+        }
+      ]
+    },
+    "557f8199-9b68-44e6-a1f2-e4e5afb3e272": {
+      "media_type": "movie",
+      "name": "Billy Elliot",
+      "overview": "County Durham, England, 1984. The miners' strike has started and the police have started coming up from Bethnal Green, starting a class war with the lower classes suffering. Caught in the middle of the conflict is 11-year old Billy Elliot, who, after leaving his boxing club for the day, stumbles upon a ballet class and finds out that he's naturally talented. He practices with his teacher Mrs. Wilkinson for an upcoming audition in Newcastle-upon Tyne for the royal Ballet school in London.",
+      "release_date": "2000-09-28",
+      "runtime": 111,
+      "vote_average": 7.604,
+      "poster_path": "/mYtqgWCJiXpDeZwjVcC3OQGD8IR.jpg",
+      "backdrop_path": "/urzflyf41uySpgciGHdQzpcaMOY.jpg",
+      "original_language": "en",
+      "genres": [
+        {
+          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
+          "name": "Drama"
+        },
+        {
+          "id": "7e29413e-7bbc-4de0-be0e-3a8fcd652fbe",
+          "name": "Comedy"
+        },
+        {
+          "id": "ed0ef2cb-076b-415f-831a-d51e944b5694",
+          "name": "Music"
         }
       ]
     },
@@ -2810,23 +2793,6 @@
           "id": "00dc9ba1-0d93-4a02-85b8-2ed3d0160284",
           "name": "Crime"
         },
-        {
-          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
-          "name": "Drama"
-        }
-      ]
-    },
-    "427cfa34-17df-4199-93e9-e73627ae20b5": {
-      "media_type": "movie",
-      "name": "Where Hope Grows",
-      "overview": "Calvin Campbell is a former professional baseball player sent to an early retirement due to his panic attacks at the plate. Even though he had all the talent for the big leagues, he struggles with the curveballs life has thrown him. Today, he mindlessly sleepwalks through his days and the challenge of raising his teenager daughter. His life is in a slow downward spiral when it is suddenly awakened and invigorated by the most unlikely person – Produce, a young-man with Down syndrome who works at the local grocery store.",
-      "release_date": "2014-04-06",
-      "runtime": 95,
-      "vote_average": 7.874,
-      "poster_path": "/gQmOsU2hA0PrGvxGjzty1S2OO3H.jpg",
-      "backdrop_path": "/fLJUO27NcQymwcBkNX4Na8NNk64.jpg",
-      "original_language": "en",
-      "genres": [
         {
           "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
           "name": "Drama"
@@ -2985,7 +2951,7 @@
       "overview": "Two brothers become entangled in a scheme that turns out to be too good to be true. As they try to navigate their way through the dangerous world of the Russian mafia, family bonds begin to fray with life-altering consequences.",
       "release_date": "2026-11-13",
       "runtime": 115,
-      "vote_average": 7.073,
+      "vote_average": 7.088,
       "poster_path": "/p6oLmq5KmuWY6uRXBQBL2q30jia.jpg",
       "backdrop_path": "/7QshsnWS3NIZp60qMgcYm1C6dxm.jpg",
       "original_language": "en",
@@ -3123,7 +3089,7 @@
       "overview": "A family dog – with a near-human soul and a philosopher's mind – evaluates his life through the lessons learned by his human owner, a race-car driver.",
       "release_date": "2019-08-08",
       "runtime": 109,
-      "vote_average": 8.141,
+      "vote_average": 8.14,
       "poster_path": "/mi5VN4ww0JZgRFJIaPxxTGKjUg7.jpg",
       "backdrop_path": "/av2g9V7fJRnD98mzWZBDaHS69Vv.jpg",
       "original_language": "en",
@@ -3177,6 +3143,27 @@
         {
           "id": "b2de9ef5-ed9e-4358-a1ab-475daa07fde6",
           "name": "Thriller"
+        }
+      ]
+    },
+    "34a5b099-3ac0-4e2c-bf47-429c9d160011": {
+      "media_type": "movie",
+      "name": "Full Metal Jacket",
+      "overview": "A pragmatic U.S. Marine observes the dehumanizing effects the U.S.-Vietnam War has on his fellow recruits from their brutal boot camp training to the bloody street fighting in Hue.",
+      "release_date": "1987-06-26",
+      "runtime": 117,
+      "vote_average": 8.118,
+      "poster_path": "/kMKyx1k8hWWscYFnPbnxxN4Eqo4.jpg",
+      "backdrop_path": "/3k2TRmqMjgt7tcwkYwZQdctnty3.jpg",
+      "original_language": "en",
+      "genres": [
+        {
+          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
+          "name": "Drama"
+        },
+        {
+          "id": "e3f8d652-f924-46c7-ac0f-e654cfda2c19",
+          "name": "War"
         }
       ]
     },
@@ -3273,35 +3260,6 @@
         {
           "id": "03dfad0a-3ddb-4da8-9ed9-a5e3d5908922",
           "name": "Science Fiction"
-        }
-      ]
-    },
-    "41648e95-4012-4ed9-be67-d35db2ccf1a2": {
-      "media_type": "movie",
-      "name": "Planet of the Apes",
-      "overview": "Astronaut Taylor crash lands on a distant planet ruled by apes who use a primitive race of humans for experimentation and sport. Soon Taylor finds himself among the hunted, his life in the hands of a benevolent chimpanzee scientist.",
-      "release_date": "1968-02-07",
-      "runtime": 112,
-      "vote_average": 7.657,
-      "poster_path": "/2r9iKnlSYEk4daQadsXfcjHfIjQ.jpg",
-      "backdrop_path": "/5t6ImiTApy90YJ2QgYOCkjeav58.jpg",
-      "original_language": "en",
-      "genres": [
-        {
-          "id": "03dfad0a-3ddb-4da8-9ed9-a5e3d5908922",
-          "name": "Science Fiction"
-        },
-        {
-          "id": "445a7e50-434a-4bbf-96b1-1807ab58dd90",
-          "name": "Action"
-        },
-        {
-          "id": "6924aa1f-ba2d-4f59-aed2-cf6a491456b2",
-          "name": "Adventure"
-        },
-        {
-          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
-          "name": "Drama"
         }
       ]
     },
@@ -3715,49 +3673,53 @@
         }
       ]
     },
-    "d74aa429-15ed-468e-ba7e-febe383218cc": {
+    "8df42d30-41b0-4a22-b7d0-2c1f484f8143": {
       "media_type": "movie",
-      "name": "The Substance",
-      "overview": "A fading celebrity decides to use a black market drug, a cell-replicating substance that temporarily creates a younger, better version of herself.",
-      "release_date": "2024-09-18",
-      "runtime": 141,
-      "vote_average": 7.13,
-      "poster_path": "/lqoMzCcZYEFK729d6qzt349fB4o.jpg",
-      "backdrop_path": "/bVSOgrxasVJF6V71T7v2KfBRSzu.jpg",
+      "name": "Leave Her to Heaven",
+      "overview": "A socialite marries a prominent novelist, which spurs a violent, obsessive, and dangerous jealousy in her.",
+      "release_date": "1945-12-25",
+      "runtime": 110,
+      "vote_average": 7.462,
+      "poster_path": "/aUzQZt2UlaurZ3wlhzVXQb6PQk8.jpg",
+      "backdrop_path": "/xev5ZxcOgXFRRJVgnHBt5fGifwb.jpg",
       "original_language": "en",
       "genres": [
         {
-          "id": "ba14e985-29b4-49c0-a46e-9a43c477af7d",
-          "name": "Horror"
+          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
+          "name": "Drama"
         },
         {
-          "id": "03dfad0a-3ddb-4da8-9ed9-a5e3d5908922",
-          "name": "Science Fiction"
+          "id": "ebd5c906-7493-4631-882c-838b6ae71391",
+          "name": "Romance"
+        },
+        {
+          "id": "b2de9ef5-ed9e-4358-a1ab-475daa07fde6",
+          "name": "Thriller"
         }
       ]
     },
-    "16057bf9-766d-447f-bd37-c220c42d3ee9": {
+    "582a7fd1-5811-4fb7-95ed-7192acb65ae8": {
       "media_type": "movie",
-      "name": "The Matrix Resurrections",
-      "overview": "Plagued by strange memories, Neo's life takes an unexpected turn when he finds himself back inside the Matrix.",
-      "release_date": "2021-12-16",
-      "runtime": 148,
-      "vote_average": 6.295,
-      "poster_path": "/8c4a8kE7PizaGQQnditMmI1xbRp.jpg",
-      "backdrop_path": "/eNI7PtK6DEYgZmHWP9gQNuff8pv.jpg",
+      "name": "The Matrix Reloaded",
+      "overview": "The Resistance builds in numbers as humans are freed from the Matrix and brought to the city of Zion. Neo discovers his superpowers, including the ability to see the code inside the Matrix. With machine sentinels digging to Zion in 72 hours, Neo, Morpheus and Trinity must find the Keymaker to ultimately reach the Source.",
+      "release_date": "2003-05-15",
+      "runtime": 138,
+      "vote_average": 7.09,
+      "poster_path": "/8xEVAe84zlL9rkfYT6dZXero4KK.jpg",
+      "backdrop_path": "/ihOJcrorpDQtHTzIOrobbOhpJsj.jpg",
       "original_language": "en",
       "genres": [
-        {
-          "id": "03dfad0a-3ddb-4da8-9ed9-a5e3d5908922",
-          "name": "Science Fiction"
-        },
         {
           "id": "445a7e50-434a-4bbf-96b1-1807ab58dd90",
           "name": "Action"
         },
         {
-          "id": "6924aa1f-ba2d-4f59-aed2-cf6a491456b2",
-          "name": "Adventure"
+          "id": "03dfad0a-3ddb-4da8-9ed9-a5e3d5908922",
+          "name": "Science Fiction"
+        },
+        {
+          "id": "b2de9ef5-ed9e-4358-a1ab-475daa07fde6",
+          "name": "Thriller"
         }
       ]
     },
@@ -3792,7 +3754,7 @@
       "overview": "In a violent, near-apocalyptic Detroit, evil corporation Omni Consumer Products wins a contract from the city government to privatize the police force. To test their crime-eradicating cyborgs, the company leads street cop Alex Murphy into an armed confrontation with crime lord Boddicker so they can use his body to support their untested RoboCop prototype. But when RoboCop learns of the company's nefarious plans, he turns on his masters.",
       "release_date": "1987-07-17",
       "runtime": 102,
-      "vote_average": 7.375,
+      "vote_average": 7.374,
       "poster_path": "/hHtOgGb3NihlyRATHlKPaFApbrd.jpg",
       "backdrop_path": "/xcaX6BZ1JUPSVMH2gBkWIckLLaA.jpg",
       "original_language": "en",
@@ -3804,6 +3766,81 @@
         {
           "id": "03dfad0a-3ddb-4da8-9ed9-a5e3d5908922",
           "name": "Science Fiction"
+        },
+        {
+          "id": "b2de9ef5-ed9e-4358-a1ab-475daa07fde6",
+          "name": "Thriller"
+        }
+      ]
+    },
+    "bbc5c582-d6e7-4368-8776-be05f415e80f": {
+      "media_type": "movie",
+      "name": "The Terminator",
+      "overview": "In the post-apocalyptic future, reigning tyrannical supercomputers teleport a cyborg assassin known as the \"Terminator\" back to 1984 to kill Sarah Connor, whose unborn son is destined to lead insurgents against 21st century mechanical hegemony. Meanwhile, the human-resistance movement dispatches a lone warrior to safeguard Sarah. Can he stop the virtually indestructible killing machine?",
+      "release_date": "1984-10-26",
+      "runtime": 108,
+      "vote_average": 7.702,
+      "poster_path": "/qvktm0BHcnmDpul4Hz01GIazWPr.jpg",
+      "backdrop_path": "/ffdqHMWkh1h9MABwIfbfRJhgFW6.jpg",
+      "original_language": "en",
+      "genres": [
+        {
+          "id": "445a7e50-434a-4bbf-96b1-1807ab58dd90",
+          "name": "Action"
+        },
+        {
+          "id": "03dfad0a-3ddb-4da8-9ed9-a5e3d5908922",
+          "name": "Science Fiction"
+        },
+        {
+          "id": "b2de9ef5-ed9e-4358-a1ab-475daa07fde6",
+          "name": "Thriller"
+        }
+      ]
+    },
+    "9a6dc78c-207b-4773-9fe0-1d53f07ca84e": {
+      "media_type": "movie",
+      "name": "The Fifth Element",
+      "overview": "In 2263, a taxi driver is unintentionally given the task of saving a young girl who is part of the key that will ensure the survival of humanity.",
+      "release_date": "1997-05-02",
+      "runtime": 126,
+      "vote_average": 7.596,
+      "poster_path": "/fPtlCO1yQtnoLHOwKtWz7db6RGU.jpg",
+      "backdrop_path": "/jW21PoKwqs79wk6bfiYezox63mK.jpg",
+      "original_language": "fr",
+      "genres": [
+        {
+          "id": "03dfad0a-3ddb-4da8-9ed9-a5e3d5908922",
+          "name": "Science Fiction"
+        },
+        {
+          "id": "445a7e50-434a-4bbf-96b1-1807ab58dd90",
+          "name": "Action"
+        },
+        {
+          "id": "6924aa1f-ba2d-4f59-aed2-cf6a491456b2",
+          "name": "Adventure"
+        }
+      ]
+    },
+    "739a55ed-4924-48c0-8211-6573fb3a7c6b": {
+      "media_type": "movie",
+      "name": "Blade Runner",
+      "overview": "In the smog-choked dystopian Los Angeles of 2019, blade runner Rick Deckard is called out of retirement to terminate a quartet of replicants who have escaped to Earth seeking their creator for a way to extend their short life spans.",
+      "release_date": "1982-06-25",
+      "runtime": 118,
+      "vote_average": 7.935,
+      "poster_path": "/63N9uy8nd9j7Eog2axPQ8lbr3Wj.jpg",
+      "backdrop_path": "/2spEHYDcyE9r9mS7AFEscfKVDzO.jpg",
+      "original_language": "en",
+      "genres": [
+        {
+          "id": "03dfad0a-3ddb-4da8-9ed9-a5e3d5908922",
+          "name": "Science Fiction"
+        },
+        {
+          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
+          "name": "Drama"
         },
         {
           "id": "b2de9ef5-ed9e-4358-a1ab-475daa07fde6",
@@ -3836,46 +3873,17 @@
         }
       ]
     },
-    "739a55ed-4924-48c0-8211-6573fb3a7c6b": {
+    "e163b964-fc47-4150-8f68-f9a5bb7d0621": {
       "media_type": "movie",
-      "name": "Blade Runner",
-      "overview": "In the smog-choked dystopian Los Angeles of 2019, blade runner Rick Deckard is called out of retirement to terminate a quartet of replicants who have escaped to Earth seeking their creator for a way to extend their short life spans.",
-      "release_date": "1982-06-25",
-      "runtime": 118,
-      "vote_average": 7.935,
-      "poster_path": "/63N9uy8nd9j7Eog2axPQ8lbr3Wj.jpg",
-      "backdrop_path": "/2spEHYDcyE9r9mS7AFEscfKVDzO.jpg",
+      "name": "Everything Everywhere All at Once",
+      "overview": "An aging Chinese immigrant is swept up in an insane adventure, where she alone can save what's important to her by connecting with the lives she could have led in other universes.",
+      "release_date": "2022-03-24",
+      "runtime": 140,
+      "vote_average": 7.712,
+      "poster_path": "/u68AjlvlutfEIcpmbYpKcdi09ut.jpg",
+      "backdrop_path": "/fIwiFha3WPu5nHkBeMQ4GzEk0Hv.jpg",
       "original_language": "en",
       "genres": [
-        {
-          "id": "03dfad0a-3ddb-4da8-9ed9-a5e3d5908922",
-          "name": "Science Fiction"
-        },
-        {
-          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
-          "name": "Drama"
-        },
-        {
-          "id": "b2de9ef5-ed9e-4358-a1ab-475daa07fde6",
-          "name": "Thriller"
-        }
-      ]
-    },
-    "9a6dc78c-207b-4773-9fe0-1d53f07ca84e": {
-      "media_type": "movie",
-      "name": "The Fifth Element",
-      "overview": "In 2263, a taxi driver is unintentionally given the task of saving a young girl who is part of the key that will ensure the survival of humanity.",
-      "release_date": "1997-05-02",
-      "runtime": 126,
-      "vote_average": 7.6,
-      "poster_path": "/fPtlCO1yQtnoLHOwKtWz7db6RGU.jpg",
-      "backdrop_path": "/jW21PoKwqs79wk6bfiYezox63mK.jpg",
-      "original_language": "fr",
-      "genres": [
-        {
-          "id": "03dfad0a-3ddb-4da8-9ed9-a5e3d5908922",
-          "name": "Science Fiction"
-        },
         {
           "id": "445a7e50-434a-4bbf-96b1-1807ab58dd90",
           "name": "Action"
@@ -3883,6 +3891,10 @@
         {
           "id": "6924aa1f-ba2d-4f59-aed2-cf6a491456b2",
           "name": "Adventure"
+        },
+        {
+          "id": "03dfad0a-3ddb-4da8-9ed9-a5e3d5908922",
+          "name": "Science Fiction"
         }
       ]
     },
@@ -3892,7 +3904,7 @@
       "overview": "During the rise of fascism in Mussolini's Italy, a wooden boy brought magically to life struggles to live up to his father's expectations.",
       "release_date": "2022-11-09",
       "runtime": 117,
-      "vote_average": 7.979,
+      "vote_average": 7.977,
       "poster_path": "/vx1u0uwxdlhV2MUzj4VlcMB0N6m.jpg",
       "backdrop_path": "/e782pDRAlu4BG0ahd777n8zfPzZ.jpg",
       "original_language": "en",
@@ -4003,6 +4015,27 @@
         }
       ]
     },
+    "859e60c3-07a6-49d3-b9ee-fd9a370e96fb": {
+      "media_type": "movie",
+      "name": "My Name Ain't Johnny",
+      "overview": "The true story of João Guilherme Estrella (\"Johnny\"), a young middle-class bon vivant who became a big-time cocaine dealer in Rio de Janeiro in the early 1990s.",
+      "release_date": "2008-01-04",
+      "runtime": 124,
+      "vote_average": 7.062,
+      "poster_path": "/mKDKutX0bCvg401k68U9Nt7EG0y.jpg",
+      "backdrop_path": "/uAX6NW8kFFrGmc0nJTWL7ajymQf.jpg",
+      "original_language": "pt",
+      "genres": [
+        {
+          "id": "00dc9ba1-0d93-4a02-85b8-2ed3d0160284",
+          "name": "Crime"
+        },
+        {
+          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
+          "name": "Drama"
+        }
+      ]
+    },
     "72e73af4-57ff-42d9-b42a-4f549b2d7773": {
       "media_type": "movie",
       "name": "When I'm Young",
@@ -4074,27 +4107,6 @@
         }
       ]
     },
-    "505f9303-f50e-424b-aec6-e04fcda55277": {
-      "media_type": "movie",
-      "name": "Running on Empty",
-      "overview": "The Popes are a family who haven't been able to use their real identity for years. In the late sixties, the parents set a weapons lab afire in an effort to hinder the government's Vietnam war campaign. Ever since then, the Popes have been on the run with the authorities never far behind. Their survival is threatened when their eldest son falls in love with a girl, and announces his wish to live his life on his own terms.",
-      "release_date": "1988-09-09",
-      "runtime": 116,
-      "vote_average": 7.4,
-      "poster_path": "/kzhyruFxY4Z5Ert8M9tuM2MV8dd.jpg",
-      "backdrop_path": "/xZGCJleQaeqi5jFsvcOoqfsMZvT.jpg",
-      "original_language": "en",
-      "genres": [
-        {
-          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
-          "name": "Drama"
-        },
-        {
-          "id": "00dc9ba1-0d93-4a02-85b8-2ed3d0160284",
-          "name": "Crime"
-        }
-      ]
-    },
     "41fb9dea-43b6-4dde-aadf-f566cd82ea41": {
       "media_type": "movie",
       "name": "Front of the Class",
@@ -4109,35 +4121,6 @@
         {
           "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
           "name": "Drama"
-        }
-      ]
-    },
-    "65190c8b-1ed8-4dfb-bda9-659893b8d12a": {
-      "media_type": "movie",
-      "name": "Sonic the Hedgehog 3",
-      "overview": "Sonic, Knuckles, and Tails reunite against a powerful new adversary, Shadow, a mysterious villain with powers unlike anything they have faced before. With their abilities outmatched in every way, Team Sonic must seek out an unlikely alliance in hopes of stopping Shadow and protecting the planet.",
-      "release_date": "2024-12-19",
-      "runtime": 110,
-      "vote_average": 7.595,
-      "poster_path": "/d8Ryb8AunYAuycVKDp5HpdWPKgC.jpg",
-      "backdrop_path": "/zOpe0eHsq0A2NvNyBbtT6sj53qV.jpg",
-      "original_language": "en",
-      "genres": [
-        {
-          "id": "445a7e50-434a-4bbf-96b1-1807ab58dd90",
-          "name": "Action"
-        },
-        {
-          "id": "7e29413e-7bbc-4de0-be0e-3a8fcd652fbe",
-          "name": "Comedy"
-        },
-        {
-          "id": "e2b96ad8-519c-4305-b844-059f0fbfd234",
-          "name": "Family"
-        },
-        {
-          "id": "03dfad0a-3ddb-4da8-9ed9-a5e3d5908922",
-          "name": "Science Fiction"
         }
       ]
     },
@@ -4243,7 +4226,7 @@
       "overview": "In a pre-revolutionary Russia, a poor Jewish milkman struggles with the challenges of a changing world as his daughters fall in love and antisemitism grows.",
       "release_date": "1971-11-03",
       "runtime": 181,
-      "vote_average": 7.739,
+      "vote_average": 7.7,
       "poster_path": "/qXIv5P7hUroBgn5lLkRcXYe7W4n.jpg",
       "backdrop_path": "/n1pItGYLcgAh7c0ewjWeXKTjXFT.jpg",
       "original_language": "en",
@@ -4255,6 +4238,52 @@
         {
           "id": "ebd5c906-7493-4631-882c-838b6ae71391",
           "name": "Romance"
+        }
+      ]
+    },
+    "c2d751d1-e397-4f38-a19d-851cfa400991": {
+      "media_type": "movie",
+      "name": "Casablanca",
+      "overview": "In Casablanca, Morocco in December 1941, a cynical American expatriate meets a former lover, with unforeseen complications.",
+      "release_date": "1943-01-15",
+      "runtime": 102,
+      "vote_average": 8.144,
+      "poster_path": "/lGCEKlJo2CnWydQj7aamY7s1S7Q.jpg",
+      "backdrop_path": "/87wqeMeUeMRLjsE1IWNKJcPlpuC.jpg",
+      "original_language": "en",
+      "genres": [
+        {
+          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
+          "name": "Drama"
+        },
+        {
+          "id": "ebd5c906-7493-4631-882c-838b6ae71391",
+          "name": "Romance"
+        }
+      ]
+    },
+    "51ef543f-f7f9-40a1-a820-c7a17fce8101": {
+      "media_type": "movie",
+      "name": "I Am Legend",
+      "overview": "Robert Neville is a scientist who was unable to stop the spread of the terrible virus that was incurable and man-made. Immune, Neville is now the last human survivor in what is left of New York City and perhaps the world. For three years, Neville has faithfully sent out daily radio messages, desperate to find any other survivors who might be out there. But he is not alone.",
+      "release_date": "2007-12-12",
+      "runtime": 101,
+      "vote_average": 7.227,
+      "poster_path": "/fhbiz5BsGUVEZmzPP72SoPlbMz0.jpg",
+      "backdrop_path": "/ePgD1cwmklyrFBjl6z96IuixuSY.jpg",
+      "original_language": "en",
+      "genres": [
+        {
+          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
+          "name": "Drama"
+        },
+        {
+          "id": "03dfad0a-3ddb-4da8-9ed9-a5e3d5908922",
+          "name": "Science Fiction"
+        },
+        {
+          "id": "b2de9ef5-ed9e-4358-a1ab-475daa07fde6",
+          "name": "Thriller"
         }
       ]
     },
@@ -4473,7 +4502,7 @@
       "overview": "Shang-Chi must confront the past he thought he left behind when he is drawn into the web of the mysterious Ten Rings organization.",
       "release_date": "2021-09-01",
       "runtime": 132,
-      "vote_average": 7.47,
+      "vote_average": 7.469,
       "poster_path": "/9f2Q0U3IOsLgrI2HkvldwSABZy5.jpg",
       "backdrop_path": "/zxWAv1A34kdYslBi4ekMDtgIGUt.jpg",
       "original_language": "en",
@@ -4521,31 +4550,6 @@
         }
       ]
     },
-    "78dd2a15-9e5e-43b4-8034-bbb89f888c5b": {
-      "media_type": "movie",
-      "name": "Mortal Kombat II",
-      "overview": "The fan favorite champions—now joined by Johnny Cage himself—are pitted against one another in the ultimate, no-holds barred, gory battle to defeat the dark rule of Shao Kahn that threatens the very existence of the Earthrealm and its defenders.",
-      "release_date": "2026-05-06",
-      "runtime": 116,
-      "vote_average": 7.751,
-      "poster_path": "/hwRdDFIhaEmpRgoki805YvyyjZf.jpg",
-      "backdrop_path": "/4EAAwpylq313qrDqpCxulUrXBNF.jpg",
-      "original_language": "en",
-      "genres": [
-        {
-          "id": "445a7e50-434a-4bbf-96b1-1807ab58dd90",
-          "name": "Action"
-        },
-        {
-          "id": "6924aa1f-ba2d-4f59-aed2-cf6a491456b2",
-          "name": "Adventure"
-        },
-        {
-          "id": "f65a4590-38e3-47f1-b4b4-f3c0dddb3399",
-          "name": "Fantasy"
-        }
-      ]
-    },
     "4addd4c7-d551-4fb6-9a46-0bb2cc7cf095": {
       "media_type": "movie",
       "name": "Kill Bill: Vol. 1",
@@ -4573,7 +4577,7 @@
       "overview": "A martial artist agrees to spy on a reclusive crime lord using his invitation to a tournament there as cover.",
       "release_date": "1973-08-17",
       "runtime": 102,
-      "vote_average": 7.42,
+      "vote_average": 7.421,
       "poster_path": "/vtoCU1PfAZSNTgt6uXnBOTLfpOk.jpg",
       "backdrop_path": "/zBrZWL0LqX5OHehEHqJpoqEW1Ru.jpg",
       "original_language": "en",
@@ -4661,7 +4665,7 @@
       "overview": "When a group of former childhood friends reconnect, their reunion takes a wild turn as they stumble upon a dangerous international plot—and must save the world.",
       "release_date": "2026-10-05",
       "runtime": 127,
-      "vote_average": 7.456,
+      "vote_average": 7.396,
       "poster_path": "/aHhHRz6nOpwkqJs5ASeRGAdK2dt.jpg",
       "backdrop_path": "/jdJsnhHfkIi3J7jwfiCFT4gXNx5.jpg",
       "original_language": "en",
@@ -4680,6 +4684,27 @@
         }
       ]
     },
+    "ff16bc45-9981-46a5-8737-10f5244ce97a": {
+      "media_type": "movie",
+      "name": "Dune",
+      "overview": "Paul Atreides, a brilliant and gifted young man born into a great destiny beyond his understanding, must travel to the most dangerous planet in the universe to ensure the future of his family and his people. As malevolent forces explode into conflict over the planet's exclusive supply of the most precious resource in existence - a commodity capable of unlocking humanity's greatest potential - only those who can conquer their fear will survive.",
+      "release_date": "2021-09-15",
+      "runtime": 155,
+      "vote_average": 7.788,
+      "poster_path": "/v1tRXZ4JtD2Iv6fjkPvT4GiwslV.jpg",
+      "backdrop_path": "/fAccm71iLrz8MTZ5ite2hgWV7I4.jpg",
+      "original_language": "en",
+      "genres": [
+        {
+          "id": "03dfad0a-3ddb-4da8-9ed9-a5e3d5908922",
+          "name": "Science Fiction"
+        },
+        {
+          "id": "6924aa1f-ba2d-4f59-aed2-cf6a491456b2",
+          "name": "Adventure"
+        }
+      ]
+    },
     "5aef74ae-5597-40b1-924b-3ce33e9700af": {
       "media_type": "movie",
       "name": "Nightcrawler",
@@ -4688,7 +4713,7 @@
       "runtime": 118,
       "vote_average": 7.708,
       "poster_path": "/j9HrX8f7GbZQm1BrBiR40uFQZSb.jpg",
-      "backdrop_path": "/aCnpRvVBqltC8ZuVP67C4fdUCb4.jpg",
+      "backdrop_path": "/bdI6U1mT0kCdTJ6TWtiFxQ42GSn.jpg",
       "original_language": "en",
       "genres": [
         {
@@ -4819,7 +4844,7 @@
       "overview": "A mother's last wishes send twins Jeanne and Simon on a journey to Middle East in search of their tangled roots. Adapted from Wajdi Mouawad's acclaimed play, Incendies tells the powerful and moving tale of two young adults' voyage to the core of deep-rooted hatred, never-ending wars and enduring love.",
       "release_date": "2010-09-17",
       "runtime": 131,
-      "vote_average": 8.105,
+      "vote_average": 8.106,
       "poster_path": "/yH6DAQVgbyj72S66gN4WWVoTjuf.jpg",
       "backdrop_path": "/f3ATwil5vmUeTsogBaMEKbBYBth.jpg",
       "original_language": "fr",
@@ -4930,31 +4955,6 @@
         }
       ]
     },
-    "7dcea267-4db5-4cb6-8868-97960d8f29d4": {
-      "media_type": "movie",
-      "name": "About Time",
-      "overview": "The night after another unsatisfactory New Year's party, Tim's father reveals to him that the men in their family have the ability to travel through time. They can't change history, but they can change what happens and has happened in their own lives. Thus begins the start of a lesson in learning to appreciate life itself as it is, as it comes, and most importantly, the people living alongside us.",
-      "release_date": "2013-06-27",
-      "runtime": 123,
-      "vote_average": 7.897,
-      "poster_path": "/ls6zswrOZVhCXQBh96DlbnLBajM.jpg",
-      "backdrop_path": "/fUmbOLgASynNe4nSoLCciMyC17t.jpg",
-      "original_language": "en",
-      "genres": [
-        {
-          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
-          "name": "Drama"
-        },
-        {
-          "id": "f65a4590-38e3-47f1-b4b4-f3c0dddb3399",
-          "name": "Fantasy"
-        },
-        {
-          "id": "ebd5c906-7493-4631-882c-838b6ae71391",
-          "name": "Romance"
-        }
-      ]
-    },
     "99551e0d-3957-49cd-a471-1151a6ac0b45": {
       "media_type": "movie",
       "name": "Close Encounters of the Third Kind",
@@ -4973,6 +4973,31 @@
         {
           "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
           "name": "Drama"
+        }
+      ]
+    },
+    "7dcea267-4db5-4cb6-8868-97960d8f29d4": {
+      "media_type": "movie",
+      "name": "About Time",
+      "overview": "The night after another unsatisfactory New Year's party, Tim's father reveals to him that the men in their family have the ability to travel through time. They can't change history, but they can change what happens and has happened in their own lives. Thus begins the start of a lesson in learning to appreciate life itself as it is, as it comes, and most importantly, the people living alongside us.",
+      "release_date": "2013-06-27",
+      "runtime": 123,
+      "vote_average": 7.896,
+      "poster_path": "/ls6zswrOZVhCXQBh96DlbnLBajM.jpg",
+      "backdrop_path": "/fUmbOLgASynNe4nSoLCciMyC17t.jpg",
+      "original_language": "en",
+      "genres": [
+        {
+          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
+          "name": "Drama"
+        },
+        {
+          "id": "f65a4590-38e3-47f1-b4b4-f3c0dddb3399",
+          "name": "Fantasy"
+        },
+        {
+          "id": "ebd5c906-7493-4631-882c-838b6ae71391",
+          "name": "Romance"
         }
       ]
     },
@@ -5057,7 +5082,7 @@
       "overview": "Everyone deserves a great love story, but for 17-year-old Simon Spier, it's a little more complicated. He hasn't told his family or friends that he's gay, and he doesn't know the identity of the anonymous classmate that he's fallen for online.",
       "release_date": "2018-02-16",
       "runtime": 110,
-      "vote_average": 7.951,
+      "vote_average": 7.95,
       "poster_path": "/snIsqVPmlu4LPjvToHpDotxa7Eh.jpg",
       "backdrop_path": "/nJSPkq5dtASykhiYIZhpCX9Zgeq.jpg",
       "original_language": "en",
@@ -5139,27 +5164,6 @@
         }
       ]
     },
-    "218a1cf1-8056-49b5-b936-28d5fa7aa030": {
-      "media_type": "movie",
-      "name": "Club Kid",
-      "overview": "A hard-partying New York City club promoter sees his whirlwind lifestyle upended by the arrival of the 10-year-old son he never knew he had.",
-      "release_date": "2026-11-04",
-      "runtime": 122,
-      "vote_average": 7.9,
-      "poster_path": "/o1qMU0ZB5XDX8IXJFFu3AkhOqjh.jpg",
-      "backdrop_path": "/4gOsPyhL50VaSpmHXffquJsbYQB.jpg",
-      "original_language": "en",
-      "genres": [
-        {
-          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
-          "name": "Drama"
-        },
-        {
-          "id": "7e29413e-7bbc-4de0-be0e-3a8fcd652fbe",
-          "name": "Comedy"
-        }
-      ]
-    },
     "4cd2dd46-16f0-45f0-8c61-1c0ea13087c6": {
       "media_type": "movie",
       "name": "Maurice",
@@ -5178,31 +5182,6 @@
         {
           "id": "ebd5c906-7493-4631-882c-838b6ae71391",
           "name": "Romance"
-        }
-      ]
-    },
-    "4329018a-b140-4612-8100-5789686b2c04": {
-      "media_type": "movie",
-      "name": "Touch of Evil",
-      "overview": "A border-town bombing draws Mexican investigator Miguel Vargas into a corruption-ridden police investigation led by crooked captain Hank Quinlan, setting off a deadly struggle over power, justice, and truth.",
-      "release_date": "1958-03-30",
-      "runtime": 111,
-      "vote_average": 7.735,
-      "poster_path": "/1pvRgmfBaoMczIJBOi9gCOZ4FMC.jpg",
-      "backdrop_path": "/4VoHeMD5EugrxmEfeUgxXpXyzuR.jpg",
-      "original_language": "en",
-      "genres": [
-        {
-          "id": "00dc9ba1-0d93-4a02-85b8-2ed3d0160284",
-          "name": "Crime"
-        },
-        {
-          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
-          "name": "Drama"
-        },
-        {
-          "id": "b2de9ef5-ed9e-4358-a1ab-475daa07fde6",
-          "name": "Thriller"
         }
       ]
     },
@@ -5229,7 +5208,7 @@
       "overview": "Jake is an injured Navy SEAL who becomes a mentor for his shy, struggling nephew Marc. Using the principles of his military training, Jake teaches Marc how to be a Warrior Kid as he enters high school.",
       "release_date": "2026-11-24",
       "runtime": 107,
-      "vote_average": 7.792,
+      "vote_average": 7.803,
       "poster_path": "/atI81xXKNVah7PJFBo3aXqQKtnG.jpg",
       "backdrop_path": "/vOByLZRhCIIItlSlCT7bYbI9MYL.jpg",
       "original_language": "en",
@@ -5258,6 +5237,52 @@
         {
           "id": "ebd5c906-7493-4631-882c-838b6ae71391",
           "name": "Romance"
+        }
+      ]
+    },
+    "8c248a1a-b033-4d58-a5de-56f4577271e1": {
+      "media_type": "movie",
+      "name": "Prayers for Bobby",
+      "overview": "Bobby Griffith was his mother's favorite son, the perfect all-American boy growing up under deeply religious influences in Walnut Creek, California. Bobby was also gay. Struggling with a conflict no one knew of, much less understood, Bobby finally came out to his family.",
+      "release_date": "2009-01-24",
+      "runtime": 89,
+      "vote_average": 8.067,
+      "poster_path": "/1viFwXluAettogGDsTrSUUg29lZ.jpg",
+      "backdrop_path": "/9BrhCgffilZPr3VOnDAKP9vBrU1.jpg",
+      "original_language": "en",
+      "genres": [
+        {
+          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
+          "name": "Drama"
+        },
+        {
+          "id": "ec76e633-f99f-4757-b690-ad9e0fb3a45d",
+          "name": "History"
+        },
+        {
+          "id": "97f47102-fd4d-4183-802d-4ed16e5571f3",
+          "name": "TV Movie"
+        }
+      ]
+    },
+    "218a1cf1-8056-49b5-b936-28d5fa7aa030": {
+      "media_type": "movie",
+      "name": "Club Kid",
+      "overview": "A hard-partying New York City club promoter sees his whirlwind lifestyle upended by the arrival of the 10-year-old son he never knew he had.",
+      "release_date": "2026-11-04",
+      "runtime": 122,
+      "vote_average": 7.883,
+      "poster_path": "/o1qMU0ZB5XDX8IXJFFu3AkhOqjh.jpg",
+      "backdrop_path": "/4gOsPyhL50VaSpmHXffquJsbYQB.jpg",
+      "original_language": "en",
+      "genres": [
+        {
+          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
+          "name": "Drama"
+        },
+        {
+          "id": "7e29413e-7bbc-4de0-be0e-3a8fcd652fbe",
+          "name": "Comedy"
         }
       ]
     },
@@ -5363,31 +5388,6 @@
         {
           "id": "ba14e985-29b4-49c0-a46e-9a43c477af7d",
           "name": "Horror"
-        }
-      ]
-    },
-    "557f8199-9b68-44e6-a1f2-e4e5afb3e272": {
-      "media_type": "movie",
-      "name": "Billy Elliot",
-      "overview": "County Durham, England, 1984. The miners' strike has started and the police have started coming up from Bethnal Green, starting a class war with the lower classes suffering. Caught in the middle of the conflict is 11-year old Billy Elliot, who, after leaving his boxing club for the day, stumbles upon a ballet class and finds out that he's naturally talented. He practices with his teacher Mrs. Wilkinson for an upcoming audition in Newcastle-upon Tyne for the royal Ballet school in London.",
-      "release_date": "2000-09-28",
-      "runtime": 111,
-      "vote_average": 7.604,
-      "poster_path": "/mYtqgWCJiXpDeZwjVcC3OQGD8IR.jpg",
-      "backdrop_path": "/urzflyf41uySpgciGHdQzpcaMOY.jpg",
-      "original_language": "en",
-      "genres": [
-        {
-          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
-          "name": "Drama"
-        },
-        {
-          "id": "7e29413e-7bbc-4de0-be0e-3a8fcd652fbe",
-          "name": "Comedy"
-        },
-        {
-          "id": "ed0ef2cb-076b-415f-831a-d51e944b5694",
-          "name": "Music"
         }
       ]
     },
@@ -5560,7 +5560,7 @@
       "overview": "A family is forced to live in silence while hiding from creatures that hunt by sound.",
       "release_date": "2018-04-03",
       "runtime": 91,
-      "vote_average": 7.393,
+      "vote_average": 7.392,
       "poster_path": "/nAU74GmpUk7t5iklEp3bufwDq4n.jpg",
       "backdrop_path": "/nHRUtBwFNnNN70vcQ7lAsjc2T6S.jpg",
       "original_language": "en",
@@ -5614,7 +5614,7 @@
       "overview": "After a mysterious blackout, a son goes out to investigate and captures footage of actual aliens. When the aliens follow he and his brothers back to their home all hell breaks lose.",
       "release_date": "1998-01-20",
       "runtime": 93,
-      "vote_average": 7.454,
+      "vote_average": 7.443,
       "poster_path": "/ix6kUUS6UkbzzTb3gVzHk9QcNxY.jpg",
       "backdrop_path": "/gHsz9q4OXw4dBfh3aDvnCkKzsRb.jpg",
       "original_language": "en",
@@ -5783,31 +5783,6 @@
         }
       ]
     },
-    "8df42d30-41b0-4a22-b7d0-2c1f484f8143": {
-      "media_type": "movie",
-      "name": "Leave Her to Heaven",
-      "overview": "A socialite marries a prominent novelist, which spurs a violent, obsessive, and dangerous jealousy in her.",
-      "release_date": "1945-12-25",
-      "runtime": 110,
-      "vote_average": 7.462,
-      "poster_path": "/aUzQZt2UlaurZ3wlhzVXQb6PQk8.jpg",
-      "backdrop_path": "/xev5ZxcOgXFRRJVgnHBt5fGifwb.jpg",
-      "original_language": "en",
-      "genres": [
-        {
-          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
-          "name": "Drama"
-        },
-        {
-          "id": "ebd5c906-7493-4631-882c-838b6ae71391",
-          "name": "Romance"
-        },
-        {
-          "id": "b2de9ef5-ed9e-4358-a1ab-475daa07fde6",
-          "name": "Thriller"
-        }
-      ]
-    },
     "5f53cd60-6d0c-489e-a779-37cd21b32471": {
       "media_type": "movie",
       "name": "In a Lonely Place",
@@ -5837,31 +5812,6 @@
         }
       ]
     },
-    "3f42bbd0-3563-4ee3-841e-9d29d3857b6c": {
-      "media_type": "movie",
-      "name": "Lion of the Desert",
-      "overview": "Resistance leader Omar Mukhtar opposes Italian colonization before World War II. The brutal guerrilla war against Italian General Rodolfo Graziani and the Fascist forces of Benito Mussolini highlights the struggle for Libyan independence and the harsh tactics utilised by the colonisers.",
-      "release_date": "1981-04-17",
-      "runtime": 173,
-      "vote_average": 7.335,
-      "poster_path": "/xm7CKN5mo09RNAcL1IP1xmJ5avT.jpg",
-      "backdrop_path": "/6hCRE8o7yy0UQkt46NYaB6p9aNY.jpg",
-      "original_language": "en",
-      "genres": [
-        {
-          "id": "ec76e633-f99f-4757-b690-ad9e0fb3a45d",
-          "name": "History"
-        },
-        {
-          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
-          "name": "Drama"
-        },
-        {
-          "id": "e3f8d652-f924-46c7-ac0f-e654cfda2c19",
-          "name": "War"
-        }
-      ]
-    },
     "1d81ce8f-7e98-4a4b-b51b-de06f23f8252": {
       "media_type": "movie",
       "name": "Now, Voyager",
@@ -5883,40 +5833,44 @@
         }
       ]
     },
-    "08daab01-35f1-48cc-afda-8bed328b1e85": {
+    "65ab739d-483b-43ae-9578-ab662497f42c": {
       "media_type": "movie",
-      "name": "To Be or Not to Be",
-      "overview": "During the Nazi occupation of Poland, an acting troupe becomes embroiled in a Polish soldier's efforts to track down a German spy.",
-      "release_date": "1942-03-06",
-      "runtime": 99,
-      "vote_average": 7.824,
-      "poster_path": "/dDQRpEoyjHT4fzw9cNklIvZuXYg.jpg",
-      "backdrop_path": "/28vvMlh490bxipmhkbYTQissiof.jpg",
+      "name": "High Sierra",
+      "overview": "Given a pardon from jail, Roy Earle gets back into the swing of things as he robs a swanky resort.",
+      "release_date": "1941-01-23",
+      "runtime": 100,
+      "vote_average": 7.099,
+      "poster_path": "/fkP6yy25Wja6Sn3AIlZ4F1BWsy0.jpg",
+      "backdrop_path": "/6AcvQvapwSI0fw2j9fVUxMOkwNB.jpg",
       "original_language": "en",
       "genres": [
         {
-          "id": "7e29413e-7bbc-4de0-be0e-3a8fcd652fbe",
-          "name": "Comedy"
+          "id": "00dc9ba1-0d93-4a02-85b8-2ed3d0160284",
+          "name": "Crime"
         },
         {
-          "id": "ebd5c906-7493-4631-882c-838b6ae71391",
-          "name": "Romance"
+          "id": "445a7e50-434a-4bbf-96b1-1807ab58dd90",
+          "name": "Action"
         },
         {
-          "id": "e3f8d652-f924-46c7-ac0f-e654cfda2c19",
-          "name": "War"
+          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
+          "name": "Drama"
+        },
+        {
+          "id": "b2de9ef5-ed9e-4358-a1ab-475daa07fde6",
+          "name": "Thriller"
         }
       ]
     },
-    "16b3a596-5e50-4c86-82f5-edb19b1fd626": {
+    "f741d1a7-a5c3-4c60-9e45-cc0fa2f89aaa": {
       "media_type": "movie",
-      "name": "The Best Years of Our Lives",
-      "overview": "It's the hope that sustains the spirit of every GI: the dream of the day when he will finally return home. For three WWII veterans, the day has arrived. But for each man, the dream is about to become a nightmare.",
-      "release_date": "1946-11-22",
-      "runtime": 171,
-      "vote_average": 7.749,
-      "poster_path": "/gd5EoAU4MM57sW3vlWxJ0NMM8cV.jpg",
-      "backdrop_path": "/n0og4mDtl08x9RLTWXt8zUKpqXQ.jpg",
+      "name": "Laura",
+      "overview": "A police detective falls in love with the woman whose murder he's investigating.",
+      "release_date": "1944-10-11",
+      "runtime": 88,
+      "vote_average": 7.633,
+      "poster_path": "/utpUn9TdBIx6x2QX91YhYzFZxg1.jpg",
+      "backdrop_path": "/d5HjGve67GkNC9lWpzZVKSotLlT.jpg",
       "original_language": "en",
       "genres": [
         {
@@ -5924,12 +5878,8 @@
           "name": "Drama"
         },
         {
-          "id": "ebd5c906-7493-4631-882c-838b6ae71391",
-          "name": "Romance"
-        },
-        {
-          "id": "e3f8d652-f924-46c7-ac0f-e654cfda2c19",
-          "name": "War"
+          "id": "b782efcb-70c7-4742-961e-0a167d9b73c9",
+          "name": "Mystery"
         }
       ]
     },
@@ -6048,7 +5998,7 @@
       "overview": "Down-on-his-luck veteran Tsugumo Hanshirō enters the courtyard of the prosperous House of Iyi. Unemployed, and with no family, he hopes to find a place to commit seppuku—and a worthy second to deliver the coup de grâce in his suicide ritual. The senior counselor for the Iyi clan questions the ronin’s resolve and integrity, suspecting Hanshirō of seeking charity rather than an honorable end. What follows is a pair of interlocking stories which lay bare the difference between honor and respect, and promises to examine the legendary foundations of the Samurai code.",
       "release_date": "1962-09-16",
       "runtime": 135,
-      "vote_average": 8.476,
+      "vote_average": 8.475,
       "poster_path": "/5konZnIbcAxZjP616Cz5o9bKEfW.jpg",
       "backdrop_path": "/5UOJ8wYxblPNE9KIdzbGCUC7gti.jpg",
       "original_language": "ja",
@@ -6067,20 +6017,28 @@
         }
       ]
     },
-    "e9e73055-6716-4a08-aaa0-39a28bc15a59": {
+    "c8250685-32dd-4d98-b90c-a0f94f67ea65": {
       "media_type": "movie",
-      "name": "Onibaba",
-      "overview": "While her son, Kichi, is away at war, a woman and her daughter-in-law survive by killing samurai who stray into their swamp, then selling whatever valuables they find. Both are devastated when they learn that Kichi has died, but his wife soon begins an affair with a neighbor who survived the war, Hachi. The mother disapproves and, when she can't steal Hachi for herself, tries to scare her daughter-in-law with a mysterious mask from a dead samurai.",
-      "release_date": "1964-11-21",
-      "runtime": 105,
-      "vote_average": 7.646,
-      "poster_path": "/xyPLG53OodhJtvfQEfcmC43l16O.jpg",
-      "backdrop_path": "/AcAMkNfQ21cL7EJzs5eVx24k3H4.jpg",
-      "original_language": "ja",
+      "name": "Crouching Tiger, Hidden Dragon",
+      "overview": "Two warriors in pursuit of a stolen sword and a notorious fugitive are led to an impetuous, physically-skilled, teenage nobleman's daughter, who is at a crossroads in her life.",
+      "release_date": "2000-07-06",
+      "runtime": 120,
+      "vote_average": 7.441,
+      "poster_path": "/iNDVBFNz4XyYzM9Lwip6atSTFqf.jpg",
+      "backdrop_path": "/nSm9cij9VRrGDoZoS16CPnX0FqK.jpg",
+      "original_language": "zh",
       "genres": [
         {
-          "id": "ba14e985-29b4-49c0-a46e-9a43c477af7d",
-          "name": "Horror"
+          "id": "ebd5c906-7493-4631-882c-838b6ae71391",
+          "name": "Romance"
+        },
+        {
+          "id": "445a7e50-434a-4bbf-96b1-1807ab58dd90",
+          "name": "Action"
+        },
+        {
+          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
+          "name": "Drama"
         }
       ]
     },
@@ -6127,6 +6085,27 @@
         {
           "id": "ebd5c906-7493-4631-882c-838b6ae71391",
           "name": "Romance"
+        }
+      ]
+    },
+    "c0fb4dab-f037-48a4-9d9a-b7cb8bbfcca8": {
+      "media_type": "movie",
+      "name": "The Face of Another",
+      "overview": "A businessman with a disfigured face obtains a lifelike mask from his new doctor, but the mask starts altering his personality and causing him to question his identity.",
+      "release_date": "1966-07-15",
+      "runtime": 122,
+      "vote_average": 7.762,
+      "poster_path": "/eUnFdf1Mf1b8AD3ChMPOCUfTBDQ.jpg",
+      "backdrop_path": "/g1C4dj1tTqtwKPjSBfWr01v9e7N.jpg",
+      "original_language": "ja",
+      "genres": [
+        {
+          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
+          "name": "Drama"
+        },
+        {
+          "id": "03dfad0a-3ddb-4da8-9ed9-a5e3d5908922",
+          "name": "Science Fiction"
         }
       ]
     },
@@ -6207,7 +6186,7 @@
       "overview": "Kyung-chul is a dangerous psychopath who kills for pleasure. Soo-hyeon, a top-secret agent, decides to track down the murderer himself. He promises himself that he will do everything in his power to take vengeance against the killer, even if it means that he must become a monster himself.",
       "release_date": "2010-08-12",
       "runtime": 144,
-      "vote_average": 7.81,
+      "vote_average": 7.809,
       "poster_path": "/zp5NrmYp80axIGiEiYPmm1CW6uH.jpg",
       "backdrop_path": "/dXDFWWxiEb6tg4ojMWQJrSI0Tun.jpg",
       "original_language": "ko",
@@ -6351,31 +6330,6 @@
         }
       ]
     },
-    "3d37a32e-16d5-4f43-9dda-73a545712f47": {
-      "media_type": "movie",
-      "name": "Heat",
-      "overview": "Obsessive master thief Neil McCauley leads a top-notch crew on various daring heists throughout Los Angeles while determined detective Vincent Hanna pursues him without rest. Each man recognizes and respects the ability and the dedication of the other even though they are aware their cat-and-mouse game may end in violence.",
-      "release_date": "1995-12-15",
-      "runtime": 170,
-      "vote_average": 7.952,
-      "poster_path": "/umSVjVdbVwtx5ryCA2QXL44Durm.jpg",
-      "backdrop_path": "/uI22JkEMediWyiRqhllNqeeGtW0.jpg",
-      "original_language": "en",
-      "genres": [
-        {
-          "id": "00dc9ba1-0d93-4a02-85b8-2ed3d0160284",
-          "name": "Crime"
-        },
-        {
-          "id": "445a7e50-434a-4bbf-96b1-1807ab58dd90",
-          "name": "Action"
-        },
-        {
-          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
-          "name": "Drama"
-        }
-      ]
-    },
     "a94b9340-564b-42c5-aa64-af09cf78cc22": {
       "media_type": "movie",
       "name": "Wild Horse Nine",
@@ -6461,48 +6415,6 @@
         {
           "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
           "name": "Drama"
-        }
-      ]
-    },
-    "8c248a1a-b033-4d58-a5de-56f4577271e1": {
-      "media_type": "movie",
-      "name": "Prayers for Bobby",
-      "overview": "Bobby Griffith was his mother's favorite son, the perfect all-American boy growing up under deeply religious influences in Walnut Creek, California. Bobby was also gay. Struggling with a conflict no one knew of, much less understood, Bobby finally came out to his family.",
-      "release_date": "2009-01-24",
-      "runtime": 89,
-      "vote_average": 8.067,
-      "poster_path": "/1viFwXluAettogGDsTrSUUg29lZ.jpg",
-      "backdrop_path": "/9BrhCgffilZPr3VOnDAKP9vBrU1.jpg",
-      "original_language": "en",
-      "genres": [
-        {
-          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
-          "name": "Drama"
-        },
-        {
-          "id": "ec76e633-f99f-4757-b690-ad9e0fb3a45d",
-          "name": "History"
-        },
-        {
-          "id": "97f47102-fd4d-4183-802d-4ed16e5571f3",
-          "name": "TV Movie"
-        }
-      ]
-    },
-    "7872cac9-bc0a-4d5f-af6c-e84914830ae0": {
-      "media_type": "movie",
-      "name": "Isle of Flowers",
-      "overview": "A tomato is planted, harvested and sold at a supermarket, but it rots and ends up in the trash. But it doesn’t end there: Isle of Flowers follows it up until its real end, among animals, trash, women and children. And then the difference between tomatoes, pigs and human beings becomes clear.",
-      "release_date": "1989-09-06",
-      "runtime": 13,
-      "vote_average": 8.213,
-      "poster_path": "/8eBYpkO9dvFBtfb9gZWmbFpmE7E.jpg",
-      "backdrop_path": "/41dlwQGNLTTTmEajckj3l2wdqxS.jpg",
-      "original_language": "pt",
-      "genres": [
-        {
-          "id": "409b9dc2-257a-489d-ab2b-788cd1845a5d",
-          "name": "Documentary"
         }
       ]
     },
@@ -6686,7 +6598,7 @@
       "overview": "When Alex is caught using magic to clean her room she is forced to go to wizard school with Justin. Max and Jerry camp out on the terrace to prove their manhood.",
       "release_date": "2008-04-06",
       "runtime": 46,
-      "vote_average": 9.043,
+      "vote_average": 9.046,
       "poster_path": "/bdc2L2xnH55chbam8bOvxuSDYst.jpg",
       "backdrop_path": "/j3jPLQ7HVSFoO32MPUPI2Xe04Vx.jpg",
       "original_language": "en",
@@ -6748,7 +6660,7 @@
       "overview": "Tired of scaring humans every October 31 with the same old bag of tricks, Jack Skellington, the spindly Pumpkin King of Halloween Town, kidnaps Santa Claus and plans to deliver shrunken heads and other ghoulish gifts to children on Christmas morning in his place. But, as the holiday approaches, Jack's rag-doll girlfriend Sally tries to foil his well-meaning yet misguided plans.",
       "release_date": "1993-10-09",
       "runtime": 76,
-      "vote_average": 7.859,
+      "vote_average": 7.858,
       "poster_path": "/oQffRNjK8e19rF7xVYEN8ew0j7b.jpg",
       "backdrop_path": "/dSfrsjhqC6lYe7LYDYnzWeXZmEl.jpg",
       "original_language": "en",
@@ -6827,7 +6739,7 @@
       "overview": "Nemo, an adventurous young clownfish, is unexpectedly taken from his Great Barrier Reef home to a dentist's office aquarium. It's up to his worrisome father Marlin and a friendly but forgetful fish Dory to bring Nemo home -- meeting vegetarian sharks, surfer dude turtles, hypnotic jellyfish, hungry seagulls, and more along the way.",
       "release_date": "2003-05-30",
       "runtime": 100,
-      "vote_average": 7.824,
+      "vote_average": 7.8,
       "poster_path": "/eHuGQ10FUzK1mdOY69wF5pGgEf5.jpg",
       "backdrop_path": "/eCynaAOgYYiw5yN5lBwz3IxqvaW.jpg",
       "original_language": "en",
@@ -6852,7 +6764,7 @@
       "overview": "Odysseus, the legendary King of Ithaca, embarks on a long and perilous journey home following the Trojan War. Throughout his voyage, he is forced to confront the whims of gods, mythological monsters, and trials that stretch both his cunning and his humanity to the breaking point.",
       "release_date": "2026-07-15",
       "runtime": 173,
-      "vote_average": 8.044,
+      "vote_average": 8.045,
       "poster_path": "/5rhTDKUhPYvpdQIijFIs5VoWsON.jpg",
       "backdrop_path": "/iDiTY1wA35YWzTmXLTtqaxtN6tc.jpg",
       "original_language": "en",
@@ -6902,7 +6814,7 @@
       "overview": "The Muppets' rendition of Charles Dickens' classic tale puts a unique twist on that fateful Christmas Eve, when Scrooge is visited by the Ghosts of Christmas Past, Present and Future. Together with kind, humble Bob Cratchit (Kermit the Frog) and his family, the Spirits open Scrooge's eyes --- and his heart --- to the true meaning of Christmas.",
       "release_date": "1992-12-11",
       "runtime": 89,
-      "vote_average": 7.473,
+      "vote_average": 7.475,
       "poster_path": "/ssrV29QSVVJuemBHho0Qx7pFYak.jpg",
       "backdrop_path": "/vB72692xGSputU8Dv4pvZNrdUf5.jpg",
       "original_language": "en",
@@ -7073,7 +6985,7 @@
       "overview": "A gold prospector in Alaska struggles to survive the elements and win the heart of a dance hall girl.",
       "release_date": "1925-07-13",
       "runtime": 95,
-      "vote_average": 8,
+      "vote_average": 7.96,
       "poster_path": "/eQRFo1qwRREYwj47Yoe1PisgOle.jpg",
       "backdrop_path": "/66h0ReXG6DVOKtdVCRwMduAia9P.jpg",
       "original_language": "en",
@@ -7142,21 +7054,17 @@
         }
       ]
     },
-    "02befb38-646c-4e2b-b667-370fd9342ba2": {
+    "d7cbc34b-5346-485c-9b8f-bae462febd9f": {
       "media_type": "movie",
-      "name": "Howl's Moving Castle",
-      "overview": "Sophie, a young milliner, is turned into an elderly woman by a witch who enters her shop and curses her. She encounters a wizard named Howl and gets caught up in his resistance to fighting for the king.",
-      "release_date": "2004-09-09",
-      "runtime": 119,
-      "vote_average": 8.387,
-      "poster_path": "/13kOl2v0nD2OLbVSHnHk8GUFEhO.jpg",
-      "backdrop_path": "/nv5wwZou159v5OC61i4ElR7OqyY.jpg",
+      "name": "Warriors of the Wind",
+      "overview": "After a global war, the seaside kingdom known as the Valley of the Wind remains one of the last strongholds on Earth untouched by a poisonous jungle and the powerful insects that guard it. Led by the courageous Princess Nausicaä, the people of the Valley engage in an epic struggle to restore the bond between humanity and Earth.",
+      "release_date": "1984-03-11",
+      "runtime": 95,
+      "vote_average": 7.938,
+      "poster_path": "/tcrkfB8SRPQCgwI88hQScua6nxh.jpg",
+      "backdrop_path": "/z2jsAbXWGdJvadhovznjGg33VND.jpg",
       "original_language": "ja",
       "genres": [
-        {
-          "id": "f65a4590-38e3-47f1-b4b4-f3c0dddb3399",
-          "name": "Fantasy"
-        },
         {
           "id": "6924aa1f-ba2d-4f59-aed2-cf6a491456b2",
           "name": "Adventure"
@@ -7164,6 +7072,10 @@
         {
           "id": "de7d1a72-fc6b-43e3-87fe-e44552939f71",
           "name": "Animation"
+        },
+        {
+          "id": "f65a4590-38e3-47f1-b4b4-f3c0dddb3399",
+          "name": "Fantasy"
         }
       ]
     },
@@ -7185,31 +7097,6 @@
         {
           "id": "6924aa1f-ba2d-4f59-aed2-cf6a491456b2",
           "name": "Adventure"
-        },
-        {
-          "id": "f65a4590-38e3-47f1-b4b4-f3c0dddb3399",
-          "name": "Fantasy"
-        }
-      ]
-    },
-    "d7cbc34b-5346-485c-9b8f-bae462febd9f": {
-      "media_type": "movie",
-      "name": "Warriors of the Wind",
-      "overview": "After a global war, the seaside kingdom known as the Valley of the Wind remains one of the last strongholds on Earth untouched by a poisonous jungle and the powerful insects that guard it. Led by the courageous Princess Nausicaä, the people of the Valley engage in an epic struggle to restore the bond between humanity and Earth.",
-      "release_date": "1984-03-11",
-      "runtime": 95,
-      "vote_average": 7.938,
-      "poster_path": "/tcrkfB8SRPQCgwI88hQScua6nxh.jpg",
-      "backdrop_path": "/z2jsAbXWGdJvadhovznjGg33VND.jpg",
-      "original_language": "ja",
-      "genres": [
-        {
-          "id": "6924aa1f-ba2d-4f59-aed2-cf6a491456b2",
-          "name": "Adventure"
-        },
-        {
-          "id": "de7d1a72-fc6b-43e3-87fe-e44552939f71",
-          "name": "Animation"
         },
         {
           "id": "f65a4590-38e3-47f1-b4b4-f3c0dddb3399",
@@ -7581,9 +7468,9 @@
       "overview": "Frances Haugen, a young Facebook engineer, enlists the help of Jeff Horwitz, a Wall Street Journal reporter, to go on a dangerous journey that ends up blowing the whistle on the social network's most guarded secrets.",
       "release_date": "2026-10-07",
       "runtime": 113,
-      "vote_average": 6.9,
+      "vote_average": 6.727,
       "poster_path": "/vWbEuI3LuFOGYZIxESLAmwFwtvr.jpg",
-      "backdrop_path": "/wXTaGcqX3jvdXSKCJAkl5jZyrKp.jpg",
+      "backdrop_path": "/ycqTwRV7jUxjMospXxKTVS74nft.jpg",
       "original_language": "en",
       "genres": [
         {
@@ -7610,6 +7497,31 @@
         {
           "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
           "name": "Drama"
+        }
+      ]
+    },
+    "fa6b5fbf-3b88-4a34-ae5b-fb104dd5ad7b": {
+      "media_type": "movie",
+      "name": "The Breadwinner",
+      "overview": "A headstrong young girl in Afghanistan, ruled by the Taliban, disguises herself as a boy in order to provide for her family.",
+      "release_date": "2017-11-17",
+      "runtime": 94,
+      "vote_average": 7.843,
+      "poster_path": "/2d6qmkJz9AWqmk9wBWtd2uFX89t.jpg",
+      "backdrop_path": "/fRtQdiESAdt9rjXCvZhvkmprvac.jpg",
+      "original_language": "en",
+      "genres": [
+        {
+          "id": "de7d1a72-fc6b-43e3-87fe-e44552939f71",
+          "name": "Animation"
+        },
+        {
+          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
+          "name": "Drama"
+        },
+        {
+          "id": "e3f8d652-f924-46c7-ac0f-e654cfda2c19",
+          "name": "War"
         }
       ]
     },
@@ -7705,6 +7617,31 @@
         }
       ]
     },
+    "4329018a-b140-4612-8100-5789686b2c04": {
+      "media_type": "movie",
+      "name": "Touch of Evil",
+      "overview": "A border-town bombing draws Mexican investigator Miguel Vargas into a corruption-ridden police investigation led by crooked captain Hank Quinlan, setting off a deadly struggle over power, justice, and truth.",
+      "release_date": "1958-03-30",
+      "runtime": 111,
+      "vote_average": 7.735,
+      "poster_path": "/1pvRgmfBaoMczIJBOi9gCOZ4FMC.jpg",
+      "backdrop_path": "/4VoHeMD5EugrxmEfeUgxXpXyzuR.jpg",
+      "original_language": "en",
+      "genres": [
+        {
+          "id": "00dc9ba1-0d93-4a02-85b8-2ed3d0160284",
+          "name": "Crime"
+        },
+        {
+          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
+          "name": "Drama"
+        },
+        {
+          "id": "b2de9ef5-ed9e-4358-a1ab-475daa07fde6",
+          "name": "Thriller"
+        }
+      ]
+    },
     "1e624787-dbd4-4a99-a310-5db9d3b7fe6c": {
       "media_type": "movie",
       "name": "Imagine Me & You",
@@ -7751,6 +7688,27 @@
         }
       ]
     },
+    "0b30b884-8505-4685-9308-1a2cd23d0b71": {
+      "media_type": "movie",
+      "name": "Purple Hearts",
+      "overview": "An aspiring musician agrees to a marriage of convenience with a soon-to-deploy Marine, but a tragedy soon turns their fake relationship all too real.",
+      "release_date": "2022-07-29",
+      "runtime": 122,
+      "vote_average": 8.024,
+      "poster_path": "/4JyNWkryifWbWXJyxcWh3pVya6N.jpg",
+      "backdrop_path": "/jdZM1Gs6DtRGvosgqaXRrIkvYX7.jpg",
+      "original_language": "en",
+      "genres": [
+        {
+          "id": "ebd5c906-7493-4631-882c-838b6ae71391",
+          "name": "Romance"
+        },
+        {
+          "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
+          "name": "Drama"
+        }
+      ]
+    },
     "c01e650e-2a83-4915-974f-9a46cd7882d1": {
       "media_type": "movie",
       "name": "The Man Who Would Be King",
@@ -7778,7 +7736,7 @@
       "overview": "Grappling with his past after a life of crime and murder, Robin Hood finds himself gravely injured after a battle he thought would be his last. In the hands of a mysterious woman, he is offered a chance at salvation.",
       "release_date": "2026-06-18",
       "runtime": 123,
-      "vote_average": 6.677,
+      "vote_average": 6.653,
       "poster_path": "/13MmRwmG5NmaMfU8qNrtgGXisiD.jpg",
       "backdrop_path": "/lh3BDkmWJh998n4fQcHYcVi7dpm.jpg",
       "original_language": "en",
@@ -7794,6 +7752,10 @@
         {
           "id": "4a03c41d-320a-4cc7-8639-b4228dd0b4d8",
           "name": "Drama"
+        },
+        {
+          "id": "ba14e985-29b4-49c0-a46e-9a43c477af7d",
+          "name": "Horror"
         }
       ]
     }
@@ -7849,6 +7811,14 @@
         ]
       },
       {
+        "id": "2db0d176-60c7-4f70-a025-5e00e95e7282",
+        "subtitle": "A theme you tend to like: police brutality.",
+        "codes": [
+          "similar_themes",
+          "discovery"
+        ]
+      },
+      {
         "id": "2b991ccf-4aeb-41b9-9c0c-0e672cae2cf1",
         "subtitle": "In the same drama vein as The Shawshank Redemption.",
         "codes": [
@@ -7866,13 +7836,6 @@
       {
         "id": "e811d9fd-ee2d-40f9-b856-e2e930241619",
         "subtitle": "Because you loved The Shawshank Redemption.\nSame theme: corruption.",
-        "codes": [
-          "because_you_liked"
-        ]
-      },
-      {
-        "id": "85d23101-40a3-45ec-b4fc-6812638f71dc",
-        "subtitle": "Because you loved The Shawshank Redemption.\nSame theme: prison.",
         "codes": [
           "because_you_liked"
         ]
@@ -7896,6 +7859,16 @@
           "because_you_liked",
           "taste_blend",
           "similar_themes"
+        ],
+        "director": "Hayao Miyazaki"
+      },
+      {
+        "id": "02befb38-646c-4e2b-b667-370fd9342ba2",
+        "subtitle": "Because you loved Spirited Away.\nSame director, Hayao Miyazaki.",
+        "codes": [
+          "because_you_liked",
+          "taste_blend",
+          "similar_cast"
         ],
         "director": "Hayao Miyazaki"
       },
@@ -7960,15 +7933,6 @@
           "because_you_liked",
           "similar_themes",
           "similar_language"
-        ]
-      },
-      {
-        "id": "101c8faa-1b32-4f02-9578-2c2730639b80",
-        "subtitle": "Anime, like Spirited Away.\nSame theme: magic.",
-        "codes": [
-          "because_you_liked",
-          "hidden_gem",
-          "similar_themes"
         ]
       }
     ],
@@ -8043,18 +8007,18 @@
         ]
       },
       {
-        "id": "7eebc2bb-6db1-4a69-9d80-a4d64e5f5b32",
-        "subtitle": "If you liked how dark The Dark Knight was, try this.\nSame theme: neo-noir.",
+        "id": "eeb34718-6807-4319-ab6b-7032cfdc608f",
+        "subtitle": "If you liked how dark The Dark Knight was, try this.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ]
       },
       {
-        "id": "eeb34718-6807-4319-ab6b-7032cfdc608f",
+        "id": "3d37a32e-16d5-4f43-9dda-73a545712f47",
         "subtitle": "In the same dark mood as The Dark Knight.",
         "codes": [
-          "because_you_liked"
+          "because_you_liked",
+          "similar_themes"
         ]
       }
     ],
@@ -8080,15 +8044,6 @@
         "director": "Bong Joon Ho"
       },
       {
-        "id": "5578cb73-2b77-45c3-836b-c997d5f24b81",
-        "subtitle": "Because you loved Parasite.\nSame director, Bong Joon Ho.",
-        "codes": [
-          "because_you_liked",
-          "similar_language"
-        ],
-        "director": "Bong Joon Ho"
-      },
-      {
         "id": "3c57e279-c535-4638-8c0d-1ef606e3c754",
         "subtitle": "Satirical, like Parasite.\nSame themes: South Korea and unemployed.",
         "codes": [
@@ -8107,19 +8062,19 @@
         ]
       },
       {
-        "id": "1b924f2f-e50c-4f13-9ffe-79d7c6220f72",
-        "subtitle": "A comedy, like Parasite.",
-        "codes": [
-          "shared_genre",
-          "discovery"
-        ]
-      },
-      {
         "id": "047b26cc-014e-4eea-a865-0a076a61aec9",
         "subtitle": "Satirical and tense, like Parasite.",
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ]
+      },
+      {
+        "id": "1b924f2f-e50c-4f13-9ffe-79d7c6220f72",
+        "subtitle": "A comedy, like Parasite.",
+        "codes": [
+          "shared_genre",
+          "discovery"
         ]
       },
       {
@@ -8144,6 +8099,14 @@
         "codes": [
           "because_you_liked",
           "similar_language"
+        ]
+      },
+      {
+        "id": "eaabbef7-ee2c-45ce-9077-7638862ee371",
+        "subtitle": "If you liked how satirical Parasite was, try this.",
+        "codes": [
+          "because_you_liked",
+          "similar_themes"
         ]
       }
     ],
@@ -8227,11 +8190,10 @@
         ]
       },
       {
-        "id": "be39755c-6b33-418a-bb0d-fc299d351383",
-        "subtitle": "If you liked how dark and satirical Pulp Fiction was, try this.",
+        "id": "87730897-3910-4e67-95ac-fe95ef7c5a9d",
+        "subtitle": "Dark, like Pulp Fiction.\nSame theme: neo-noir.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ]
       }
     ],
@@ -8282,11 +8244,12 @@
         ]
       },
       {
-        "id": "5c904893-f2f5-40ba-8787-cef86c5acb44",
-        "subtitle": "In French, like Amélie.",
+        "id": "7cf93f91-b3c4-42a9-89cf-392a224b879c",
+        "subtitle": "A theme you tend to like: photography.",
         "codes": [
-          "similar_language",
-          "discovery"
+          "similar_themes",
+          "discovery",
+          "similar_language"
         ]
       },
       {
@@ -8364,6 +8327,14 @@
         ]
       },
       {
+        "id": "cef6ebce-3b7d-4a22-90c3-54fdd5653bbd",
+        "subtitle": "Because you loved Get Out.\nSame themes: racism and racist.",
+        "codes": [
+          "because_you_liked",
+          "discovery"
+        ]
+      },
+      {
         "id": "fc832858-5647-464d-ac3e-936bdf3c198f",
         "subtitle": "If you liked how tense Get Out was, try this.\nSame theme: kidnapping.",
         "codes": [
@@ -8382,14 +8353,6 @@
       {
         "id": "8efc0a5a-30d5-41b4-8c30-e2bc08410b2a",
         "subtitle": "Tense, like Get Out.",
-        "codes": [
-          "because_you_liked",
-          "similar_themes"
-        ]
-      },
-      {
-        "id": "681f707f-a7da-4023-aee5-7d4c4901a1c6",
-        "subtitle": "If you liked how satirical Get Out was, try this.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -8416,15 +8379,8 @@
         ]
       },
       {
-        "id": "9f286ae6-dbe9-4ac7-8a29-0e918975a532",
-        "subtitle": "If you liked how bleak Mad Max: Fury Road was, try this.\nSame theme: dystopia.",
-        "codes": [
-          "because_you_liked"
-        ]
-      },
-      {
         "id": "814dfa29-ff16-4c83-b226-21b3b5171b0e",
-        "subtitle": "In the same bleak mood as Mad Max: Fury Road.\nSame themes: on the run and survival.",
+        "subtitle": "If you liked how bleak Mad Max: Fury Road was, try this.\nSame themes: dystopia and on the run.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -8432,7 +8388,7 @@
       },
       {
         "id": "6e97db22-199b-4742-9245-15cc07d88536",
-        "subtitle": "Bleak, like Mad Max: Fury Road.\nSame theme: dystopia.",
+        "subtitle": "In the same bleak mood as Mad Max: Fury Road.\nSame theme: dystopia.",
         "codes": [
           "because_you_liked"
         ]
@@ -8440,6 +8396,13 @@
       {
         "id": "e9dc1a1f-368a-4759-8a40-d223c22f5c37",
         "subtitle": "Because you loved Mad Max: Fury Road.\nTom Hardy is in this one too.",
+        "codes": [
+          "because_you_liked"
+        ]
+      },
+      {
+        "id": "9f286ae6-dbe9-4ac7-8a29-0e918975a532",
+        "subtitle": "Bleak, like Mad Max: Fury Road.\nSame theme: dystopia.",
         "codes": [
           "because_you_liked"
         ]
@@ -8453,23 +8416,23 @@
         ]
       },
       {
-        "id": "bbc5c582-d6e7-4368-8776-be05f415e80f",
+        "id": "e1b5df03-c8ec-44d6-b5f8-7739c316086c",
         "subtitle": "In the same bleak mood as Mad Max: Fury Road.\nSame theme: dystopia.",
-        "codes": [
-          "because_you_liked"
-        ]
-      },
-      {
-        "id": "cf698f01-a4d0-42ee-a6cc-4d9df5a282cf",
-        "subtitle": "Bleak, like Mad Max: Fury Road.\nSame theme: survival.",
         "codes": [
           "because_you_liked",
           "similar_themes"
         ]
       },
       {
-        "id": "e1b5df03-c8ec-44d6-b5f8-7739c316086c",
-        "subtitle": "If you liked how bleak Mad Max: Fury Road was, try this.\nSame theme: dystopia.",
+        "id": "41648e95-4012-4ed9-be67-d35db2ccf1a2",
+        "subtitle": "Bleak, like Mad Max: Fury Road.\nSame theme: dystopia.",
+        "codes": [
+          "because_you_liked"
+        ]
+      },
+      {
+        "id": "f7e750e1-bee6-43d4-bf62-3267b9677944",
+        "subtitle": "If you liked how bleak Mad Max: Fury Road was, try this.\nSame theme: survival.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -8505,19 +8468,18 @@
         "director": "Francis Ford Coppola"
       },
       {
-        "id": "586d0d0a-0c87-4cbb-948b-8e25d87da417",
-        "subtitle": "A war story, like The Godfather.\nSame themes: gangster and mafia.",
-        "codes": [
-          "because_you_liked",
-          "similar_cast",
-          "similar_themes"
-        ]
-      },
-      {
         "id": "b6eba5b6-acf6-4827-aa77-a1e29c682fcb",
         "subtitle": "Because you loved The Godfather.\nAl Pacino is in this one too.",
         "codes": [
           "because_you_liked"
+        ]
+      },
+      {
+        "id": "586d0d0a-0c87-4cbb-948b-8e25d87da417",
+        "subtitle": "Because you loved The Godfather.\nSame themes: gangster and mafia.",
+        "codes": [
+          "because_you_liked",
+          "similar_themes"
         ]
       },
       {
@@ -8529,18 +8491,11 @@
         ]
       },
       {
-        "id": "c5d6700e-42db-441d-bac6-c4ae6b86480b",
-        "subtitle": "A war story, like The Godfather.\nSame theme: gangster.",
+        "id": "7b02af29-7d56-446f-ac84-6d9099377242",
+        "subtitle": "A crime film, like The Godfather.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
-        ]
-      },
-      {
-        "id": "2a4ba37d-830e-4e88-b370-0496a3e3b688",
-        "subtitle": "A war story, like The Godfather.\nSame writer, Francis Ford Coppola.",
-        "codes": [
-          "because_you_liked"
+          "shared_genre",
+          "discovery"
         ]
       },
       {
@@ -8557,6 +8512,13 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ]
+      },
+      {
+        "id": "427cfa34-17df-4199-93e9-e73627ae20b5",
+        "subtitle": "A drama, like The Godfather.",
+        "codes": [
+          "shared_genre"
         ]
       }
     ],
@@ -8627,7 +8589,7 @@
         ]
       },
       {
-        "id": "f0c53fec-8d24-48ae-b07d-8852eb6b5c84",
+        "id": "f4cd6e47-793a-4b06-947c-a5485b48c492",
         "subtitle": "A comedy, like La La Land.",
         "codes": [
           "shared_genre"
@@ -8677,8 +8639,8 @@
         ]
       },
       {
-        "id": "091bd38d-d2d3-4536-85f4-d570484e275c",
-        "subtitle": "If you liked how stylish Inception was, try this.\nSame theme: heist.",
+        "id": "7349652d-89b8-4dd5-b239-de5678c92ab0",
+        "subtitle": "Because you loved Inception.\nSame theme: spy.",
         "codes": [
           "because_you_liked"
         ]
@@ -8693,22 +8655,23 @@
         ]
       },
       {
-        "id": "7349652d-89b8-4dd5-b239-de5678c92ab0",
-        "subtitle": "Because you loved Inception.\nSame theme: spy.",
+        "id": "ea268436-50c6-4b48-b84f-304eba9fb39b",
+        "subtitle": "If you liked how stylish Inception was, try this.\nSame theme: heist.",
         "codes": [
           "because_you_liked"
         ]
       },
       {
-        "id": "ea268436-50c6-4b48-b84f-304eba9fb39b",
-        "subtitle": "In the same stylish mood as Inception.\nSame theme: heist.",
+        "id": "848b7965-3ce6-4936-8878-f911c817d8df",
+        "subtitle": "Because you loved Inception.\nLeonardo DiCaprio is in this one too.",
         "codes": [
-          "because_you_liked"
+          "because_you_liked",
+          "similar_themes"
         ]
       },
       {
         "id": "b6eba5b6-acf6-4827-aa77-a1e29c682fcb",
-        "subtitle": "Stylish, like Inception.\nSame theme: heist.",
+        "subtitle": "In the same stylish mood as Inception.\nSame theme: heist.",
         "codes": [
           "because_you_liked"
         ]
@@ -8716,12 +8679,12 @@
     ],
     "4ec28229-7dd8-4598-8abe-7970d773f14c": [
       {
-        "id": "f0fd6c1e-afc8-44b1-9180-6fa2b972f275",
-        "subtitle": "A war story, like City of God.\nSame writer, Bráulio Mantovani.",
+        "id": "9c5a5c6d-6452-44e5-b237-1b341011aaac",
+        "subtitle": "Because you loved City of God.\nSame theme: ghetto.",
         "codes": [
           "because_you_liked",
-          "similar_themes",
-          "similar_language"
+          "similar_cast",
+          "similar_themes"
         ]
       },
       {
@@ -8733,12 +8696,12 @@
         ]
       },
       {
-        "id": "9c5a5c6d-6452-44e5-b237-1b341011aaac",
-        "subtitle": "Because you loved City of God.\nSame theme: ghetto.",
+        "id": "f0fd6c1e-afc8-44b1-9180-6fa2b972f275",
+        "subtitle": "Because you loved City of God.\nSame writer, Bráulio Mantovani.",
         "codes": [
           "because_you_liked",
-          "similar_cast",
-          "similar_themes"
+          "similar_themes",
+          "similar_language"
         ]
       },
       {
@@ -8775,13 +8738,6 @@
         ]
       },
       {
-        "id": "3e92f0e6-0735-4b8b-a9e3-34b723cfcff3",
-        "subtitle": "A war story, like City of God.\nSame theme: ghetto.",
-        "codes": [
-          "because_you_liked"
-        ]
-      },
-      {
         "id": "baa5bd66-e8df-4457-8b98-73db3dcb23c6",
         "subtitle": "In Portuguese, like City of God.",
         "codes": [
@@ -8795,6 +8751,14 @@
           "because_you_liked",
           "similar_themes",
           "similar_language"
+        ]
+      },
+      {
+        "id": "557f8199-9b68-44e6-a1f2-e4e5afb3e272",
+        "subtitle": "A coming-of-age story, like City of God.",
+        "codes": [
+          "because_you_liked",
+          "similar_themes"
         ]
       }
     ],
@@ -8904,9 +8868,8 @@
       },
       {
         "id": "e572dc8b-1e52-4f08-96e5-8dcd600d99da",
-        "subtitle": "You tend to like war-themed dramas and thrillers.",
+        "subtitle": "A theme you tend to like: New York City.",
         "codes": [
-          "taste_blend",
           "similar_themes"
         ]
       },
@@ -8973,6 +8936,14 @@
         "director": "Stanley Kubrick"
       },
       {
+        "id": "34a5b099-3ac0-4e2c-bf47-429c9d160011",
+        "subtitle": "Because you loved 2001: A Space Odyssey.\nSame director, Stanley Kubrick.",
+        "codes": [
+          "because_you_liked"
+        ],
+        "director": "Stanley Kubrick"
+      },
+      {
         "id": "9256a4bf-a50c-4f48-930c-ba29cfcbeb06",
         "subtitle": "Cerebral, like 2001: A Space Odyssey.\nSame theme: astronaut.",
         "codes": [
@@ -9015,8 +8986,7 @@
         "id": "93b753e3-585d-4501-8d7c-55206000b388",
         "subtitle": "In the same cerebral mood as 2001: A Space Odyssey.",
         "codes": [
-          "because_you_liked",
-          "taste_blend"
+          "because_you_liked"
         ]
       },
       {
@@ -9025,15 +8995,6 @@
         "codes": [
           "because_you_liked",
           "hidden_gem",
-          "similar_themes"
-        ]
-      },
-      {
-        "id": "bbc5c582-d6e7-4368-8776-be05f415e80f",
-        "subtitle": "If you liked how cerebral 2001: A Space Odyssey was, try this.",
-        "codes": [
-          "because_you_liked",
-          "taste_blend",
           "similar_themes"
         ]
       }
@@ -9192,17 +9153,16 @@
         ]
       },
       {
-        "id": "d74aa429-15ed-468e-ba7e-febe383218cc",
-        "subtitle": "In the same satirical mood as Her.",
+        "id": "8df42d30-41b0-4a22-b7d0-2c1f484f8143",
+        "subtitle": "A drama, like Her.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "shared_genre"
         ]
       }
     ],
     "5563433c-0ea7-48ad-b7c6-296ba0042779": [
       {
-        "id": "16057bf9-766d-447f-bd37-c220c42d3ee9",
+        "id": "582a7fd1-5811-4fb7-95ed-7192acb65ae8",
         "subtitle": "Because you loved The Matrix.\nSame director, Lana Wachowski.",
         "codes": [
           "because_you_liked",
@@ -9217,15 +9177,6 @@
         "codes": [
           "because_you_liked",
           "similar_cast"
-        ]
-      },
-      {
-        "id": "7eebc2bb-6db1-4a69-9d80-a4d64e5f5b32",
-        "subtitle": "Action-packed and dark, like The Matrix.\nKeanu Reeves is in this one too.",
-        "codes": [
-          "because_you_liked",
-          "similar_cast",
-          "similar_themes"
         ]
       },
       {
@@ -9245,8 +9196,8 @@
         ]
       },
       {
-        "id": "bcf36323-f4e2-43e8-aa3a-e2d02cf307fa",
-        "subtitle": "In the same bleak and dark mood as The Matrix.\nSame themes: cyberpunk and dystopia.",
+        "id": "9a6dc78c-207b-4773-9fe0-1d53f07ca84e",
+        "subtitle": "In the same bleak and dark mood as The Matrix.\nSame theme: dystopia.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -9261,16 +9212,8 @@
         ]
       },
       {
-        "id": "9a6dc78c-207b-4773-9fe0-1d53f07ca84e",
-        "subtitle": "If you liked how bleak and dark The Matrix was, try this.\nSame theme: dystopia.",
-        "codes": [
-          "because_you_liked",
-          "similar_themes"
-        ]
-      },
-      {
-        "id": "4b6a1798-6ee8-4fec-b877-dd7862a42351",
-        "subtitle": "If you liked how action-packed and dark The Matrix was, try this.",
+        "id": "bcf36323-f4e2-43e8-aa3a-e2d02cf307fa",
+        "subtitle": "If you liked how bleak and dark The Matrix was, try this.\nSame themes: cyberpunk and dystopia.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -9279,6 +9222,22 @@
       {
         "id": "8e81bd97-2005-406d-98dc-9ad331a5fdcc",
         "subtitle": "In the same bleak mood as The Matrix.\nSame theme: dystopia.",
+        "codes": [
+          "because_you_liked",
+          "similar_themes"
+        ]
+      },
+      {
+        "id": "e163b964-fc47-4150-8f68-f9a5bb7d0621",
+        "subtitle": "Action-packed, like The Matrix.",
+        "codes": [
+          "because_you_liked",
+          "similar_themes"
+        ]
+      },
+      {
+        "id": "4b6a1798-6ee8-4fec-b877-dd7862a42351",
+        "subtitle": "Action-packed and dark, like The Matrix.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -9327,19 +9286,19 @@
         ]
       },
       {
+        "id": "859e60c3-07a6-49d3-b9ee-fd9a370e96fb",
+        "subtitle": "A drama, like Pan's Labyrinth.",
+        "codes": [
+          "shared_genre",
+          "discovery"
+        ]
+      },
+      {
         "id": "72e73af4-57ff-42d9-b42a-4f549b2d7773",
         "subtitle": "In Spanish, like Pan's Labyrinth.",
         "codes": [
           "similar_language",
           "hidden_gem"
-        ]
-      },
-      {
-        "id": "755a6ad8-bda0-468b-9269-3e3953f4c8a9",
-        "subtitle": "A war story, like Pan's Labyrinth.",
-        "codes": [
-          "because_you_liked",
-          "similar_themes"
         ]
       },
       {
@@ -9358,10 +9317,10 @@
         ]
       },
       {
-        "id": "505f9303-f50e-424b-aec6-e04fcda55277",
-        "subtitle": "A war story, like Pan's Labyrinth.\nSame theme: hiding.",
+        "id": "41fb9dea-43b6-4dde-aadf-f566cd82ea41",
+        "subtitle": "In the same drama vein as Pan's Labyrinth.",
         "codes": [
-          "because_you_liked"
+          "shared_genre"
         ]
       }
     ],
@@ -9373,28 +9332,6 @@
           "because_you_liked",
           "hidden_gem",
           "similar_themes"
-        ]
-      },
-      {
-        "id": "41fb9dea-43b6-4dde-aadf-f566cd82ea41",
-        "subtitle": "A drama, like Eternal Sunshine of the Spotless Mind.",
-        "codes": [
-          "shared_genre",
-          "hidden_gem"
-        ]
-      },
-      {
-        "id": "65190c8b-1ed8-4dfb-bda9-659893b8d12a",
-        "subtitle": "Because you loved Eternal Sunshine of the Spotless Mind.\nJim Carrey is in this one too.",
-        "codes": [
-          "because_you_liked"
-        ]
-      },
-      {
-        "id": "8e81bd97-2005-406d-98dc-9ad331a5fdcc",
-        "subtitle": "Because you loved Eternal Sunshine of the Spotless Mind.\nJim Carrey is in this one too.",
-        "codes": [
-          "because_you_liked"
         ]
       },
       {
@@ -9424,6 +9361,13 @@
       },
       {
         "id": "7fdbb3fe-b4bc-4b1c-9f4f-7a1b7a9467af",
+        "subtitle": "A drama, like Eternal Sunshine of the Spotless Mind.",
+        "codes": [
+          "shared_genre"
+        ]
+      },
+      {
+        "id": "610dd136-bf02-49f5-94a8-529e0ffdf81f",
         "subtitle": "In the same drama vein as Eternal Sunshine of the Spotless Mind.",
         "codes": [
           "shared_genre"
@@ -9437,10 +9381,24 @@
         ]
       },
       {
-        "id": "610dd136-bf02-49f5-94a8-529e0ffdf81f",
-        "subtitle": "If Eternal Sunshine of the Spotless Mind is your kind of drama, try this.",
+        "id": "c2d751d1-e397-4f38-a19d-851cfa400991",
+        "subtitle": "A theme you tend to like: psychological drama.",
         "codes": [
-          "shared_genre"
+          "similar_themes"
+        ]
+      },
+      {
+        "id": "e9dc1a1f-368a-4759-8a40-d223c22f5c37",
+        "subtitle": "Because you loved Eternal Sunshine of the Spotless Mind.\nSame themes: dreams and memory.",
+        "codes": [
+          "because_you_liked"
+        ]
+      },
+      {
+        "id": "51ef543f-f7f9-40a1-a820-c7a17fce8101",
+        "subtitle": "A theme you tend to like: New York City.",
+        "codes": [
+          "similar_themes"
         ]
       }
     ],
@@ -9549,17 +9507,8 @@
         ]
       },
       {
-        "id": "78dd2a15-9e5e-43b4-8034-bbb89f888c5b",
-        "subtitle": "Action-packed, like Everything Everywhere All at Once.",
-        "codes": [
-          "because_you_liked",
-          "taste_blend",
-          "similar_themes"
-        ]
-      },
-      {
         "id": "4addd4c7-d551-4fb6-9a46-0bb2cc7cf095",
-        "subtitle": "If you liked how action-packed Everything Everywhere All at Once was, try this.\nSame theme: kung fu.",
+        "subtitle": "Action-packed, like Everything Everywhere All at Once.\nSame theme: kung fu.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -9567,7 +9516,7 @@
       },
       {
         "id": "02f5a553-f3e2-4325-8baa-6fbdcfb58448",
-        "subtitle": "In the same action-packed mood as Everything Everywhere All at Once.\nSame theme: kung fu.",
+        "subtitle": "If you liked how action-packed Everything Everywhere All at Once was, try this.\nSame theme: kung fu.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -9575,7 +9524,7 @@
       },
       {
         "id": "832534c0-430e-4b38-8f3f-856119b73f62",
-        "subtitle": "Action-packed, like Everything Everywhere All at Once.\nSame theme: kung fu.",
+        "subtitle": "In the same action-packed mood as Everything Everywhere All at Once.\nSame theme: kung fu.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -9590,7 +9539,7 @@
       },
       {
         "id": "4e6eb221-54bd-4692-9730-b83af4aaaecc",
-        "subtitle": "If you liked how action-packed Everything Everywhere All at Once was, try this.",
+        "subtitle": "Action-packed, like Everything Everywhere All at Once.\nMichelle Yeoh is in this one too.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -9599,6 +9548,13 @@
       {
         "id": "eda6687d-1967-417f-8da0-43d96d22f463",
         "subtitle": "In the same action vein as Everything Everywhere All at Once.",
+        "codes": [
+          "shared_genre"
+        ]
+      },
+      {
+        "id": "ff16bc45-9981-46a5-8737-10f5244ce97a",
+        "subtitle": "Sci-fi, like Everything Everywhere All at Once.",
         "codes": [
           "shared_genre"
         ]
@@ -9662,19 +9618,19 @@
         ]
       },
       {
-        "id": "b6eba5b6-acf6-4827-aa77-a1e29c682fcb",
-        "subtitle": "In the same tense mood as The Silence of the Lambs.\nSame theme: FBI.",
-        "codes": [
-          "because_you_liked",
-          "similar_themes"
-        ]
-      },
-      {
         "id": "4a660d1a-70e3-4549-8cec-3f881a0675ae",
         "subtitle": "Dark, like The Silence of the Lambs.",
         "codes": [
           "because_you_liked",
           "hidden_gem"
+        ]
+      },
+      {
+        "id": "b6eba5b6-acf6-4827-aa77-a1e29c682fcb",
+        "subtitle": "In the same tense mood as The Silence of the Lambs.\nSame theme: FBI.",
+        "codes": [
+          "because_you_liked",
+          "similar_themes"
         ]
       },
       {
@@ -9727,17 +9683,17 @@
         ]
       },
       {
-        "id": "7dcea267-4db5-4cb6-8868-97960d8f29d4",
-        "subtitle": "A theme you tend to like: time-manipulation.",
-        "codes": [
-          "similar_themes"
-        ]
-      },
-      {
         "id": "99551e0d-3957-49cd-a471-1151a6ac0b45",
         "subtitle": "Because you loved Arrival.\nSame theme: alien.",
         "codes": [
           "because_you_liked",
+          "similar_themes"
+        ]
+      },
+      {
+        "id": "7dcea267-4db5-4cb6-8868-97960d8f29d4",
+        "subtitle": "A theme you tend to like: time-manipulation.",
+        "codes": [
           "similar_themes"
         ]
       },
@@ -9798,27 +9754,11 @@
         ]
       },
       {
-        "id": "218a1cf1-8056-49b5-b936-28d5fa7aa030",
-        "subtitle": "A coming-of-age story, like Moonlight.\nSame themes: gay theme and LGBT.",
-        "codes": [
-          "because_you_liked",
-          "similar_themes"
-        ]
-      },
-      {
         "id": "4cd2dd46-16f0-45f0-8c61-1c0ea13087c6",
         "subtitle": "A coming-of-age story, like Moonlight.\nSame themes: gay theme and LGBT.",
         "codes": [
           "because_you_liked",
           "similar_themes"
-        ]
-      },
-      {
-        "id": "4329018a-b140-4612-8100-5789686b2c04",
-        "subtitle": "A drama, like Moonlight.",
-        "codes": [
-          "shared_genre",
-          "discovery"
         ]
       },
       {
@@ -9843,6 +9783,22 @@
         "codes": [
           "because_you_liked",
           "hidden_gem",
+          "similar_themes"
+        ]
+      },
+      {
+        "id": "8c248a1a-b033-4d58-a5de-56f4577271e1",
+        "subtitle": "Because you loved Moonlight.\nSame themes: gay theme and LGBT.",
+        "codes": [
+          "because_you_liked",
+          "similar_themes"
+        ]
+      },
+      {
+        "id": "218a1cf1-8056-49b5-b936-28d5fa7aa030",
+        "subtitle": "A coming-of-age story, like Moonlight.\nSame themes: gay theme and LGBT.",
+        "codes": [
+          "because_you_liked",
           "similar_themes"
         ]
       }
@@ -10066,15 +10022,6 @@
         ]
       },
       {
-        "id": "3f42bbd0-3563-4ee3-841e-9d29d3857b6c",
-        "subtitle": "A war story, like Casablanca.",
-        "codes": [
-          "because_you_liked",
-          "discovery",
-          "taste_blend"
-        ]
-      },
-      {
         "id": "1d81ce8f-7e98-4a4b-b51b-de06f23f8252",
         "subtitle": "Because you loved Casablanca.\nClaude Rains is in this one too.",
         "codes": [
@@ -10083,19 +10030,25 @@
         ]
       },
       {
-        "id": "08daab01-35f1-48cc-afda-8bed328b1e85",
-        "subtitle": "A war story, like Casablanca.\nSame theme: Nazi.",
+        "id": "65ab739d-483b-43ae-9578-ab662497f42c",
+        "subtitle": "In the same dark mood as Casablanca.\nSame theme: film noir.",
         "codes": [
           "because_you_liked",
-          "similar_themes"
+          "similar_cast"
         ]
       },
       {
-        "id": "16b3a596-5e50-4c86-82f5-edb19b1fd626",
-        "subtitle": "A war story, like Casablanca.",
+        "id": "f741d1a7-a5c3-4c60-9e45-cc0fa2f89aaa",
+        "subtitle": "Dark, like Casablanca.\nSame theme: film noir.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
+        ]
+      },
+      {
+        "id": "26e5ecf9-7c0f-47d9-a2b0-ab8dda8bf8e6",
+        "subtitle": "If you liked how dark Casablanca was, try this.\nSame theme: film noir.",
+        "codes": [
+          "because_you_liked"
         ]
       }
     ],
@@ -10135,8 +10088,8 @@
         "subtitle": "Action-packed, like Seven Samurai.\nToshirō Mifune is in this one too.",
         "codes": [
           "because_you_liked",
-          "similar_themes",
-          "similar_language"
+          "hidden_gem",
+          "similar_themes"
         ]
       },
       {
@@ -10158,8 +10111,8 @@
         ]
       },
       {
-        "id": "e9e73055-6716-4a08-aaa0-39a28bc15a59",
-        "subtitle": "Because you loved Seven Samurai.\nSame theme: Japan.",
+        "id": "c8250685-32dd-4d98-b90c-a0f94f67ea65",
+        "subtitle": "If you liked how action-packed Seven Samurai was, try this.\nSame theme: sword.",
         "codes": [
           "because_you_liked",
           "discovery",
@@ -10185,11 +10138,11 @@
         ]
       },
       {
-        "id": "091bd38d-d2d3-4536-85f4-d570484e275c",
-        "subtitle": "A theme you tend to like: samurai.",
+        "id": "c0fb4dab-f037-48a4-9d9a-b7cb8bbfcca8",
+        "subtitle": "Because you loved Seven Samurai.\nSame theme: Japan.",
         "codes": [
-          "similar_themes",
-          "hidden_gem",
+          "because_you_liked",
+          "similar_cast",
           "similar_language"
         ]
       }
@@ -10410,15 +10363,6 @@
         ]
       },
       {
-        "id": "7872cac9-bc0a-4d5f-af6c-e84914830ae0",
-        "subtitle": "Because you loved There Will Be Blood.\nSame theme: money.",
-        "codes": [
-          "because_you_liked",
-          "hidden_gem",
-          "similar_themes"
-        ]
-      },
-      {
         "id": "63255f5f-c925-4770-a75d-f39c80761a7a",
         "subtitle": "A theme you tend to like: religion.",
         "codes": [
@@ -10445,6 +10389,14 @@
         "subtitle": "A theme you tend to like: California.",
         "codes": [
           "similar_themes"
+        ]
+      },
+      {
+        "id": "914c2dad-6294-43f1-85d0-795966268e6b",
+        "subtitle": "A step outside what you usually watch.",
+        "codes": [
+          "genre_fit",
+          "hidden_gem"
         ]
       }
     ],
@@ -10645,15 +10597,14 @@
         ]
       },
       {
-        "id": "37bed84b-53f4-47c1-8d77-1a636b519b1d",
+        "id": "8c248a1a-b033-4d58-a5de-56f4577271e1",
         "subtitle": "Because you loved Green Book.\nSame themes: gay theme and LGBT.",
         "codes": [
-          "because_you_liked",
-          "taste_blend"
+          "because_you_liked"
         ]
       },
       {
-        "id": "8c248a1a-b033-4d58-a5de-56f4577271e1",
+        "id": "37bed84b-53f4-47c1-8d77-1a636b519b1d",
         "subtitle": "Because you loved Green Book.\nSame themes: gay theme and LGBT.",
         "codes": [
           "because_you_liked"
@@ -10701,17 +10652,17 @@
         "director": "Hayao Miyazaki"
       },
       {
-        "id": "3ed738d5-c50d-41ee-ad2f-21d679549ae8",
+        "id": "d7cbc34b-5346-485c-9b8f-bae462febd9f",
         "subtitle": "Because you loved Princess Mononoke.\nSame director, Hayao Miyazaki.",
         "codes": [
           "because_you_liked",
-          "taste_blend",
-          "similar_cast"
+          "similar_cast",
+          "similar_themes"
         ],
         "director": "Hayao Miyazaki"
       },
       {
-        "id": "d7cbc34b-5346-485c-9b8f-bae462febd9f",
+        "id": "3ed738d5-c50d-41ee-ad2f-21d679549ae8",
         "subtitle": "Because you loved Princess Mononoke.\nSame director, Hayao Miyazaki.",
         "codes": [
           "because_you_liked",
@@ -10760,8 +10711,8 @@
         "subtitle": "Anime, like Princess Mononoke.",
         "codes": [
           "because_you_liked",
-          "taste_blend",
-          "similar_themes"
+          "similar_themes",
+          "similar_language"
         ]
       },
       {
@@ -10852,7 +10803,7 @@
         ]
       },
       {
-        "id": "bb31df91-99e9-49f6-8e0f-e7da507508cb",
+        "id": "41648e95-4012-4ed9-be67-d35db2ccf1a2",
         "subtitle": "In the same bleak mood as Dune.",
         "codes": [
           "because_you_liked",
@@ -10860,7 +10811,7 @@
         ]
       },
       {
-        "id": "41648e95-4012-4ed9-be67-d35db2ccf1a2",
+        "id": "bb31df91-99e9-49f6-8e0f-e7da507508cb",
         "subtitle": "Bleak, like Dune.",
         "codes": [
           "because_you_liked",
@@ -10919,6 +10870,14 @@
         ]
       },
       {
+        "id": "fa6b5fbf-3b88-4a34-ae5b-fb104dd5ad7b",
+        "subtitle": "A drama, like The Social Network.",
+        "codes": [
+          "shared_genre",
+          "discovery"
+        ]
+      },
+      {
         "id": "eb55713a-6a46-434b-8cdf-41365be657bb",
         "subtitle": "Because you loved The Social Network.\nSame theme: hacker.",
         "codes": [
@@ -10939,13 +10898,6 @@
         "subtitle": "Because you liked The Social Network.\nSame theme: legal drama.",
         "codes": [
           "similar_themes"
-        ]
-      },
-      {
-        "id": "41fb9dea-43b6-4dde-aadf-f566cd82ea41",
-        "subtitle": "In the same drama vein as The Social Network.",
-        "codes": [
-          "shared_genre"
         ]
       }
     ],
@@ -11003,18 +10955,18 @@
         ]
       },
       {
-        "id": "7eebc2bb-6db1-4a69-9d80-a4d64e5f5b32",
-        "subtitle": "In the same dark mood as No Country for Old Men.\nSame theme: hitman.",
+        "id": "b2a8bb0f-4a58-49fd-bfc6-54796cd4ed83",
+        "subtitle": "In the same dark mood as No Country for Old Men.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ]
       },
       {
-        "id": "b2a8bb0f-4a58-49fd-bfc6-54796cd4ed83",
-        "subtitle": "Dark, like No Country for Old Men.",
+        "id": "2db0d176-60c7-4f70-a025-5e00e95e7282",
+        "subtitle": "Dark, like No Country for Old Men.\nSame theme: neo-noir.",
         "codes": [
-          "because_you_liked"
+          "because_you_liked",
+          "similar_themes"
         ]
       },
       {
@@ -11086,10 +11038,10 @@
         ]
       },
       {
-        "id": "eb55713a-6a46-434b-8cdf-41365be657bb",
-        "subtitle": "A theme you tend to like: suicide.",
+        "id": "0b30b884-8505-4685-9308-1a2cd23d0b71",
+        "subtitle": "In the same drama vein as The Prestige.",
         "codes": [
-          "similar_themes",
+          "shared_genre",
           "discovery"
         ]
       },
