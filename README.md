@@ -280,7 +280,7 @@ More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) ·
 - **Profile recompute is O(interactions)** per rating: fine for thousands of
   interactions per user, but an incremental update is the next step.
 - **Free-tier hosting sleeps.** The API cold-starts after idle; the first request
-  can take ~30 seconds.
+  can take ~30 seconds. A guest's first films and picks come from a copy meanwhile.
 
 ## License
 

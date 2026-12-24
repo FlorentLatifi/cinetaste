@@ -202,9 +202,11 @@ psql -d cinetaste_restored -c 'SELECT version_num FROM alembic_version'
 ```
 
 If you refilled an empty database instead of restoring a dump, every title has a
-new id. Refresh the films the site shows while the API wakes
-(`node scripts/snapshot-starter-deck.mjs` in `frontend/`) and commit the result;
-the Catalog workflow fails until you do.
+new id. Refresh the films and picks the site shows while the API wakes
+(`node scripts/snapshot-starter-deck.mjs` in `frontend/`, about a minute) and commit
+the result; the Catalog workflow fails until you do. It also fails when the picks are
+150 days old: TMDb allows a copy for six months. After a change to ranking, refresh
+them too, and see how close they are to the server's with `--compare`.
 
 The `version_num` check matters: if `version_num` is older than the code you are about to
 run, `alembic upgrade head` on the next boot will bring it forward — which is

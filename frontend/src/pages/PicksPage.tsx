@@ -23,6 +23,8 @@ import {
   saveGuestDraft,
   type GuestDraft,
 } from "../features/guest/guestDraft";
+import { liveHeadStart, liveOr } from "../features/guest/starterDeck";
+import { getStarterPicks, joinPicks } from "../features/guest/starterPicks";
 import {
   GUEST_MIN_POSITIVE,
   GUEST_MIN_RATINGS,
@@ -78,12 +80,22 @@ export function PicksPage() {
     setError(null);
     (async () => {
       const draft = loadGuestDraft();
+      const live = getGuestRecommendations(draft.reactions, 20).then((data) => data.items);
+      live.catch(() => undefined); // Reported below, once the copy has been looked at.
       try {
-        const data = await getGuestRecommendations(draft.reactions, 20);
+        const ready = await getStarterPicks(draft.reactions);
+        const first = await liveOr(ready, live, liveHeadStart());
         if (cancelled) return;
-        // Saved picks are not answers, so the server may offer them again.
-        const saved = new Set(draft.saved);
-        setItems(data.items.filter((i) => !saved.has(i.title.id)));
+        // Saved picks are not answers, so either source may offer them again.
+        setItems(joinPicks([], first, new Set(draft.saved)));
+        if (first !== ready) return;
+
+        const late = await live.catch(() => []);
+        if (cancelled) return;
+        // By now some of the picks on screen may have been answered or saved.
+        const now = loadGuestDraft();
+        const done = new Set([...now.saved, ...now.reactions.map((r) => r.title_id)]);
+        setItems((prev) => prev && joinPicks(prev, late, done));
       } catch (err) {
         if (!cancelled) {
           setError(err instanceof ApiError ? err.message : "The picks didn't arrive. Try again.");
