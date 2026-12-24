@@ -410,7 +410,7 @@ async def test_slate_requests_log_where_the_time_went(
 
     with caplog.at_level(logging.INFO, logger="cinetaste.guest.timing"):
         miss = await client.post(url, json=body, headers={"x-request-id": "req-miss"})
-        hit = await client.post(url, json=body, headers={"x-request-id": "req-hit"})
+        hit = await client.post(url, json=body, headers={"x-request-id": "req-cached"})
         refused = await client.post(url, json={"reactions": _reactions(titles)[:2]})
         await client.get(f"{api_prefix}/guest/cards", params={"limit": 8})
     assert miss.status_code == hit.status_code == 200 and refused.status_code == 400
@@ -429,7 +429,7 @@ async def test_slate_requests_log_where_the_time_went(
     assert ranked["limit"] == "8" and ranked["reactions"] == "4"
 
     cached = slate[1]
-    assert cached["request_id"] == "req-hit"
+    assert cached["request_id"] == "req-cached"
     assert "rank_ms" not in cached and "gate_wait_ms" not in cached, "a hit does no ranking"
     assert int(cached["db_statements"]) <= 3  # re-reading titles + genres only
 
