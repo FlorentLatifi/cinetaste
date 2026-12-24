@@ -60,6 +60,9 @@ services:
       # before pointing DNS at it.
       - key: TRUSTED_HOSTS
         value: cinetaste-rho.vercel.app,*.vercel.app
+      # The same value as ORIGIN_SECRET in Vercel (docs/DEPLOY.md, section 3b).
+      - key: ORIGIN_SECRET
+        sync: false
       # Vercel rewrite -> Render = two proxies appending X-Forwarded-For.
       - key: TRUSTED_PROXY_HOPS
         value: "2"

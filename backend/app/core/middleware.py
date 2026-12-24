@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hmac
 import ipaddress
 import logging
 import re
@@ -57,14 +58,56 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
         response.headers["X-Request-ID"] = request_id
         # Structured access line — scrapeable for basic RED metrics in log drains
         logger.info(
-            "method=%s path=%s status=%s duration_ms=%.1f request_id=%s",
+            "method=%s path=%s status=%s duration_ms=%.1f request_id=%s forwarded=%d vercel_ip=%s",
             request.method,
             request.url.path,
             response.status_code,
             duration_ms,
             request_id,
+            # How long the proxy chain really is, never the addresses in it: the
+            # per-IP limit counts proxies instead of visitors on the live site
+            # (docs/SECURITY.md, Known gaps), and this says what it should read.
+            sum(1 for hop in request.headers.get("x-forwarded-for", "").split(",") if hop.strip()),
+            "yes" if "x-vercel-forwarded-for" in request.headers else "no",
         )
         return response
+
+
+class OriginSecretMiddleware(BaseHTTPMiddleware):
+    """Notice requests that did not come through Vercel.
+
+    Vercel adds ``X-Origin-Secret`` to everything it forwards and overwrites
+    whatever the visitor sent, so a request without the right value was sent
+    straight to this host. For now it is only logged; refusing it comes next.
+
+    /health stays open: Render's own health check has no secret to send.
+    """
+
+    def __init__(self, app, settings: Settings) -> None:
+        super().__init__(app)
+        self._secrets = [secret.encode() for secret in settings.origin_secret_list]
+        self._open_path = f"{settings.api_prefix}/health"
+
+    def _matches(self, sent: str) -> bool:
+        # Compare against every value, in constant time each: neither how much of
+        # a guess is right nor which value it resembles shows in the timing.
+        return any([hmac.compare_digest(sent.encode(), secret) for secret in self._secrets])
+
+    async def dispatch(self, request: Request, call_next: Callable) -> Response:
+        sent = request.headers.get("x-origin-secret")
+        if request.url.path == self._open_path or (sent is not None and self._matches(sent)):
+            return await call_next(request)
+
+        # "wrong" on the site's own traffic means the two dashboards disagree.
+        # The value itself is never logged: it may be one typo away from right.
+        logger.warning(
+            "origin_secret=%s method=%s path=%s user_agent=%r",
+            "missing" if sent is None else "wrong",
+            request.method,
+            request.url.path,
+            request.headers.get("user-agent", "")[:120],
+        )
+        return await call_next(request)
 
 
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
