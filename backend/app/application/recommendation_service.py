@@ -9,7 +9,7 @@ from typing import Any
 from uuid import UUID, uuid4
 
 from anyio import to_thread
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import ColumnElement, and_, func, literal, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -62,10 +62,19 @@ _HNSW_EF_SEARCH_MAX = 1000
 # size and the return diminishes quickly.
 _ANN_OVERFETCH_MAX = 150
 _WATCHLIST_LIMIT = 200
+# A misspelled title is kept when it is at least this close, as a share of the
+# best match. Measured on 9,619 titles: an exact title brought 6.2 others with
+# it, now 0.6, and typos still find their film (docs/DECISIONS.md, 2026-12-24).
+_SEARCH_FUZZY_SHARE = 0.5
 
 
 def _escape_like(value: str) -> str:
     return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+def _without_article(text: ColumnElement[str]) -> ColumnElement[str]:
+    """Drops a leading "the", which alone makes "The Man" look like "The Matrix"."""
+    return func.regexp_replace(func.lower(text), r"^(the|a|an)\s+", "")
 
 
 @dataclass(slots=True)
@@ -500,28 +509,51 @@ class RecommendationService:
 
     async def search(self, query: str, *, limit: int = 20) -> list[Title]:
         """Title search: substring match plus pg_trgm fuzzy match (typos),
-        ordered by trigram similarity, then popularity."""
+        ordered by trigram similarity, then popularity.
+
+        A fuzzy match has to come close to the best match of the same search
+        (``_SEARCH_FUZZY_SHARE``), so an exact title doesn't bring in others.
+        """
         raw = query.strip()
         if len(raw) < 2:
             return []
         pattern = f"%{_escape_like(raw)}%"
-        similarity = func.greatest(
-            func.similarity(Title.name, raw),
-            func.similarity(func.coalesce(Title.original_name, ""), raw),
+        original_name = func.coalesce(Title.original_name, "")
+        contains = or_(
+            Title.name.ilike(pattern, escape="\\"),
+            Title.original_name.ilike(pattern, escape="\\"),
+        )
+        bare_query = _without_article(literal(raw))
+        closeness = func.greatest(
+            func.similarity(_without_article(Title.name), bare_query),
+            func.similarity(_without_article(original_name), bare_query),
+        )
+        matches = (
+            select(
+                Title.id,
+                contains.label("contains"),
+                closeness.label("closeness"),
+                func.max(closeness).over().label("best"),
+                func.greatest(
+                    func.similarity(Title.name, raw), func.similarity(original_name, raw)
+                ).label("similarity"),
+            )
+            .where(or_(contains, Title.name.op("%")(raw)))
+            .subquery()
         )
         return list(
             (
                 await self._session.scalars(
                     select(Title)
+                    .join(matches, matches.c.id == Title.id)
                     .where(
                         or_(
-                            Title.name.ilike(pattern, escape="\\"),
-                            Title.original_name.ilike(pattern, escape="\\"),
-                            Title.name.op("%")(raw),
+                            matches.c.contains,
+                            matches.c.closeness >= _SEARCH_FUZZY_SHARE * matches.c.best,
                         )
                     )
                     .options(selectinload(Title.genres))
-                    .order_by(similarity.desc(), Title.popularity.desc())
+                    .order_by(matches.c.similarity.desc(), Title.popularity.desc())
                     .limit(limit)
                 )
             ).all()
