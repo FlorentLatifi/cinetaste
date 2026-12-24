@@ -5,7 +5,8 @@ team. Section 1 needs accounts and secrets, so only the owner can do it; the
 rest is already in the code and is listed so it can be checked, not redone.
 
 A box is ticked only with evidence, and the evidence is dated. Last check:
-2026-12-11, against the live site, the GitHub repository and the Vercel project.
+2026-12-11, against the live site, the GitHub repository and the Vercel project;
+the guest rows of section 3 on 2026-12-24.
 
 ## 1. Owner actions (before inviting anyone)
 
@@ -90,28 +91,30 @@ A box is ticked only with evidence, and the evidence is dated. Last check:
 
 ## 3. Smoke test on the live site (10 minutes, phone first)
 
-| Step | Expect |
-|------|--------|
-| Open `/` in a private window | A still with "What are we watching tonight?" and films to tap, at once (no spinner even if the API sleeps) |
-| Tap 3 films → *Show my picks* | One pick at a time: still, reason and buttons visible without scrolling; *Want to watch* counts "1 saved" |
-| Look at a pick | It says which service has the film in your country, or asks for the country; Kosovo and Albania are in the list |
-| *Create a free account* | "Check your inbox" (with verification on); the link asks for the password and continues to rating films, with the three answers carried over |
-| Rate six films | *Tonight*: picks to go through, at most 3 "little known" and none of them a famous film; no more than 2 by one director (S2) or 1 from one franchise in 20. Measured offline in [EVALUATION.md](EVALUATION.md#before-and-after-director-and-franchise-caps-catalog-percentile-gems) |
-| Open a pick | The film's page keeps the reason and shows *Want to watch / Seen it / Not for me*; after saving, a reload still says it is on your watchlist |
-| Watchlist, History, Search | Saved titles listed; history shows the ratings; search finds by title |
-| Sign out | Back to the front page |
-| Forgot password | Mail arrives; reset works; old sessions are signed out |
-| *You* → Delete | The front page confirms the deletion; signing in again fails |
-| Unknown URL | Real 404 page |
-| Share the site link in a chat | Preview card with the CineTaste image |
+| Step | Expect | Live site, 2026-12-24 |
+|------|--------|------------------------|
+| Open `/` in a private window | A still with "What are we watching tonight?" and films to tap, at once (no spinner even if the API sleeps) | Pass. Films visible after 0.8–1.7 s with the API awake; not repeated with it asleep |
+| Tap 3 films → *Show my picks* | One pick at a time: still, reason and buttons visible without scrolling; *Want to watch* counts "1 saved" | Pass. 20 picks about 0.9 s after the tap; reason and all three buttons on the first screen; "1 saved" and *Undo* work |
+| Look at a pick | It says which service has the film in your country, or asks for the country; Kosovo and Albania are in the list | Pass, with a gap. Germany names services, and a browser that could be in Kosovo or Serbia is asked. Choosing Kosovo says "Not on any service in Kosovo" for nearly every film (see below) |
+| *Create a free account* | "Check your inbox" (with verification on); the link asks for the password and continues to rating films, with the three answers carried over | Partly. The form opens and names the three films that come along; not submitted. Open: needs a real account and mailbox |
+| Rate six films | *Tonight*: picks to go through, at most 3 "little known" and none of them a famous film; no more than 2 by one director (S2) or 1 from one franchise in 20. Measured offline in [EVALUATION.md](EVALUATION.md#before-and-after-director-and-franchise-caps-catalog-percentile-gems) | Open: needs a real account and mailbox |
+| Open a pick | The film's page keeps the reason and shows *Want to watch / Seen it / Not for me*; after saving, a reload still says it is on your watchlist | Open: needs a real account and mailbox (film pages need an account) |
+| Watchlist, History, Search | Saved titles listed; history shows the ratings; search finds by title | Open: needs a real account and mailbox. Signed out, `/watchlist` asks to sign in |
+| Sign out | Back to the front page | Open: needs a real account and mailbox |
+| Forgot password | Mail arrives; reset works; old sessions are signed out | Open: needs a real account and mailbox |
+| *You* → Delete | The front page confirms the deletion; signing in again fails | Open: needs a real account and mailbox |
+| Unknown URL | Real 404 page | Pass |
+| Share the site link in a chat | Preview card with the CineTaste image | Partly. The preview tags and the image (200, `image/jpeg`) are live; no real chat tried |
 
-**2026-12-24, the new screens, on a local stack** (the real API and database
-with 76 films, phone size): every row up to and including *Open a pick* passed,
-without e-mail confirmation and without a TMDb key, so where to watch only
-showed its "didn't load" state. **Repeat the whole table on the live site after
-the deploy.** The last live pass was 2026-12-11, on the old screens: the guest
-rows and the 404 page. A real chat preview was never tried, and every row from
-*Create a free account* on needs a real account and mailbox.
+**How the live column was filled:** on 2026-12-24, after
+[#95](https://github.com/FlorentLatifi/cinetaste/pull/95) went live, by a script
+in Chromium at phone size (390 x 664), light and dark. No real phone was used.
+The rows marked open passed the same day up to *Open a pick* on a local stack
+(the real API and database with 76 films), without e-mail confirmation.
+
+**Kosovo gap:** of 74 well-known films asked for on the live API, 2 had a service
+listed in Kosovo and 32 in Albania. The source barely covers Kosovo, but the page
+says "Not on any service in Kosovo", which claims more than it knows.
 
 ## 4. Automated gates
 
