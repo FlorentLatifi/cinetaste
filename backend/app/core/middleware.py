@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import ipaddress
 import logging
+import re
 import time
 import uuid
 from collections.abc import Callable
@@ -16,12 +17,26 @@ from app.infrastructure.cache import get_rate_limit_store
 
 logger = logging.getLogger("cinetaste.request")
 
+_REQUEST_ID = re.compile(r"[A-Za-z0-9-]{8,64}")
+
+
+def accepted_request_id(value: str | None) -> str:
+    """The caller's request id when it is safe to log, otherwise a new one.
+
+    The id is written into every log line for the request and sent back in the
+    response, so a free-form value would let a caller add fields such as
+    ``status=200`` to our logs, or make each line as long as a header may be.
+    """
+    if value and _REQUEST_ID.fullmatch(value):
+        return value
+    return str(uuid.uuid4())
+
 
 class RequestContextMiddleware(BaseHTTPMiddleware):
     """Attach request id + structured access log."""
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
-        request_id = request.headers.get("x-request-id") or str(uuid.uuid4())
+        request_id = accepted_request_id(request.headers.get("x-request-id"))
         request.state.request_id = request_id
         set_request_context(request_id=request_id, path=request.url.path)
         started = time.perf_counter()
