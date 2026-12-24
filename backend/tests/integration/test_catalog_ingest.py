@@ -6,6 +6,7 @@ from typing import Any
 
 import pytest
 from sqlalchemy import func, select, text
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.application.catalog_discovery import DiscoveryPlan
@@ -21,7 +22,7 @@ TV_ID = 9_100_001
 RATED_ID = 9_000_020
 KOREAN_ID = 9_000_021
 DECADE_ID = 9_000_022
-TV_COLLISION_ID = 9_000_023
+SECOND_RATED_ID = 9_000_023
 
 
 class FakeTmdb:
@@ -41,10 +42,13 @@ class FakeTmdb:
         if filters.get("released_from"):
             return [{"id": DECADE_ID}]
         if sort_by == "vote_average.desc":
-            return [{"id": RATED_ID}, {"id": TV_COLLISION_ID}] if media_type == "movie" else []
+            return [{"id": RATED_ID}, {"id": SECOND_RATED_ID}] if media_type == "movie" else []
         if media_type == "tv":
             return [{"id": TV_ID}]
         return [{"id": i} for i in (9_000_010, 9_000_011, FAILING_ID, MALFORMED_ID)]
+
+    async def get_collection(self, collection_id: int) -> list[dict[str, Any]]:
+        return []
 
     def _movie(self, tmdb_id: int) -> dict[str, Any]:
         return {
@@ -150,7 +154,7 @@ async def test_discovery_passes_add_titles_and_rerun_is_idempotent_and_cheap(
     stats = await CatalogIngestService(db_session, first_tmdb, batch_size=10).ingest_popular(  # type: ignore[arg-type]
         pages=3, include_tv=True, discovery=DISCOVERY
     )
-    # mainstream 5 (2 fail) + rated, korean, decade, collision-id movie
+    # mainstream 5 (2 fail) + rated, korean, decade, second rated movie
     assert stats["discovered"] == 9
     assert stats["created"] == 3 + 4 and stats["failed"] == 2
     assert stats["failed_passes"] == []
@@ -164,7 +168,7 @@ async def test_discovery_passes_add_titles_and_rerun_is_idempotent_and_cheap(
         pages=3, include_tv=True, discovery=DISCOVERY
     )
     assert rerun["created"] == 0
-    assert rerun["skipped_existing"] == 4  # rated, korean, decade, collision-id movie
+    assert rerun["skipped_existing"] == 4  # rated, korean, decade, second rated movie
     assert rerun["updated"] == 3
     # Detail calls: seed deck + the mainstream targets only.
     seed = rerun["onboarding_seed"]["seed_requested"]
@@ -180,45 +184,147 @@ async def test_discovery_passes_add_titles_and_rerun_is_idempotent_and_cheap(
     assert await db_session.scalar(select(func.count()).select_from(Title)) == total
 
 
-async def test_tv_id_colliding_with_a_stored_movie_never_overwrites_it(
-    db_session: AsyncSession,
+class SharedNumberTmdb(FakeTmdb):
+    """A film and a series with one TMDb number, as Predator and a series share 106."""
+
+    def __init__(self, *, mainstream: bool) -> None:
+        super().__init__()
+        self.mainstream = mainstream
+
+    async def discover(self, media_type: str, *, page: int = 1, sort_by: str = "", **f: Any) -> list[dict]:
+        rated_pass = sort_by == "vote_average.desc"
+        return [] if page > 1 or rated_pass == self.mainstream else [{"id": RATED_ID}]
+
+
+RATED_ONLY = DiscoveryPlan(
+    rated_pages=1, language_pages=0, decade_pages=0, tv_rated_pages=1, tv_language_pages=0
+)
+
+
+@pytest.mark.parametrize("mainstream", [True, False])
+@pytest.mark.parametrize("stored_first", [None, "movie", "tv"])
+async def test_a_film_and_a_series_can_share_a_tmdb_number(
+    db_session: AsyncSession, stored_first: str | None, mainstream: bool
 ) -> None:
-    """external_tmdb_id is unique across media types; TMDb numbers them separately."""
-
-    class CollidingTmdb(FakeTmdb):
-        def __init__(self, *, mainstream: bool) -> None:
-            super().__init__()
-            self.mainstream = mainstream
-
-        async def discover(self, media_type: str, *, page: int = 1, sort_by: str = "", **f: Any) -> list[dict]:
-            rated_pass = sort_by == "vote_average.desc"
-            if page > 1 or media_type != "tv" or rated_pass == self.mainstream:
-                return []
-            return [{"id": RATED_ID}]
+    async def stored() -> dict[str, tuple[Any, str]]:
+        rows = await db_session.execute(
+            select(Title.media_type, Title.id, Title.name).where(Title.external_tmdb_id == RATED_ID)
+        )
+        return {media_type: (title_id, name) for media_type, title_id, name in rows}
 
     service = CatalogIngestService(db_session, FakeTmdb(), batch_size=10)  # type: ignore[arg-type]
-    await service.upsert_movie(RATED_ID)
+    if stored_first == "movie":
+        await service.upsert_movie(RATED_ID)
+    elif stored_first == "tv":
+        await service.upsert_tv(RATED_ID)
     await db_session.commit()
+    before = await stored()
 
-    # Discovery-only TV target: skipped as a collision before any fetch.
-    stats = await CatalogIngestService(db_session, CollidingTmdb(mainstream=False), batch_size=10).ingest_popular(  # type: ignore[arg-type]
-        pages=1,
-        include_tv=True,
-        discovery=DiscoveryPlan(
-            rated_pages=0, language_pages=0, decade_pages=0, tv_rated_pages=1, tv_language_pages=0
-        ),
-    )
-    assert stats["id_collisions"] == 1
-    movie = await db_session.scalar(select(Title).where(Title.external_tmdb_id == RATED_ID))
-    assert movie is not None and movie.media_type == "movie"
+    async def run() -> dict[str, Any]:
+        tmdb = SharedNumberTmdb(mainstream=mainstream)
+        return await CatalogIngestService(db_session, tmdb, batch_size=10).ingest_popular(  # type: ignore[arg-type]
+            pages=1, include_tv=True, discovery=RATED_ONLY
+        )
 
-    # A refreshed (mainstream) TV target hits the guard in the upsert: counted failed, row intact.
-    stats = await CatalogIngestService(db_session, CollidingTmdb(mainstream=True), batch_size=10).ingest_popular(  # type: ignore[arg-type]
-        pages=1, include_tv=True, discovery=None
+    stats = await run()
+    assert stats["failed"] == 0
+    assert stats["created"] == 2 - len(before)
+    after = await stored()
+    series_name = (await FakeTmdb().get_tv(RATED_ID))["name"]
+    assert {media: name for media, (_, name) in after.items()} == {
+        "movie": f"Movie {RATED_ID}",
+        "tv": series_name,
+    }
+    assert before.items() <= after.items()  # the one stored first kept its row
+
+    # Running again updates or skips each as itself; nothing is added or swapped.
+    rerun = await run()
+    assert rerun["created"] == rerun["failed"] == 0
+    assert (rerun["updated"], rerun["skipped_existing"]) == ((2, 0) if mainstream else (0, 2))
+    assert await stored() == after
+
+
+async def test_the_same_film_cannot_be_stored_twice(db_session: AsyncSession) -> None:
+    for media_type in ("movie", "tv", "movie"):
+        db_session.add(Title(media_type=media_type, name="Twice", external_tmdb_id=RATED_ID))
+    with pytest.raises(IntegrityError, match="uq_titles_tmdb_id_media_type"):
+        await db_session.flush()
+    await db_session.rollback()
+
+
+SAGA_ONE, SAGA_TWO, SAGA_THREE, SAGA_SHORT = 9_800_001, 9_800_002, 9_800_003, 9_800_004
+SAGA, BROKEN_SAGA = {"id": 881, "name": "Saga"}, {"id": 882, "name": "Broken Saga"}
+
+
+class SagaTmdb(FakeTmdb):
+    """The lists know part two of a saga, and one film of a saga TMDb fails on."""
+
+    released = {
+        SAGA_SHORT: ("1978-01-01", 12),
+        SAGA_ONE: ("1979-04-12", 5_000),
+        SAGA_TWO: ("1981-12-24", 4_000),
+        SAGA_THREE: ("1985-06-29", 3_500),
+    }
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.collections_asked: list[int] = []
+
+    async def discover(self, media_type: str, *, page: int = 1, sort_by: str = "", **f: Any) -> list[dict]:
+        return [{"id": SAGA_TWO}, {"id": RATED_ID}] if media_type == "movie" and page == 1 else []
+
+    async def get_movie(self, tmdb_id: int) -> dict[str, Any]:
+        payload = await super().get_movie(tmdb_id)
+        if tmdb_id in self.released:
+            day, votes = self.released[tmdb_id]
+            payload |= {"release_date": day, "vote_count": votes, "belongs_to_collection": SAGA}
+        elif tmdb_id == RATED_ID:
+            payload["belongs_to_collection"] = BROKEN_SAGA
+        return payload
+
+    async def get_collection(self, collection_id: int) -> list[dict[str, Any]]:
+        self.collections_asked.append(collection_id)
+        if collection_id == BROKEN_SAGA["id"]:
+            raise AppError("TMDb is unreachable", status_code=503, code="tmdb_unavailable")
+        return [
+            {"id": i, "release_date": day, "vote_count": votes}
+            for i, (day, votes) in self.released.items()
+        ]
+
+
+async def test_a_run_adds_the_earlier_films_of_a_franchise(db_session: AsyncSession) -> None:
+    from app.application.story_cache import StoryCache
+
+    async def run() -> tuple[dict[str, Any], SagaTmdb]:
+        tmdb = SagaTmdb()
+        service = CatalogIngestService(db_session, tmdb, batch_size=10)  # type: ignore[arg-type]
+        return await service.ingest_popular(pages=1, include_tv=True), tmdb
+
+    stats, tmdb = await run()
+    assert sorted(tmdb.collections_asked) == [881, 882]  # one request per franchise
+    assert stats["earlier_films"] == {
+        "franchises": 2,
+        "franchises_failed": 1,
+        "requested": 1,
+        "created": 1,
+        "updated": 0,
+        "failed": 0,
+    }
+
+    # Part one is in. The short nobody voted on and the film after part two are not.
+    rows = await db_session.execute(
+        select(Title.external_tmdb_id, Title.id, Title.extra).where(
+            Title.external_tmdb_id.in_(SagaTmdb.released)
+        )
     )
-    assert stats["failed"] >= 1
-    await db_session.refresh(movie)
-    assert movie.media_type == "movie" and movie.name == f"Movie {RATED_ID}"
+    saga = {tmdb_id: (title_id, extra) for tmdb_id, title_id, extra in rows}
+    assert set(saga) == {SAGA_ONE, SAGA_TWO}
+    assert "catalog_percentiles" in saga[SAGA_ONE][1]  # added before the refresh
+    # So ranking now holds part two back until part one is seen.
+    assert await StoryCache().get(db_session) == {881: (saga[SAGA_ONE][0], saga[SAGA_TWO][0])}
+
+    rerun, _ = await run()
+    assert rerun["earlier_films"]["requested"] == 0
 
 
 async def test_catalog_percentiles_are_written_and_refresh_is_incremental(

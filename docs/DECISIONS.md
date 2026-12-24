@@ -4,6 +4,37 @@ Lightweight ADR-style log. Newest first.
 
 ---
 
+## 2026-12-23 — Titles keyed by media type and TMDb id; earlier films of a franchise
+
+### Decision
+* **Key.** `titles` is unique on (`external_tmdb_id`, `media_type`), not on the id
+  alone. Every lookup by TMDb id names the media type.
+* **Earlier films.** Each catalog run asks TMDb once per franchise in the catalog
+  and adds the films released before the latest one stored. Not for franchises of
+  more than 12 released films, nor films with fewer than 100 votes.
+
+### Rationale
+TMDb numbers films and series separately. The run of 2026-12-01 left out 19 films
+(*Predator*, *The Two Towers*, *Return of the Jedi*) and 5 series, because the other
+kind had the number first. And a sequel can only wait for a film that is here: in an
+estimate from cached TMDb data, 22 franchises lacked an earlier film, 33 in all
+(*Mad Max*, *X-Men*, *Paddington*).
+
+### Rejected alternatives
+* **Only the first film of each franchise** — fewer films, but the order would still
+  skip parts, which is not what a sequel waiting for its earlier films promises.
+* **Remembering which franchises are complete** — saves some 20 seconds a month and
+  would miss films TMDb adds to a franchise later.
+* **A downgrade that deletes one of two titles sharing a number** — it would take
+  people's ratings with it. It stops and says so instead.
+
+### Status
+Active once the API is deployed and the Catalog workflow has run. More sequels now
+wait behind a weaker film (*Logan* behind *X-Men Origins: Wolverine*); *Seen it*
+moves the story on.
+
+---
+
 ## 2026-12-23 — Better picks: story order, children's films, loved films, honest reasons
 
 ### Decision

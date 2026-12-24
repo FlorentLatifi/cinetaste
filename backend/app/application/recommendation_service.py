@@ -449,6 +449,7 @@ class RecommendationService:
                 select(Title)
                 .where(
                     Title.external_tmdb_id.in_(seed_ids),
+                    Title.media_type == "movie",  # a series can have the same TMDb id
                     Title.poster_path.is_not(None),
                     Title.embedding.is_not(None),
                 )

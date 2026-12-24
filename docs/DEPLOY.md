@@ -402,8 +402,21 @@ The same options exist on the CLI (`python -m app.scripts.ingest_catalog --help`
 `--tv-rated-pages`, `--tv-language-pages`, `--no-discovery`, `--refresh-existing`,
 `--max-rps`, `--dry-run`.
 
-A TMDb TV id that equals a stored movie id is skipped and logged
-(`tmdb_id_collision`), because titles are keyed by TMDb id alone.
+TMDb numbers films and series separately, so titles are keyed by media type and
+TMDb id together (migration `20261223_0011`). Deploy the API before running the
+Catalog workflow with this code: on the old schema, the second title of a pair is
+still refused (logged as `title_upsert_failed`; the rest of the run is unaffected).
+The downgrade stops, changing nothing, while a film and a series share a number;
+the older API code runs on the new schema, so rolling back needs no downgrade.
+
+**Earlier films of a franchise.** A sequel waits for the films before it, which
+only works for films in the catalog. So after the passes, `popular` asks TMDb's
+`/collection/{id}` once for every franchise in the catalog and adds the films
+released before the latest one stored. It skips franchises with more than 12
+released films (`STORY_MAX_FILMS`) and films with fewer than 100 votes. Estimated
+from cached TMDb data, not measured: 450–500 more requests a run (about 20 seconds)
+and a few dozen films the first time. The counts are under `earlier_films` in the
+run's last line; `plan` leaves them out, because it does not read the database.
 
 `/api/v1/ready` reports `"catalog":"empty"` or `"unembedded"` when this is missing.
 
