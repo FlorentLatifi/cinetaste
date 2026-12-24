@@ -19,6 +19,10 @@ Design:
   (see ``catalog_discovery``) found are not fetched again once they are in the
   catalog, so an interrupted run resumes cheaply; pass ``refresh_existing=True``
   to re-fetch everything.
+* Every title is fetched again within ``MAX_CACHE_AGE``, whatever found it:
+  TMDb's API terms do not allow keeping its data longer than six months, and
+  a title that has dropped off every discover list would otherwise never be
+  fetched again. ``Title.extra["tmdb_fetched_on"]`` holds the date.
 * Every run ends by refreshing catalog-wide popularity / vote-count
   percentiles in ``Title.extra`` (``catalog_percentiles``), which ranking uses
   for "hidden gem" and the cold-start prior.
@@ -36,7 +40,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from dataclasses import dataclass
-from datetime import date
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -79,6 +83,12 @@ logger = logging.getLogger(__name__)
 DETAIL_CONCURRENCY = 8
 BATCH_SIZE = 25
 EXISTING_LOOKUP_CHUNK = 1000
+# When a title's data came from TMDb, as an ISO date in ``Title.extra``.
+FETCHED_ON_KEY = "tmdb_fetched_on"
+# TMDb's API terms: nothing obtained from it may be cached for longer than six
+# months. The catalog refreshes monthly, so five months leaves one more run
+# before the limit if the first one fails.
+MAX_CACHE_AGE = timedelta(days=150)
 MAX_KEYWORDS = 25
 MAX_CAST = 8
 CREW_JOBS = {"Director", "Writer", "Screenplay"}
@@ -405,13 +415,15 @@ class CatalogIngestService:
         collected = await collect_targets(self._tmdb, passes, throttle=self._throttle)
 
         to_fetch, skipped = await self._plan_fetch(collected.items, refresh_existing)
-        stats = await self._ingest_ids(to_fetch)
+        stale = await self._stale_targets(exclude=set(to_fetch))
+        stats = await self._ingest_ids(to_fetch + stale)
         earlier_films = await self._ingest_earlier_films()
         await self._refresh_percentiles()
         return {
             "onboarding_seed": seed_stats,
             "discovered": len(collected.items),
             "skipped_existing": skipped,
+            "refetched_stale": len(stale),
             "discover_requests": collected.discover_requests,
             "failed_passes": collected.failed_passes,
             **stats,
@@ -496,6 +508,26 @@ class CatalogIngestService:
         found = await asyncio.gather(*(missing(c, stored) for c, stored in franchises.items()))
         stats = await self._ingest_ids([("movie", i) for films in found for i in films or []])
         return {"franchises": len(franchises), "franchises_failed": found.count(None), **stats}
+
+    async def _stale_targets(self, *, exclude: set[tuple[str, int]]) -> list[tuple[str, int]]:
+        """Stored titles whose TMDb data is older than ``MAX_CACHE_AGE``, oldest first.
+
+        A title with no date was stored before the date was, so it counts as
+        old: it is fetched once and dated. Reads the whole catalog rather than
+        this run's lists, because the titles at risk are the ones no list
+        returns any more. Demo titles have no TMDb page to fetch.
+        """
+        cutoff = (datetime.now(UTC).date() - MAX_CACHE_AGE).isoformat()
+        fetched_on = Title.extra[FETCHED_ON_KEY].astext
+        rows = await self._session.execute(
+            select(Title.media_type, Title.external_tmdb_id)
+            .where(
+                or_(fetched_on.is_(None), fetched_on < cutoff),
+                Title.extra["demo"].astext.is_(None),
+            )
+            .order_by(fetched_on.asc().nulls_first(), Title.external_tmdb_id)
+        )
+        return [ident for media_type, tmdb_id in rows.all() if (ident := (media_type, tmdb_id)) not in exclude]
 
     async def upsert_movie(self, tmdb_id: int) -> str:
         await self._ensure_genres()
@@ -958,6 +990,7 @@ class CatalogIngestService:
             collection = previous.get(COLLECTION_KEY)
         if collection:
             meta = {**meta, COLLECTION_KEY: collection}
+        meta = {**meta, FETCHED_ON_KEY: datetime.now(UTC).date().isoformat()}
 
         row = _Staged(
             title_id=existing.id if existing is not None else uuid4(),
