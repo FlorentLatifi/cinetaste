@@ -3,7 +3,7 @@ import * as titlesApi from "../../api/titles";
 import type { ProviderOffer, WhereToWatch as WhereToWatchData } from "../../api/titles";
 import { RegionSelect } from "../../components/RegionSelect";
 import { serviceName } from "../../lib/describe";
-import { loadRegion, regionName, saveRegion } from "./region";
+import { isThinlyCovered, loadRegion, regionName, saveRegion } from "./region";
 
 type Props = { accessToken: string | null; titleId: string };
 
@@ -66,7 +66,9 @@ export function WhereToWatch({ accessToken, titleId }: Props) {
       )}
       {data && !data.available && (
         <p className="note">
-          Not listed on any service in {regionName(data.region)} right now.
+          {isThinlyCovered(data.region)
+            ? `There is no reliable list of services for ${regionName(data.region)}, so it may still be on one.`
+            : `Not listed on any service in ${regionName(data.region)} right now.`}
         </p>
       )}
       {data?.available && (
