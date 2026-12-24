@@ -210,6 +210,28 @@ The `version_num` check matters: if `version_num` is older than the code you are
 run, `alembic upgrade head` on the next boot will bring it forward — which is
 what you want, as long as you knew it was going to happen.
 
+### Launch numbers from a backup
+
+Accounts, onboarding and what people did with their picks, without touching
+production. Needs Docker, gpg and the backend's virtual environment:
+
+1. In the private repository, run Backup once, so the copy is fresh, and
+   download its artifact.
+2. In Git Bash, from `backend/`, with the launch date from
+   [STATUS.md](STATUS.md):
+
+   ```bash
+   tools/launch_numbers.sh <path to>/cinetaste-<stamp>.dump.gpg --since <launch date>
+   ```
+
+It asks for the passphrase, restores into a throwaway Postgres that only your
+machine can reach, prints the report and removes the database again. The
+decrypted dump is never written to disk. Delete the downloaded file when you
+are done: it holds people's email addresses, even if encrypted.
+
+Visitors are not in the database. Read `/` and `/picks` from Vercel → Analytics
+at least every 30 days, because older days are gone after that.
+
 ### Drill it
 
 The weekly workflow restores every copy it makes and compares three tables. It
