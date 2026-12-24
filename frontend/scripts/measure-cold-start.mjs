@@ -1,8 +1,8 @@
-// Time from opening the landing page to the first guest recommendation.
+// Time from opening the front page to the first guest recommendation.
 //
 // Run it when the API has been idle for 15+ minutes (Render's free instance is
 // asleep then); the "first API answer" line tells you whether it really was.
-// It follows the fastest possible visitor: no reading time, three ratings, and
+// It follows the fastest possible visitor: no reading time, three taps, and
 // "Show my picks". Nothing is stored server-side in guest mode.
 //
 //   node scripts/measure-cold-start.mjs [base-url] [share-url]
@@ -54,19 +54,16 @@ page.on("requestfailed", (req) => {
 });
 
 await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
-await page.getByRole("link", { name: /Try it now/i }).waitFor();
-marks.landingVisible = since();
+await page.getByRole("heading", { level: 1 }).waitFor();
+marks.pageVisible = since();
 
-await page.getByRole("link", { name: /Try it now/i }).click();
-const groups = page.getByRole("group", { name: /^Rate / });
-await groups.first().waitFor();
-marks.cardsVisible = since();
+const films = page.getByRole("list", { name: "Films to rate" }).getByRole("button");
+await films.first().waitFor();
+marks.filmsVisible = since();
 
-for (let i = 0; i < 3; i++) {
-  await groups.nth(i).getByRole("button", { name: /^Really liked it/ }).click();
-}
-await page.getByRole("button", { name: /Show my picks/i }).click();
-await page.getByRole("heading", { name: /what we.d watch/i }).waitFor();
+for (let i = 0; i < 3; i++) await films.nth(i).click();
+await page.getByRole("button", { name: "Show my picks" }).click();
+await page.getByRole("heading", { name: "Picks for tonight" }).waitFor();
 marks.firstRecommendation = since();
 
 await browser.close();

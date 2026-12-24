@@ -1,3 +1,5 @@
+import { FilmFrame } from "./FilmFrame";
+
 type Props = {
   /** The first request is taking long enough that silence is worse than a sentence. */
   slow?: boolean;
@@ -11,20 +13,17 @@ type Props = {
  *
  * The API sleeps on its free tier and takes the better part of a minute to
  * wake. A bare spinner for that long reads as broken, so after a few seconds
- * this says what is actually happening — and the request is left running,
- * because it is about to succeed. Cancelling at five seconds would turn a slow
- * start into a failure.
+ * this says what is actually happening. The request is left running, because
+ * it is about to succeed: cancelling at five seconds would turn a slow start
+ * into a failure.
  */
 export function AppLoading({ slow, failed, onRetry }: Props) {
   if (failed) {
     return (
-      <div className="center-screen">
-        <div className="boot-card" role="alert">
-          <h1 className="boot-title">Can’t reach CineTaste</h1>
-          <p className="boot-message">
-            The server didn’t answer. It may still be starting up — give it a
-            moment and try again.
-          </p>
+      <div className="boot" role="alert">
+        <FilmFrame as="h1">We can&rsquo;t reach CineTaste.</FilmFrame>
+        <div className="boot-more">
+          <p>The server didn&rsquo;t answer. Check your connection, or try again in a minute.</p>
           {onRetry && (
             <button type="button" className="btn primary" onClick={onRetry}>
               Try again
@@ -36,13 +35,10 @@ export function AppLoading({ slow, failed, onRetry }: Props) {
   }
 
   return (
-    <div className="center-screen">
-      <div className="boot-card">
-        <div className="spinner" aria-hidden="true" />
-        <p className="boot-message" role="status" aria-live="polite">
-          {slow ? "Waking the server — this takes about a minute on first visit." : "Loading"}
-        </p>
-      </div>
+    <div className="boot" role="status" aria-live="polite">
+      <FilmFrame>
+        {slow ? "Waking the server. The first visit of the day can take half a minute." : "One moment."}
+      </FilmFrame>
     </div>
   );
 }

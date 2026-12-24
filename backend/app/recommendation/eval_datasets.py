@@ -300,7 +300,7 @@ PRODUCTION_CATALOG_SIZE = 4500
 def as_guests(dataset: Dataset, ratings: int) -> Dataset:
     """The same users, each known only by their last ``ratings`` training ratings.
 
-    What ``/try`` and a new account look like: a handful of answers. Held-out
+    What the front page and a new account look like: a handful of answers. Held-out
     titles are unchanged; the dropped ratings are forgotten, so those titles
     are candidates again.
     """

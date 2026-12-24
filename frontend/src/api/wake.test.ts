@@ -25,7 +25,7 @@ function stubFetch(
 afterEach(() => vi.unstubAllGlobals());
 
 describe("wakeApi", () => {
-  it("asks /health once when the landing page opens", () => {
+  it("asks /health once when the front page opens", () => {
     const fetchMock = stubFetch();
     visit("/");
 
@@ -35,9 +35,10 @@ describe("wakeApi", () => {
     expect(fetchMock.mock.calls[0]?.[0]).toBe("/api/v1/health");
   });
 
-  it("asks /health when /try is the first page", () => {
+  it.each(["/picks", "/try"])("asks /health when %s is the first page", (path) => {
+    // A reload of the picks, and the old address of the films to tap.
     const fetchMock = stubFetch();
-    visit("/try");
+    visit(path);
 
     wakeApi();
 

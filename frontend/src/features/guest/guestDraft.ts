@@ -25,14 +25,19 @@ const ACTIONS: ReadonlySet<string> = new Set<OnboardingAction>([
   "rate_4",
 ]);
 
+/** Enough about an answered film to show it again without asking the API. */
+export type FilmLabel = { name: string; poster_path: string | null };
+
 export type GuestDraft = {
   reactions: OnboardingReaction[];
   /** Title ids the guest wanted to watch. */
   saved: string[];
+  /** The answered films by title id. An older draft has none. */
+  films: Record<string, FilmLabel>;
   savedAt: number;
 };
 
-const EMPTY: GuestDraft = { reactions: [], saved: [], savedAt: 0 };
+const EMPTY: GuestDraft = { reactions: [], saved: [], films: {}, savedAt: 0 };
 
 function storage(): Storage | null {
   try {
@@ -48,6 +53,19 @@ function isReaction(value: unknown): value is OnboardingReaction {
   if (!value || typeof value !== "object") return false;
   const r = value as Record<string, unknown>;
   return typeof r.title_id === "string" && typeof r.action === "string" && ACTIONS.has(r.action);
+}
+
+function readFilms(value: unknown): Record<string, FilmLabel> {
+  if (!value || typeof value !== "object") return {};
+  const films: Record<string, FilmLabel> = {};
+  for (const [id, raw] of Object.entries(value as Record<string, unknown>)) {
+    const film = raw as Partial<FilmLabel> | null;
+    if (typeof film?.name !== "string") continue;
+    // The path ends up in an image address, so only TMDb's own form is kept.
+    const path = typeof film.poster_path === "string" && film.poster_path.startsWith("/");
+    films[id] = { name: film.name, poster_path: path ? film.poster_path! : null };
+  }
+  return films;
 }
 
 export function loadGuestDraft(now = Date.now()): GuestDraft {
@@ -69,6 +87,7 @@ export function loadGuestDraft(now = Date.now()): GuestDraft {
       saved: (Array.isArray(parsed.saved) ? parsed.saved : [])
         .filter((id): id is string => typeof id === "string")
         .slice(-MAX_SAVED),
+      films: readFilms(parsed.films),
       savedAt,
     };
   } catch {
@@ -77,7 +96,7 @@ export function loadGuestDraft(now = Date.now()): GuestDraft {
 }
 
 export function saveGuestDraft(
-  draft: Pick<GuestDraft, "reactions" | "saved">,
+  draft: Pick<GuestDraft, "reactions" | "saved"> & { films?: GuestDraft["films"] },
   now = Date.now(),
 ): void {
   const store = storage();
@@ -88,9 +107,15 @@ export function saveGuestDraft(
     byTitle.delete(r.title_id);
     byTitle.set(r.title_id, r);
   }
+  const reactions = [...byTitle.values()].slice(-MAX_REACTIONS);
+  // Labels passed in are added to the ones already kept, for answered films only.
+  const known = { ...loadGuestDraft(now).films, ...draft.films };
   const value: GuestDraft = {
-    reactions: [...byTitle.values()].slice(-MAX_REACTIONS),
+    reactions,
     saved: [...new Set(draft.saved)].slice(-MAX_SAVED),
+    films: Object.fromEntries(
+      reactions.filter((r) => known[r.title_id]).map((r) => [r.title_id, known[r.title_id]]),
+    ),
     savedAt: now,
   };
   try {
@@ -106,6 +131,14 @@ export function clearGuestDraft(): void {
   } catch {
     // Nothing to do.
   }
+}
+
+/** Names of the films the guest liked, in the order they were chosen. */
+export function likedFilmNames(draft: GuestDraft = loadGuestDraft()): string[] {
+  return draft.reactions
+    .filter((r) => r.action === "rate_4" || r.action === "rate_3" || r.action === "rate_2")
+    .map((r) => draft.films[r.title_id]?.name)
+    .filter((name): name is string => Boolean(name));
 }
 
 export function hasGuestDraft(draft: GuestDraft = loadGuestDraft()): boolean {

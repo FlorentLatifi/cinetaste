@@ -7,7 +7,8 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.schemas.common import StrictModel
-from app.recommendation.embeddings import feature_order
+from app.recommendation.embeddings import feature_order, filter_keywords
+from app.recommendation.explanations import is_theme, keyword_label
 
 
 class GenreOut(BaseModel):
@@ -95,7 +96,7 @@ class TitleDetailOut(TitleSummaryOut):
     """Full title card with ordered cast/crew for the detail page."""
 
     credits: list[CreditOut] = Field(default_factory=list)
-    keywords: list[str] = Field(default_factory=list)
+    keywords: list[str] = Field(default_factory=list, description="Themes, without spoilers")
     # The viewer's own relationship to this title, so the page can say
     # "In your watchlist" or "You loved it" instead of offering it afresh.
     my_state: str | None = None
@@ -134,7 +135,10 @@ class TitleDetailOut(TitleSummaryOut):
                 x.name.lower(),
             )
         )
-        keywords = [k.name for k in (title.keywords or [])][:20]
+        # TMDb tags moods, decades and endings along with themes. A page read
+        # before the film must not say "split personality" about Fight Club.
+        tags = filter_keywords((k.name for k in title.keywords or []), limit=100)
+        keywords = [keyword_label(tag) for tag in tags if is_theme(tag)][:20]
         return cls(**base.model_dump(), credits=credits, keywords=keywords)
 
 
@@ -142,13 +146,19 @@ class RecommendationItemOut(BaseModel):
     title: TitleSummaryOut
     score: float
     reasons: list[ReasonOut]
+    subtitle: str = Field(
+        default="",
+        description="The first reason as a film subtitle: one or two short sentences for the card",
+    )
 
     @classmethod
     def from_ranked(cls, title, item) -> RecommendationItemOut:
+        lead = item.reasons[0] if item.reasons else None
         return cls(
             title=TitleSummaryOut.from_title(title),
             score=round(item.score, 4),
             reasons=[ReasonOut(code=r.code, message=r.message) for r in item.reasons],
+            subtitle=(lead.line or lead.message) if lead else "",
         )
 
 
@@ -286,5 +296,31 @@ class WhereToWatchOut(BaseModel):
     rent: list[ProviderOfferOut] = Field(default_factory=list)
     buy: list[ProviderOfferOut] = Field(default_factory=list)
     available: bool = False
-    attribution: str = "Streaming data by JustWatch via TMDb"
-    source: str = "tmdb"
+    attribution: str = "Streaming data by JustWatch via TMDB"
+    source: str = Field(
+        default="tmdb",
+        description='"none" when TMDb could not be asked: `available` is then unknown, not false',
+    )
+
+
+class WatchOptionOut(BaseModel):
+    name: str
+    logo_url: str | None = None
+
+
+class AvailabilityItemOut(BaseModel):
+    """Where one pick can be watched, short enough for a card."""
+
+    stream: list[WatchOptionOut] = Field(
+        default_factory=list, description="Subscription, free or ad-supported, best known first"
+    )
+    paid: list[WatchOptionOut] = Field(default_factory=list, description="Rent or buy")
+    link: str | None = Field(default=None, description="TMDb page with links to every service")
+
+
+class AvailabilityOut(BaseModel):
+    """Availability for a slate. A title that is missing is unknown, not unavailable."""
+
+    region: str
+    items: dict[UUID, AvailabilityItemOut] = Field(default_factory=dict)
+    attribution: str = "Streaming data by JustWatch via TMDB"

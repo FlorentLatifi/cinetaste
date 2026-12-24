@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ActionToast } from "../components/ActionToast";
+import { LoadFailed } from "../components/LoadFailed";
 import { PickActions } from "../components/PickActions";
 import { PickCarousel } from "../components/PickCarousel";
+import { WaitingFrame } from "../components/WaitingFrame";
+import { WatchRegion } from "../components/WatchRegion";
 import { useForYouQueue } from "../features/for-you/useForYouQueue";
+import { useAvailability } from "../features/watch/useAvailability";
 
 export function HomePage() {
   const {
@@ -69,17 +73,17 @@ export function HomePage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [items, loading, needsOnboarding, act, toast, undoBusy, undoLast, ratingFor]);
 
+  const { region, setRegion, items: availability } = useAvailability(
+    items.map((i) => i.title.id),
+  );
+
   if (needsOnboarding) {
     return (
-      <section className="fy-stage fy-stage-gate">
-        <p className="eyebrow">Almost there</p>
-        <h1>Train your taste in under two minutes</h1>
-        <p className="lede">
-          Rate movies you know — skip the rest. We build an explainable profile
-          and a personal For You slate, not a popularity dump.
-        </p>
+      <section className="empty">
+        <h1>First, six films you&rsquo;ve seen</h1>
+        <p>Your picks are built from them. It takes about a minute.</p>
         <Link className="btn primary" to="/onboarding">
-          Start onboarding
+          Choose films
         </Link>
       </section>
     );
@@ -87,133 +91,86 @@ export function HomePage() {
 
   if (loading) {
     return (
-      <div className="fy-stage" role="status" aria-live="polite" aria-busy="true">
-        <div className="pick-skeleton" aria-hidden="true">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="pick-skeleton-card">
-              <div className="pick-skeleton-poster shimmer" />
-              <div className="fy-skeleton-line shimmer" />
-              <div className="fy-skeleton-line short shimmer" />
-            </div>
-          ))}
-        </div>
-        <p className="sr-only">
-          {welcome?.fromOnboarding
-            ? "Fetching your first personal picks"
-            : "Loading For You"}
-        </p>
-      </div>
+      <WaitingFrame
+        title={welcome?.fromOnboarding ? "Finding your first picks" : "Finding tonight's picks"}
+      >
+        Finding something for tonight.
+      </WaitingFrame>
     );
   }
 
   return (
-    <section className="fy-stage" aria-labelledby="for-you-heading">
-      <header className="fy-header">
-        <div className="fy-header-text">
-          <p className="eyebrow">For you</p>
-          <h1 id="for-you-heading">
-            {welcome?.fromOnboarding
-              ? "Picks matched to you"
-              : "Picks matched to your taste"}
-          </h1>
-          {welcome?.fromOnboarding ? (
-            <p className="fy-sub" role="status">
-              Built from{" "}
-              <strong>
-                {welcome.ratingsCount ?? "your"} rating
-                {(welcome.ratingsCount ?? 2) === 1 ? "" : "s"}
-              </strong>
-              . Swipe through them — every pick says why.
-            </p>
-          ) : (
-            <p className="fy-sub">
-              Swipe through tonight&rsquo;s picks. Save what you want to watch,
-              pass on the rest — each choice sharpens the next slate.
-            </p>
-          )}
-        </div>
-        <div className="fy-header-meta">
-          <Link className="btn ghost btn-sm fy-watchlist-link" to="/watchlist">
-            Watchlist
-          </Link>
-        </div>
+    <section className="tonight" aria-labelledby="tonight-heading">
+      <header className="tonight-head">
+        <h1 id="tonight-heading">Picks for tonight</h1>
+        <p role={welcome?.fromOnboarding ? "status" : undefined}>
+          {welcome?.fromOnboarding
+            ? `From the ${welcome.ratingsCount ?? ""} films you rated.`.replace("  ", " ")
+            : "From everything you've rated so far."}{" "}
+          <Link to="/account">See your taste</Link>
+        </p>
       </header>
 
       {error && items.length === 0 && (
-        <div className="fy-empty" role="alert">
-          <p className="eyebrow">Couldn&rsquo;t load picks</p>
-          <h2>Something went wrong</h2>
-          <p className="lede form-error" style={{ margin: 0 }}>
-            {error}
-          </p>
-          <div className="fy-empty-actions">
-            <button type="button" className="btn primary" onClick={reload}>
-              Try again
-            </button>
-            <Link className="btn ghost" to="/search">
-              Browse search
-            </Link>
-          </div>
-        </div>
+        <LoadFailed what="tonight's picks" message={error} onRetry={reload}>
+          <Link className="btn" to="/watchlist">
+            Open your watchlist
+          </Link>
+        </LoadFailed>
       )}
 
       {error && items.length > 0 && (
-        <p className="form-error fy-error" role="alert">
+        <p className="form-error" role="alert">
           {error}
         </p>
       )}
 
       {!error && items.length === 0 && (
-        <div className="fy-empty" role="status">
-          <p className="eyebrow">Slate clear</p>
-          <h2>You&rsquo;ve been through every pick</h2>
-          <p className="lede">
-            Everything you did here has already reshaped your taste. Get a fresh
-            slate built from it.
-          </p>
-          <div className="fy-empty-actions">
+        <div className="empty" role="status">
+          <h2>That&rsquo;s all of them</h2>
+          <p>Everything you just told us counts. The next picks are built from it.</p>
+          <div className="empty-actions">
             <button type="button" className="btn primary" onClick={reload}>
               New picks
             </button>
-            <Link className="btn ghost" to="/watchlist">
-              Open watchlist
+            <Link className="btn" to="/watchlist">
+              Open your watchlist
             </Link>
           </div>
         </div>
       )}
 
       {items.length > 0 && (
-        <PickCarousel
-          items={items}
-          label="Your picks"
-          linkToDetail
-          leavingIds={leaving}
-          onActiveChange={onActiveChange}
-          renderActions={(item) => (
-            <PickActions
-              item={item}
-              onAct={(it, event) => {
-                setRatingFor(null);
-                void act(it, event);
-              }}
-              ratingOpen={ratingFor === item.title.id}
-              onRatingOpenChange={(open) => setRatingFor(open ? item.title.id : null)}
-            />
-          )}
-        />
-      )}
-
-      {items.length > 0 && (
-        <p className="fy-keys-hint">
-          <span className="sr-only">Keyboard shortcuts: </span>
-          <kbd>←</kbd> <kbd>→</kbd> Browse · <kbd>W</kbd> Want to watch ·{" "}
-          <kbd>S</kbd> Seen it · <kbd>N</kbd> Not for me
-          {toast ? (
-            <>
-              {" "}· <kbd>U</kbd> Undo
-            </>
-          ) : null}
-        </p>
+        <>
+          <PickCarousel
+            items={items}
+            label="Your picks"
+            linkToDetail
+            leavingIds={leaving}
+            onActiveChange={onActiveChange}
+            region={region}
+            availability={availability}
+            renderActions={(item) => (
+              <PickActions
+                item={item}
+                onAct={(it, event) => {
+                  setRatingFor(null);
+                  void act(it, event);
+                }}
+                ratingOpen={ratingFor === item.title.id}
+                onRatingOpenChange={(open) => setRatingFor(open ? item.title.id : null)}
+              />
+            )}
+          />
+          <div className="tonight-foot">
+            <p className="keys-hint">
+              <span className="sr-only">Keyboard shortcuts: </span>
+              <kbd>←</kbd> <kbd>→</kbd> browse, <kbd>W</kbd> want to watch, <kbd>S</kbd> seen it,{" "}
+              <kbd>N</kbd> not for me, <kbd>U</kbd> undo
+            </p>
+            <WatchRegion region={region} onChange={setRegion} />
+          </div>
+        </>
       )}
 
       {toast && (

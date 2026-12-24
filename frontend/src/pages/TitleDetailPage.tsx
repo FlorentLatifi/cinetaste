@@ -1,18 +1,22 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ApiError } from "../api/client";
 import * as titlesApi from "../api/titles";
-import type { Credit, ProviderOffer, Title, TitleDetail, WhereToWatch } from "../api/titles";
+import type { Credit, Title, TitleDetail } from "../api/titles";
 import {
   ActionToast,
   ACTION_TOAST_MS,
-  FEEDBACK_ACTION_LABELS,
+  toastMessage,
   type FeedbackAction,
 } from "../components/ActionToast";
-import { DetailSkeleton } from "../components/CatalogSkeleton";
+import { FilmFrame } from "../components/FilmFrame";
+import { FilmTile } from "../components/FilmTile";
 import { LoadFailed } from "../components/LoadFailed";
+import { PageTitle } from "../components/PageTitle";
+import { RatingIcon } from "../components/RatingIcon";
+import { WaitingFrame } from "../components/WaitingFrame";
 import { useAuth } from "../features/auth/AuthContext";
-import { POST_WATCH_RATINGS, ratingLabel } from "../features/taste/ratingScale";
+import { POST_WATCH_RATINGS, ratingLabel, type RatingEvent } from "../features/taste/ratingScale";
 import {
   canClearFromToggle,
   NO_STATUS,
@@ -23,82 +27,31 @@ import {
   undoRequests,
   type ViewerStatus,
 } from "../features/taste/titleStatus";
-import { heroPosterUrl, posterSrcSet } from "../lib/poster";
+import { WhereToWatch } from "../features/watch/WhereToWatch";
+import { describeTitle, filmList } from "../lib/describe";
+import { yearOf } from "../lib/poster";
 
-const WATCH_REGIONS = [
-  { code: "US", label: "United States" },
-  { code: "GB", label: "United Kingdom" },
-  { code: "CA", label: "Canada" },
-  { code: "AU", label: "Australia" },
-  { code: "DE", label: "Germany" },
-  { code: "FR", label: "France" },
-  { code: "ES", label: "Spain" },
-  { code: "IT", label: "Italy" },
-  { code: "BR", label: "Brazil" },
-  { code: "IN", label: "India" },
-  { code: "JP", label: "Japan" },
-] as const;
+/** What a page that links here already knows, so the film is there at once. */
+type Passed = { title?: Title; line?: string } | null;
 
-const REGION_STORAGE_KEY = "ct_watch_region";
-
-function loadWatchRegion(): string {
-  try {
-    const stored = localStorage.getItem(REGION_STORAGE_KEY);
-    if (stored && /^[A-Z]{2}$/.test(stored)) return stored;
-  } catch {
-    // ignore
-  }
-  return "US";
-}
-
-function ProviderRow({
-  label,
-  offers,
-}: {
-  label: string;
-  offers: ProviderOffer[];
-}) {
-  if (!offers.length) return null;
-  return (
-    <div className="watch-row">
-      <h3 className="watch-row-label">{label}</h3>
-      <ul className="watch-provider-list">
-        {offers.map((p) => (
-          <li key={`${label}-${p.provider_id}`} className="watch-provider">
-            {p.logo_url ? (
-              <img src={p.logo_url} alt="" className="watch-logo" loading="lazy" />
-            ) : (
-              <span className="watch-logo fallback" aria-hidden="true">
-                {p.name.slice(0, 1)}
-              </span>
-            )}
-            <span className="watch-name">{p.name}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function yearOf(title: TitleDetail): string | null {
-  return title.release_date ? title.release_date.slice(0, 4) : null;
-}
-
-function splitCredits(credits: Credit[]) {
-  const cast = credits.filter((c) => c.credit_type === "cast").slice(0, 12);
+function people(credits: Credit[]) {
   const crew = credits.filter((c) => c.credit_type === "crew");
-  const directors = crew.filter((c) => (c.job || "").toLowerCase() === "director");
-  const writers = crew.filter((c) =>
-    ["writer", "screenplay", "creator"].includes((c.job || "").toLowerCase()),
-  );
-  return { cast, directors, writers };
+  const withJob = (jobs: string[]) => [
+    ...new Set(crew.filter((c) => jobs.includes((c.job || "").toLowerCase())).map((c) => c.name)),
+  ];
+  return {
+    cast: credits.filter((c) => c.credit_type === "cast").slice(0, 8),
+    directors: withJob(["director"]),
+    creators: withJob(["creator"]),
+    writers: withJob(["writer", "screenplay"]),
+  };
 }
 
-/** "Loved it", "It was ok"… for a rated title, or null. */
+/** "loved it", "it was ok"… for a rated title, or null. */
 function ratedLabel(status: ViewerStatus): string | null {
   if (status.rating) return ratingLabel(status.rating as FeedbackAction) ?? null;
   // Opinions recorded without the rating scale (feed shortcuts, older events).
-  if (status.state === "like") return "Liked";
+  if (status.state === "like") return "Liked it";
   if (status.state === "dislike") return "Didn't like it";
   if (status.state === "rated") return "Rated";
   if (status.state === "watched") return "no rating";
@@ -109,11 +62,9 @@ export function TitleDetailPage() {
   const { titleId } = useParams<{ titleId: string }>();
   const { accessToken } = useAuth();
   const navigate = useNavigate();
-  const [title, setTitle] = useState<TitleDetail | null>(null);
+  const location = useLocation();
+  const [detail, setDetail] = useState<TitleDetail | null>(null);
   const [similar, setSimilar] = useState<Title[]>([]);
-  const [watch, setWatch] = useState<WhereToWatch | null>(null);
-  const [watchRegion, setWatchRegion] = useState(loadWatchRegion);
-  const [watchLoading, setWatchLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [reloadKey, setReloadKey] = useState(0);
@@ -124,12 +75,15 @@ export function TitleDetailPage() {
   // The status before the last action, so Undo can put it back exactly.
   const [undoTo, setUndoTo] = useState<ViewerStatus | null>(null);
   const [rateOpen, setRateOpen] = useState(false);
-  const [toast, setToast] = useState<{ action: FeedbackAction; message: string } | null>(
-    null,
-  );
+  const [toast, setToast] = useState<string | null>(null);
   const [undoBusy, setUndoBusy] = useState(false);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const rateFirstRef = useRef<HTMLButtonElement>(null);
+
+  const passed = location.state as Passed;
+  const preview = passed?.title && passed.title.id === titleId ? passed.title : null;
+  const current = detail && detail.id === titleId ? detail : null;
+  const title: Title | null = current ?? preview;
 
   useEffect(() => {
     return () => {
@@ -142,16 +96,17 @@ export function TitleDetailPage() {
     let cancelled = false;
     setLoading(true);
     setSimilar([]);
-    setWatch(null);
     setStatus(NO_STATUS);
     setUndoTo(null);
     setRateOpen(false);
     setToast(null);
+    setError(null);
+    setLoadFailure(null);
     (async () => {
       try {
         const data = await titlesApi.getTitle(accessToken, titleId);
         if (cancelled) return;
-        setTitle(data);
+        setDetail(data);
         setStatus({ state: data.my_state ?? null, rating: data.my_rating ?? null });
         try {
           const sims = await titlesApi.getSimilarTitles(accessToken, titleId, 10);
@@ -161,9 +116,10 @@ export function TitleDetailPage() {
         }
       } catch (err) {
         if (!cancelled) {
-          setLoadFailure(err instanceof ApiError ? err : null);
-          setError(err instanceof ApiError ? err.message : "Could not load title");
-          setTitle(null);
+          setLoadFailure(
+            err instanceof ApiError ? err : new ApiError(0, "unknown", "Something went wrong."),
+          );
+          setDetail(null);
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -174,43 +130,7 @@ export function TitleDetailPage() {
     };
   }, [accessToken, titleId, reloadKey]);
 
-  useEffect(() => {
-    if (!accessToken || !titleId) return;
-    let cancelled = false;
-    setWatchLoading(true);
-    (async () => {
-      try {
-        const data = await titlesApi.getWhereToWatch(
-          accessToken,
-          titleId,
-          watchRegion,
-        );
-        if (!cancelled) setWatch(data);
-      } catch {
-        if (!cancelled) setWatch(null);
-      } finally {
-        if (!cancelled) setWatchLoading(false);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [accessToken, titleId, watchRegion]);
-
-  function onRegionChange(code: string) {
-    const next = code.toUpperCase();
-    setWatchRegion(next);
-    try {
-      localStorage.setItem(REGION_STORAGE_KEY, next);
-    } catch {
-      // ignore
-    }
-  }
-
-  const people = useMemo(
-    () => splitCredits(title?.credits || []),
-    [title?.credits],
-  );
+  const who = useMemo(() => people(current?.credits ?? []), [current?.credits]);
 
   function dismissToast() {
     if (toastTimer.current) {
@@ -220,12 +140,9 @@ export function TitleDetailPage() {
     setToast(null);
   }
 
-  function showToast(action: FeedbackAction, name: string) {
+  function showToast(message: string) {
     if (toastTimer.current) clearTimeout(toastTimer.current);
-    setToast({
-      action,
-      message: `${FEEDBACK_ACTION_LABELS[action]} · ${name}`,
-    });
+    setToast(message);
     toastTimer.current = setTimeout(() => {
       setToast(null);
       toastTimer.current = null;
@@ -233,7 +150,7 @@ export function TitleDetailPage() {
   }
 
   async function act(event: FeedbackAction | "clear") {
-    if (!accessToken || !title || busy) return;
+    if (!accessToken || !current || busy) return;
     // `clear` drops every earlier event for the title, rating included. The
     // toggles that send it are only rendered without a rating; this is the
     // backstop so no button can ever erase one.
@@ -242,7 +159,7 @@ export function TitleDetailPage() {
     setError(null);
     const before = status;
     try {
-      await titlesApi.interact(accessToken, title.id, event);
+      await titlesApi.interact(accessToken, current.id, event);
       setStatus(statusAfter(before, event));
       setRateOpen(false);
       if (event === "clear") {
@@ -250,10 +167,10 @@ export function TitleDetailPage() {
         dismissToast();
       } else {
         setUndoTo(before);
-        showToast(event, title.name);
+        showToast(toastMessage(event, current.name));
       }
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Action failed");
+      setError(err instanceof ApiError ? err.message : "That didn't save. Try again.");
     } finally {
       setBusy(false);
     }
@@ -267,7 +184,7 @@ export function TitleDetailPage() {
 
   /** Put back exactly what was there before the last action. */
   async function undoLast() {
-    if (!accessToken || !title || !undoTo || undoBusy) return;
+    if (!accessToken || !current || !undoTo || undoBusy) return;
     setUndoBusy(true);
     setError(null);
     // What the server holds so far, so a half-finished undo is shown as it is.
@@ -276,7 +193,7 @@ export function TitleDetailPage() {
       // Usually one request (re-send what was there). `clear` is only used to
       // step back from a rating to an unrated state, never to erase a rating.
       for (const event of undoRequests(undoTo, status)) {
-        await titlesApi.interact(accessToken, title.id, event);
+        await titlesApi.interact(accessToken, current.id, event);
         reached = statusAfter(reached, event);
       }
       setStatus(undoTo);
@@ -285,314 +202,205 @@ export function TitleDetailPage() {
       dismissToast();
     } catch (err) {
       setStatus(reached);
-      setError(err instanceof ApiError ? err.message : "Could not undo");
+      setError(err instanceof ApiError ? err.message : "Undo didn't work. Try again.");
     } finally {
       setUndoBusy(false);
     }
   }
 
-  if (loading) {
-    return <DetailSkeleton label="Loading title details" />;
-  }
-
-  if (!title) {
-    // A 404 means the title is not in the catalogue and retrying cannot help.
-    // Anything else — a timeout, a 500, a dropped connection — is worth
-    // another attempt, and "Title not found" would be a lie about it.
+  if (!loading && !current) {
+    // A 404 means the film is not in the catalog and retrying cannot help.
+    // Anything else (a timeout, a 500, a dropped connection) is worth another
+    // attempt, and "not found" would be a lie about it.
     if (loadFailure && loadFailure.status !== 404) {
       return (
         <LoadFailed
-          what="this title"
+          what="this film"
           message={loadFailure.message}
           onRetry={() => setReloadKey((n) => n + 1)}
         >
-          <Link className="btn ghost" to="/">
-            Back to For You
+          <Link className="btn" to="/">
+            Tonight&rsquo;s picks
           </Link>
         </LoadFailed>
       );
     }
     return (
-      <section className="account-page">
-        <h1>Title not found</h1>
-        <p className="lede">{error || "This title is not in the catalog."}</p>
-        <Link className="btn primary" to="/">
-          Back to For You
-        </Link>
+      <section className="empty">
+        <PageTitle>Film not found</PageTitle>
+        <h1>This film isn&rsquo;t here</h1>
+        <p>It may have been removed. Search for it by name, or go back to tonight&rsquo;s picks.</p>
+        <div className="empty-actions">
+          <Link className="btn primary" to="/search">
+            Search
+          </Link>
+          <Link className="btn" to="/">
+            Tonight&rsquo;s picks
+          </Link>
+        </div>
       </section>
     );
   }
 
-  const poster = heroPosterUrl(title);
-  const posterSet = posterSrcSet(title);
+  if (!title) {
+    return <WaitingFrame title="Loading the film">One moment.</WaitingFrame>;
+  }
+
+  const year = yearOf(title);
+  const rated = ratedLabel(status);
+  const themes = (current?.keywords ?? []).slice(0, 6);
 
   return (
-    <article className="title-detail">
-      <div className="title-detail-nav">
-        <button type="button" className="btn ghost" onClick={() => navigate(-1)}>
-          ← Back
-        </button>
-        <Link className="btn ghost" to="/">
-          For You
-        </Link>
-        <Link className="btn ghost" to="/search">
-          Search
-        </Link>
-      </div>
+    <article className="title-page" aria-busy={loading || undefined}>
+      <PageTitle>{year ? `${title.name} (${year})` : title.name}</PageTitle>
 
-      <div className="title-detail-grid">
-        <div
-          className="title-detail-poster"
-          style={{ viewTransitionName: "title-poster" } as CSSProperties}
-        >
-          {poster ? (
-            <img
-              src={poster}
-              srcSet={posterSet ?? undefined}
-              sizes={
-                posterSet
-                  ? "(max-width: 720px) 34vw, 360px"
-                  : undefined
-              }
-              alt={title.name}
-              decoding="async"
-              fetchPriority="high"
-            />
-          ) : (
-            <div className="poster-fallback">{title.name}</div>
-          )}
-        </div>
-        {/* Separate from the body so a phone can set it beside a small poster
-            and keep the actions on the first screen. */}
-        <div className="title-detail-head">
-          <p className="eyebrow">{title.media_type}</p>
-          <h1>{title.name}</h1>
-          <p className="meta-line">
-            {yearOf(title) && <span>{yearOf(title)}</span>}
-            {title.runtime ? ` · ${title.runtime} min` : ""}
-            {title.vote_average ? ` · ★ ${title.vote_average.toFixed(1)}` : ""}
-            {title.original_language
-              ? ` · ${title.original_language.toUpperCase()}`
-              : ""}
-          </p>
-          {title.genres.length > 0 && (
-            <p className="genres">
-              {title.genres.map((g) => g.name).join(" · ")}
-            </p>
-          )}
-        </div>
-        <div className="title-detail-body">
-          <p className="title-overview">
-            {title.overview || "No synopsis available."}
-          </p>
-
-          {people.directors.length > 0 && (
-            <p className="credit-line">
-              <strong>Director</strong>{" "}
-              {people.directors.map((d) => d.name).join(", ")}
-            </p>
-          )}
-          {people.writers.length > 0 && (
-            <p className="credit-line">
-              <strong>Writing</strong>{" "}
-              {people.writers.map((w) => w.name).join(", ")}
-            </p>
-          )}
-
-          <div
-            className="rec-actions detail-actions"
-            role="group"
-            aria-label={`Actions for ${title.name}`}
+      <div className="title-body">
+        <div className="title-stage">
+          <button
+            type="button"
+            className="title-back"
+            // Opened straight from a link there is nothing to go back to.
+            onClick={() => (location.key === "default" ? navigate("/") : navigate(-1))}
           >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
+            Back
+          </button>
+          <FilmFrame title={title} priority sizes="(min-width: 1100px) 1040px, 100vw">
+            {preview ? passed?.line : null}
+          </FilmFrame>
+        </div>
+
+        <header className="title-head">
+          <h1>{title.name}</h1>
+          <p>{describeTitle(title)}</p>
+          {title.vote_average > 0 && (
+            <p>
+              Rated {title.vote_average.toFixed(1)}
+              <span className="sr-only"> out of 10</span> on TMDB
+            </p>
+          )}
+        </header>
+
+        <div className="title-actions">
+          <div className="choice" role="group" aria-label={`Actions for ${title.name}`}>
             {offersWatchlist(status) && (
               <button
                 type="button"
-                className={`btn ${status.state === "watchlist" ? "primary" : "ghost"}`}
-                disabled={busy}
+                className={status.state === "watchlist" ? "btn is-on" : "btn primary"}
+                disabled={busy || !current}
                 aria-pressed={status.state === "watchlist"}
                 aria-label={
                   status.state === "watchlist"
-                    ? `In your watchlist — remove ${title.name}`
+                    ? `On your watchlist — remove ${title.name}`
                     : `Want to watch — ${title.name}`
                 }
                 onClick={() => void act(status.state === "watchlist" ? "clear" : "watchlist")}
               >
-                {status.state === "watchlist" ? "✓ In your watchlist" : "＋ Want to watch"}
+                {status.state === "watchlist" ? "On your watchlist" : "Want to watch"}
               </button>
             )}
             <button
               type="button"
-              className={`btn ${ratedLabel(status) ? "primary" : "ghost"}`}
-              disabled={busy}
+              className={rated ? "btn is-on" : "btn"}
+              disabled={busy || !current}
               aria-expanded={rateOpen}
-              aria-controls="detail-rate-panel"
-              aria-label={`Seen it — rate ${title.name}`}
+              aria-controls={rateOpen ? "title-rate" : undefined}
               onClick={() => (rateOpen ? setRateOpen(false) : openRatePanel())}
             >
-              {ratedLabel(status) ? `Seen it · ${ratedLabel(status)}` : "Seen it"}
+              {rated ? `Seen it: ${rated.charAt(0).toLowerCase()}${rated.slice(1)}` : "Seen it"}
+              <span className="sr-only"> — rate {title.name}</span>
             </button>
             {offersNotForMe(status) && (
               <button
                 type="button"
-                className={`btn ${status.state === "not_interested" ? "primary" : "ghost"}`}
-                disabled={busy}
+                className={status.state === "not_interested" ? "btn is-on" : "btn"}
+                disabled={busy || !current}
                 aria-pressed={status.state === "not_interested"}
                 aria-label={
                   status.state === "not_interested"
-                    ? `Marked not for you — undo for ${title.name}`
+                    ? `Not for you — undo for ${title.name}`
                     : `Not for me — ${title.name}`
                 }
                 onClick={() =>
                   void act(status.state === "not_interested" ? "clear" : "not_interested")
                 }
               >
-                {status.state === "not_interested" ? "✓ Not for you" : "Not for me"}
+                {status.state === "not_interested" ? "Not for you" : "Not for me"}
               </button>
             )}
           </div>
 
           {rateOpen && (
-            <div
-              id="detail-rate-panel"
-              className="detail-rate-panel"
-              role="group"
-              aria-label={`Rate ${title.name}`}
-            >
-              <p className="detail-rate-lead">How was it?</p>
-              <div className="detail-rate-row">
-                {POST_WATCH_RATINGS.map((opt, i) => (
+            <div id="title-rate" className="rate" role="group" aria-label={`Rate ${title.name}`}>
+              <div className="rate-head">
+                <p>How was it?</p>
+                {offersSkipRating(status) && (
                   <button
-                    key={opt.event}
+                    type="button"
+                    className="text-button"
+                    disabled={busy}
+                    onClick={() => void act("watched")}
+                  >
+                    Seen it, no rating
+                  </button>
+                )}
+              </div>
+              <div className="rate-row">
+                {POST_WATCH_RATINGS.map((option, i) => (
+                  <button
+                    key={option.event}
                     ref={i === 0 ? rateFirstRef : undefined}
                     type="button"
-                    className={`btn detail-rate-btn rate-${opt.event}`}
+                    className="rate-btn"
                     disabled={busy}
-                    aria-pressed={status.rating === opt.event}
-                    aria-label={`Rate ${title.name}: ${opt.label}`}
-                    onClick={() => void act(opt.event)}
+                    aria-pressed={status.rating === option.event}
+                    aria-label={`${option.label} — ${title.name}`}
+                    onClick={() => void act(option.event)}
                   >
-                    <span aria-hidden="true">{opt.emoji}</span> {opt.label}
+                    <RatingIcon event={option.event as RatingEvent} />
+                    <span>{option.label}</span>
                   </button>
                 ))}
               </div>
-              {offersSkipRating(status) && (
-                <button
-                  type="button"
-                  className="text-btn detail-rate-skip"
-                  disabled={busy}
-                  onClick={() => void act("watched")}
-                >
-                  Seen it — skip rating
-                </button>
-              )}
             </div>
           )}
 
-          {undoTo && toast && (
-            <p className="toast-ok detail-action-status" role="status">
-              {FEEDBACK_ACTION_LABELS[toast.action]}.{" "}
-              <Link to="/">Back to For You</Link>
-              {" · "}
-              <button
-                type="button"
-                className="text-btn"
-                disabled={undoBusy}
-                onClick={() => void undoLast()}
-              >
-                {undoBusy ? "Undoing…" : "Undo"}
-              </button>
-            </p>
-          )}
           {error && (
             <p className="form-error" role="alert">
               {error}
             </p>
           )}
-
-          {title.keywords.length > 0 && (
-            <div className="chip-row">
-              {title.keywords.slice(0, 12).map((k) => (
-                <span key={k} className="chip">
-                  {k}
-                </span>
-              ))}
-            </div>
-          )}
-
-          <section className="watch-section" aria-labelledby="watch-heading">
-            <div className="watch-header">
-              <h2 id="watch-heading">Where to watch</h2>
-              <label className="watch-region">
-                <span className="sr-only">Region</span>
-                <select
-                  value={watchRegion}
-                  onChange={(e) => onRegionChange(e.target.value)}
-                  aria-label="Watch region"
-                >
-                  {WATCH_REGIONS.map((r) => (
-                    <option key={r.code} value={r.code}>
-                      {r.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            {watchLoading && (
-              <p className="meta-line" role="status">
-                Checking availability…
-              </p>
-            )}
-            {!watchLoading && watch && watch.available && (
-              <>
-                <ProviderRow label="Stream" offers={watch.flatrate} />
-                <ProviderRow label="Free" offers={watch.free} />
-                <ProviderRow label="With ads" offers={watch.ads} />
-                <ProviderRow label="Rent" offers={watch.rent} />
-                <ProviderRow label="Buy" offers={watch.buy} />
-                {watch.link && (
-                  <p className="watch-more">
-                    <a href={watch.link} target="_blank" rel="noreferrer">
-                      More options on TMDb
-                    </a>
-                  </p>
-                )}
-                <p className="watch-attribution">{watch.attribution}</p>
-              </>
-            )}
-            {!watchLoading && watch && !watch.available && (
-              <>
-                <p className="meta-line">
-                  No streaming or purchase options listed for {watch.region}.
-                </p>
-                <p className="watch-attribution">{watch.attribution}</p>
-              </>
-            )}
-            {!watchLoading && !watch && (
-              <p className="meta-line">
-                Availability unavailable right now (check TMDb configuration).
-              </p>
-            )}
-          </section>
         </div>
+
+        <p className="title-story">
+          {title.overview || "Nobody has written a summary of this one yet."}
+        </p>
+
+        {titleId && <WhereToWatch accessToken={accessToken} titleId={titleId} />}
+
+        <dl className="title-credits">
+          <CreditRow label="Directed by" names={who.directors} />
+          <CreditRow label="Created by" names={who.creators} />
+          <CreditRow label="Written by" names={who.writers} />
+          <CreditRow label="Themes" names={themes} />
+        </dl>
       </div>
 
-      {people.cast.length > 0 && (
-        <section className="cast-section">
-          <h2>Cast</h2>
-          <ul className="cast-grid">
-            {people.cast.map((c) => (
-              <li key={`${c.name}-${c.character || c.billing_order}`} className="cast-card">
-                <div className="cast-avatar">
-                  {c.profile_url ? (
-                    <img src={c.profile_url} alt="" loading="lazy" />
-                  ) : (
-                    <span>{c.name.slice(0, 1)}</span>
-                  )}
-                </div>
-                <div>
-                  <div className="cast-name">{c.name}</div>
-                  {c.character && <div className="cast-role">{c.character}</div>}
-                </div>
+      {who.cast.length > 0 && (
+        <section className="title-section" aria-labelledby="cast-heading">
+          <h2 id="cast-heading">Cast</h2>
+          <ul className="cast">
+            {who.cast.map((c) => (
+              <li key={`${c.name}-${c.character || c.billing_order}`}>
+                <span className="cast-face">
+                  {c.profile_url && <img src={c.profile_url} alt="" loading="lazy" />}
+                </span>
+                <span>
+                  <strong>{c.name}</strong>
+                  {c.character && <span className="cast-role">{c.character}</span>}
+                </span>
               </li>
             ))}
           </ul>
@@ -600,25 +408,12 @@ export function TitleDetailPage() {
       )}
 
       {similar.length > 0 && (
-        <section className="similar-section" aria-labelledby="similar-heading">
+        <section className="title-section" aria-labelledby="similar-heading">
           <h2 id="similar-heading">More like this</h2>
-          <ul className="similar-row similar-row-list">
+          <ul className="film-row">
             {similar.map((t) => (
               <li key={t.id}>
-                <Link to={`/titles/${t.id}`} className="similar-card">
-                  <div className="similar-poster" aria-hidden="true">
-                    {t.poster_url ? (
-                      <img src={t.poster_url} alt="" loading="lazy" />
-                    ) : (
-                      <div className="poster-fallback">{t.name}</div>
-                    )}
-                  </div>
-                  <div className="similar-name">{t.name}</div>
-                  <div className="similar-meta">
-                    {t.release_date ? t.release_date.slice(0, 4) : t.media_type}
-                    {t.vote_average ? ` · ★ ${t.vote_average.toFixed(1)}` : ""}
-                  </div>
-                </Link>
+                <FilmTile title={t} headingLevel="h3" />
               </li>
             ))}
           </ul>
@@ -627,12 +422,22 @@ export function TitleDetailPage() {
 
       {toast && (
         <ActionToast
-          message={toast.message}
+          message={toast}
           undoBusy={undoBusy}
           onUndo={() => void undoLast()}
           onDismiss={dismissToast}
         />
       )}
     </article>
+  );
+}
+
+function CreditRow({ label, names }: { label: string; names: string[] }) {
+  if (names.length === 0) return null;
+  return (
+    <div>
+      <dt>{label}</dt>
+      <dd>{filmList(names, 6)}</dd>
+    </div>
   );
 }

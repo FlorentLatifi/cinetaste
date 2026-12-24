@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ApiError } from "../api/client";
-import { ContrastToggle } from "../components/ContrastToggle";
+import { AuthLayout } from "../components/AuthLayout";
 import { PasswordField } from "../components/PasswordField";
 import { useAuth } from "../features/auth/AuthContext";
 
@@ -30,7 +30,7 @@ export function ConfirmRegistrationPage() {
       setDone(true);
     } catch (err) {
       setError({
-        message: err instanceof ApiError ? err.message : "Could not finish signing up.",
+        message: err instanceof ApiError ? err.message : "That didn't go through. Try again.",
         expired: err instanceof ApiError && err.code === "invalid_confirmation_token",
       });
     } finally {
@@ -41,81 +41,69 @@ export function ConfirmRegistrationPage() {
   if (done) {
     // Signed in already; this screen only says so before moving on.
     return (
-      <div className="auth-layout">
-        <div className="auth-aside">
-          <p className="eyebrow">Email confirmed</p>
-          <h1>Your account is ready</h1>
-          <p className="lede">
-            You&rsquo;re signed in. Next time, sign in with this email and
-            password.
+      <AuthLayout
+        title="Your account is ready"
+        intro={
+          <p role="status">
+            You&rsquo;re signed in. Next: six films you&rsquo;ve seen, so your picks have something
+            to go on.
           </p>
-        </div>
-        <div className="auth-card" role="status">
-          <h2>Welcome to CineTaste</h2>
-          <p className="lede">Rate a few films and your first picks are ready.</p>
-          <button
-            className="btn primary"
-            type="button"
-            onClick={() => navigate("/onboarding", { replace: true })}
-          >
-            Continue
-          </button>
-        </div>
-      </div>
+        }
+      >
+        <button
+          className="btn primary"
+          type="button"
+          onClick={() => navigate("/onboarding", { replace: true })}
+        >
+          Choose films
+        </button>
+      </AuthLayout>
+    );
+  }
+
+  if (!token) {
+    return (
+      <AuthLayout title="This link is incomplete">
+        <p className="form-error" role="alert">
+          Part of it is missing. Open it from the most recent email again.
+        </p>
+        <p>
+          <Link to="/register">Sign up again</Link>
+        </p>
+      </AuthLayout>
     );
   }
 
   return (
-    <div className="auth-layout">
-      <div className="auth-aside">
-        <p className="eyebrow">Almost done</p>
-        <h1>Finish creating your account</h1>
-        <p className="lede">
-          Your email is confirmed by this link. Enter the password you chose when
-          you signed up and you&rsquo;re in.
-        </p>
-      </div>
-      {!token ? (
-        <div className="auth-card">
-          <h2>Link incomplete</h2>
+    <AuthLayout
+      title="Finish creating your account"
+      intro={<p>Your email is confirmed. Enter the password you chose when you signed up.</p>}
+    >
+      <form className="form" onSubmit={onSubmit}>
+        <PasswordField
+          label="Password you chose"
+          value={password}
+          onChange={setPassword}
+          autoComplete="current-password"
+          required
+        />
+        {error && (
           <p className="form-error" role="alert">
-            This link is missing its token. Open the most recent email and try again.
+            {error.message}
           </p>
-          <p className="auth-switch">
-            <Link to="/register">Sign up again</Link>
+        )}
+        {error?.expired && (
+          <p>
+            <Link to="/register">Sign up again</Link> to get a new link.
           </p>
-        </div>
-      ) : (
-        <form className="auth-card" onSubmit={onSubmit}>
-          <h2>Confirm sign-up</h2>
-          <PasswordField
-            label="Password you chose"
-            value={password}
-            onChange={setPassword}
-            autoComplete="current-password"
-            required
-          />
-          {error && (
-            <p className="form-error" role="alert">
-              {error.message}
-            </p>
-          )}
-          {error?.expired && (
-            <p className="auth-switch">
-              <Link to="/register">Sign up again</Link> to get a fresh link.
-            </p>
-          )}
-          <button className="btn primary" type="submit" disabled={submitting}>
-            {submitting ? "Creating your account…" : "Create my account"}
-          </button>
-          <p className="auth-switch">
-            Already confirmed? <Link to="/login">Sign in</Link>
-          </p>
-          <div className="auth-contrast">
-            <ContrastToggle compact />
-          </div>
-        </form>
-      )}
-    </div>
+        )}
+        <button className="btn primary" type="submit" disabled={submitting}>
+          {submitting ? "Creating your account…" : "Create my account"}
+        </button>
+      </form>
+      <p>
+        Already done this? <Link to="/login">Sign in</Link>
+      </p>
+    </AuthLayout>
   );
 }

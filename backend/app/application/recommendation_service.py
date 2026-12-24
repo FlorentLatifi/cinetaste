@@ -393,7 +393,9 @@ class RecommendationService:
             {
                 "title_id": str(item.title_id),
                 "score": item.score,
-                "reasons": [{"code": r.code, "message": r.message} for r in item.reasons],
+                "reasons": [
+                    {"code": r.code, "message": r.message, "line": r.line} for r in item.reasons
+                ],
             }
             for item in ranked
         ]
@@ -420,7 +422,12 @@ class RecommendationService:
             if title is None:
                 continue
             reasons = [
-                Reason(code=r["code"], message=r["message"], evidence=r.get("evidence") or {})
+                Reason(
+                    code=r["code"],
+                    message=r["message"],
+                    evidence=r.get("evidence") or {},
+                    line=r.get("line") or "",
+                )
                 for r in item.get("reasons", [])
             ]
             result.append((title, RankedItem(title_id=tid, score=float(item["score"]), reasons=reasons)))

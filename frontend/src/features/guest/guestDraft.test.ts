@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   clearGuestDraft,
   hasGuestDraft,
+  likedFilmNames,
   loadGuestDraft,
   saveGuestDraft,
 } from "./guestDraft";
@@ -123,5 +124,92 @@ describe("guest draft", () => {
     saveGuestDraft({ reactions: [{ title_id: "a", action: "rate_4" }], saved: [] });
     clearGuestDraft();
     expect(hasGuestDraft(loadGuestDraft())).toBe(false);
+  });
+});
+
+describe("the films behind the answers", () => {
+  const film = (name: string, poster_path: string | null = "/p.jpg") => ({ name, poster_path });
+
+  it("keeps a name and a poster for each answered film", () => {
+    saveGuestDraft(
+      { reactions: [{ title_id: "a", action: "rate_4" }], saved: [], films: { a: film("Oldboy") } },
+      1_000,
+    );
+    expect(loadGuestDraft(2_000).films).toEqual({ a: film("Oldboy") });
+  });
+
+  it("adds to the films already kept, and drops the ones no longer answered", () => {
+    saveGuestDraft(
+      { reactions: [{ title_id: "a", action: "rate_4" }], saved: [], films: { a: film("Oldboy") } },
+      1_000,
+    );
+    saveGuestDraft(
+      {
+        reactions: [
+          { title_id: "a", action: "rate_4" },
+          { title_id: "b", action: "mid" },
+        ],
+        saved: [],
+        films: { b: film("Her") },
+      },
+      2_000,
+    );
+    expect(Object.keys(loadGuestDraft(3_000).films)).toEqual(["a", "b"]);
+    saveGuestDraft({ reactions: [{ title_id: "b", action: "mid" }], saved: [] }, 4_000);
+    expect(Object.keys(loadGuestDraft(5_000).films)).toEqual(["b"]);
+  });
+
+  it("names the liked films in the order they were chosen", () => {
+    saveGuestDraft(
+      {
+        reactions: [
+          { title_id: "a", action: "rate_4" },
+          { title_id: "b", action: "rate_1" },
+          { title_id: "c", action: "rate_3" },
+          { title_id: "d", action: "rate_4" },
+        ],
+        saved: [],
+        films: { a: film("Parasite"), b: film("Superbad"), c: film("Whiplash") },
+      },
+      1_000,
+    );
+    // No label for d: an answer from an older version of the page.
+    expect(likedFilmNames(loadGuestDraft(2_000))).toEqual(["Parasite", "Whiplash"]);
+  });
+
+  it("reads a draft saved before films were kept", () => {
+    store.setItem(
+      "cinetaste.guestDraft.v1",
+      JSON.stringify({ reactions: [{ title_id: "a", action: "rate_4" }], saved: [], savedAt: 1_000 }),
+    );
+    const draft = loadGuestDraft(2_000);
+    expect(draft.reactions).toHaveLength(1);
+    expect(draft.films).toEqual({});
+  });
+
+  it("ignores films that are not a name and a TMDB path", () => {
+    store.setItem(
+      "cinetaste.guestDraft.v1",
+      JSON.stringify({
+        reactions: [],
+        saved: ["x"],
+        films: {
+          a: { name: "Oldboy", poster_path: "https://elsewhere.example/x.jpg" },
+          b: { poster_path: "/p.jpg" },
+          c: "Her",
+          d: null,
+        },
+        savedAt: 1_000,
+      }),
+    );
+    expect(loadGuestDraft(2_000).films).toEqual({ a: { name: "Oldboy", poster_path: null } });
+  });
+
+  it("treats films that are not an object as none", () => {
+    store.setItem(
+      "cinetaste.guestDraft.v1",
+      JSON.stringify({ reactions: [], saved: ["x"], films: "?", savedAt: 1_000 }),
+    );
+    expect(loadGuestDraft(2_000).films).toEqual({});
   });
 });

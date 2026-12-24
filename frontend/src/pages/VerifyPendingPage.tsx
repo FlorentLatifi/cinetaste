@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import * as authApi from "../api/auth";
 import { ApiError } from "../api/client";
-import { ContrastToggle } from "../components/ContrastToggle";
+import { AuthLayout } from "../components/AuthLayout";
 import { useAuth } from "../features/auth/AuthContext";
-import { hasGuestDraft, loadGuestDraft } from "../features/guest/guestDraft";
+import { CarriedOver } from "../features/guest/CarriedOver";
+import { loadGuestDraft } from "../features/guest/guestDraft";
 
 /**
  * Shown instead of the product while the server requires a confirmed address
@@ -41,7 +42,7 @@ export function VerifyPendingPage() {
           : res.message,
       );
     } catch (err) {
-      setStatus(err instanceof ApiError ? err.message : "Could not send a new link.");
+      setStatus(err instanceof ApiError ? err.message : "The link wasn't sent. Try again.");
     } finally {
       setBusy(false);
     }
@@ -55,61 +56,54 @@ export function VerifyPendingPage() {
       // Still here after the refresh means it is still unconfirmed.
       setStatus("Not confirmed yet. Open the link in the email, then try again.");
     } catch {
-      setStatus("Could not check right now. Try again in a moment.");
+      setStatus("The check didn't go through. Try again in a moment.");
     } finally {
       setChecking(false);
     }
   }
 
   return (
-    <div className="auth-layout">
-      <div className="auth-aside">
-        <p className="eyebrow">One last step</p>
-        <h1>Check your inbox</h1>
-        <p className="lede">
-          We sent a confirmation link to <strong>{user?.email}</strong>. Open it
-          and you&rsquo;re in — this page moves on by itself.
-        </p>
-        {hasGuestDraft(draft) && (
-          <p className="lede">
-            Your {draft.reactions.length} rating
-            {draft.reactions.length === 1 ? "" : "s"}
-            {draft.saved.length > 0
-              ? ` and ${draft.saved.length} saved pick${draft.saved.length === 1 ? "" : "s"}`
-              : ""}{" "}
-            from guest mode are waiting in this browser.
-          </p>
-        )}
-      </div>
-      <div className="auth-card">
-        <h2>Confirm your email</h2>
-        <p className="lede">
-          Can&rsquo;t find it? Check spam, or send a fresh link. Older links stop
-          working when a new one is sent.
-        </p>
-        <button className="btn primary" type="button" onClick={() => void check()} disabled={checking}>
-          {checking ? "Checking…" : "I’ve confirmed it"}
+    <AuthLayout
+      title="Check your inbox"
+      headerEnd={
+        <button type="button" className="topbar-link" onClick={() => void logout()}>
+          Sign out
         </button>
-        <button className="btn ghost" type="button" onClick={() => void resend()} disabled={busy}>
+      }
+      intro={
+        <>
+          <p>
+            We sent a link to <strong>{user?.email}</strong>. Open it and this page moves on by
+            itself.
+          </p>
+          <CarriedOver draft={draft} />
+        </>
+      }
+    >
+      <div className="auth-actions">
+        <button
+          className="btn primary"
+          type="button"
+          onClick={() => void check()}
+          disabled={checking}
+        >
+          {checking ? "Checking…" : "I’ve opened it"}
+        </button>
+        <button className="btn" type="button" onClick={() => void resend()} disabled={busy}>
           {busy ? "Sending…" : "Send a new link"}
         </button>
-        {status && (
-          <p className="meta-line" role="status" aria-live="polite">
-            {status}
-          </p>
-        )}
-        <p className="auth-switch">
-          Wrong address?{" "}
-          <Link to="/account">Delete this account</Link> and register again, or{" "}
-          <button type="button" className="link-button" onClick={() => void logout()}>
-            sign out
-          </button>
-          .
-        </p>
-        <div className="auth-contrast">
-          <ContrastToggle compact />
-        </div>
       </div>
-    </div>
+      {status && (
+        <p className="note" role="status" aria-live="polite">
+          {status}
+        </p>
+      )}
+      <p className="note">
+        If nothing arrives, look in your spam folder. A new link replaces the earlier one.
+      </p>
+      <p>
+        Wrong address? <Link to="/account">Delete this account</Link> and sign up again.
+      </p>
+    </AuthLayout>
   );
 }

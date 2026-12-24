@@ -9,17 +9,18 @@ counted from it, and Vercel keeps visitor counts for only 30 days.
 
 ## Shqip
 
-> Përshëndetje! Po ndërtoj **CineTaste**, një faqe që të rekomandon filma dhe
-> seriale sipas shijes tënde dhe të thotë pse e zgjodhi secilin. Je ndër të
+> Përshëndetje! Po ndërtoj **CineTaste**, një faqe që të gjen çka të shikosh
+> sonte sipas shijes tënde dhe të thotë pse e zgjodhi secilin film. Je ndër të
 > parët që e provojnë:
 >
 > https://cinetaste-rho.vercel.app
 >
 > Duhen 2–3 minuta, mirë është në telefon:
-> 1. Kliko **Try it now**, vlerëso 3 filma që i ke parë, dhe shiko çka të
->    sugjeron. Nuk të duhet llogari për këtë.
-> 2. Nëse të pëlqen, krijo llogari dhe kalo kartat e para (like / dislike).
-> 3. Kthehu pas disa ditësh te **For You** dhe shiko a të njeh më mirë.
+> 1. Prek tre filma që i do dhe hap **Show my picks**. Nuk të duhet llogari.
+> 2. Kaloji sugjerimet: nën secilin film shkruan pse është aty, dhe ku mund ta
+>    shikosh në shtetin tënd.
+> 3. Nëse të pëlqen, krijo llogari që ta mbajë mend shijen tënde, dhe kthehu
+>    pas disa ditësh të shohësh a të njeh më mirë.
 >
 > Më trego, qoftë edhe me një fjali, thjesht duke iu përgjigjur këtij mesazhi:
 > - A të befasoi ndonjë sugjerim për mirë? Cili?
@@ -31,19 +32,18 @@ counted from it, and Vercel keeps visitor counts for only 30 days.
 
 ## English
 
-> Hi! I'm building **CineTaste**, a site that recommends films and series for
-> your taste and tells you why it picked each one. You're one of the first to
-> try it:
+> Hi! I'm building **CineTaste**, a site that finds something to watch tonight
+> for your taste and tells you why it picked each film. You're one of the
+> first to try it:
 >
 > https://cinetaste-rho.vercel.app
 >
 > It takes 2–3 minutes, and works best on your phone:
-> 1. Tap **Try it now**, rate 3 films you've seen, and look at what it
->    suggests. No account needed for this part.
-> 2. If you like it, create an account and go through the first cards
->    (like / dislike).
-> 3. Come back in a few days to **For You** and see whether it knows you
->    better.
+> 1. Tap three films you love, then **Show my picks**. No account needed.
+> 2. Go through the picks: under each film it says why it's there, and where
+>    you can watch it in your country.
+> 3. If you like it, create an account so it remembers your taste, and come
+>    back in a few days to see whether it knows you better.
 >
 > Tell me, even in one sentence, by simply replying to this message:
 > - Did any pick surprise you in a good way? Which one?

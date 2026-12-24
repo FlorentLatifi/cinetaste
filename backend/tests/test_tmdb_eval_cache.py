@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -18,6 +19,7 @@ import httpx
 import pytest
 
 from app.application.catalog_ingest import (
+    FETCHED_ON_KEY,
     MAX_CAST,
     MAX_KEYWORDS,
     CatalogIngestService,
@@ -115,12 +117,18 @@ def _signals(media_type: str, payload: dict[str, Any]) -> tuple[list[float], dic
     return embedding, meta
 
 
+def _without_fetch_date(extra: dict[str, Any]) -> dict[str, Any]:
+    """What ingest stores, minus the day it was fetched, which evaluation has no use for."""
+    assert date.fromisoformat(extra[FETCHED_ON_KEY]) <= datetime.now(UTC).date()
+    return {k: v for k, v in extra.items() if k != FETCHED_ON_KEY}
+
+
 def test_movie_features_match_ingest_exactly() -> None:
     payload = _movie_payload()
     title = _ingest("movie", payload)
     embedding, meta = _signals("movie", trim_movie_payload(payload))
 
-    assert meta == title.extra
+    assert meta == _without_fetch_date(title.extra)
     assert embedding == pytest.approx(title.embedding, abs=1e-12)
     snapshot = meta["feature_snapshot"]
     assert "person:director:david fincher" in snapshot
@@ -167,7 +175,7 @@ def test_tv_features_match_ingest_exactly() -> None:
     }
     title = _ingest("tv", payload)
     embedding, meta = _signals("tv", payload)
-    assert meta == title.extra
+    assert meta == _without_fetch_date(title.extra)
     assert embedding == pytest.approx(title.embedding, abs=1e-12)
     assert "person:writer:vince gilligan" in meta["feature_snapshot"]
 
@@ -175,7 +183,7 @@ def test_tv_features_match_ingest_exactly() -> None:
 def test_runtime_zero_is_kept_as_ingest_keeps_it() -> None:
     """TMDb reports unknown runtimes as 0; ingest buckets that as "short"."""
     payload = _movie_payload() | {"runtime": 0}
-    assert _signals("movie", payload)[1] == _ingest("movie", payload).extra
+    assert _signals("movie", payload)[1] == _without_fetch_date(_ingest("movie", payload).extra)
 
 
 def test_cache_paths_inside_the_repository_are_refused(tmp_path: Path) -> None:

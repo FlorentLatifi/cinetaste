@@ -191,19 +191,34 @@ once per computed slate, not per cache hit.
 
 ## Frontend
 
-- React 19 + TypeScript, Vite, React Router, lazy-loaded authenticated routes.
+- React 19 + TypeScript, Vite, React Router. A first visit downloads the front page
+  and the account forms; every other page loads when it is opened.
+- **The front page is the films** (`pages/LandingPage`, `features/onboarding/Deck`):
+  tap three, get picks at `/picks` without an account. The answers stay in the
+  browser (`features/guest/guestDraft`) and go into the account at sign-up.
+- **One pick is one film frame** (`components/FilmFrame`): its still, with the
+  reason as a subtitle on the black bar under it. The line comes from the API
+  (`reasons[].subtitle`, `app/recommendation/subtitles.py`), at most two
+  sentences, and the film's own page repeats it. The bar speaks for the app
+  everywhere else too: the question on the front page, waiting, errors.
+- **Where to watch** is one request for a whole row of picks (`GET /where-to-watch`),
+  for the country the browser's time zone and languages suggest
+  (`features/watch/region`). When they don't settle it, the page asks. A failed
+  lookup is shown as unknown, never as "on no service".
+- Styles are plain CSS, one file per area under `src/styles`, with every colour
+  and size a token in `tokens.css` for light, dark and high contrast.
 - `AuthContext` keeps the access token in memory only; session restore and 401
   retries share one single-flight refresh, so two tabs can't trip reuse detection.
 - The rating scale is defined once (`features/taste/ratingScale.ts`). Wherever
-  someone rates a film they have seen (onboarding, guest mode, For You's "Seen
-  it", the detail page) it is four steps: Didn't like it (`rate_1`), It was ok
+  someone rates a film they have seen (onboarding, *Seen it* on a pick or on the
+  film's page) it is four steps: Didn't like it (`rate_1`), It was ok
   (`mid`), Really liked it (`rate_3`), Loved it (`rate_4`). `rate_2` ("Liked
   it") and `haven't_seen` remain valid events with their own labels, which the
   undo toast and History use, so older ratings keep their meaning.
-- What the app has learned is shown in the **Taste** tab of the Account page
-  (`/account?tab=taste`), not on a page of its own.
-- Accessibility: skip link, live regions for loading/empty/error, keyboard
-  shortcuts, reduced-motion and forced-colors support, axe checks in CI.
+- What the app has learned is on the *You* page (`/account`). It claims only what
+  at least two rated films share (`app/recommendation/recurring.py`) and leaves
+  out what is true of most films, such as being in English.
+- Accessibility: [A11Y.md](A11Y.md).
 
 ## Testing and CI
 

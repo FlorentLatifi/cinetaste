@@ -12,8 +12,11 @@ type Props = {
 };
 
 /**
- * Accessible modal with focus trap, Escape to close, and restore focus.
- * First focusable control receives focus on open.
+ * A question that must be answered before going on.
+ *
+ * The browser's own dialog element: it keeps the focus inside, closes on
+ * Escape, makes the page behind it inert and gives the focus back, which this
+ * component used to do by hand.
  */
 export function ConfirmDialog({
   open,
@@ -26,96 +29,49 @@ export function ConfirmDialog({
   onCancel,
 }: Props) {
   const titleId = useId();
-  const descId = useId();
-  const panelRef = useRef<HTMLDivElement>(null);
-  const cancelRef = useRef<HTMLButtonElement>(null);
-  const previousFocus = useRef<HTMLElement | null>(null);
+  const descriptionId = useId();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const cancel = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (!open) return;
-    previousFocus.current = document.activeElement as HTMLElement | null;
-    // Focus cancel (safer default) after paint
-    const t = window.setTimeout(() => cancelRef.current?.focus(), 0);
-
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape" && !busy) {
-        e.preventDefault();
-        onCancel();
-        return;
-      }
-      if (e.key !== "Tab" || !panelRef.current) return;
-      const focusable = panelRef.current.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      );
-      if (focusable.length === 0) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
+    const element = dialog.current;
+    if (!element) return;
+    if (open && !element.open) {
+      element.showModal();
+      // The answer that changes nothing is the safe one to land on.
+      cancel.current?.focus();
+    } else if (!open && element.open) {
+      element.close();
     }
-
-    document.addEventListener("keydown", onKeyDown);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      window.clearTimeout(t);
-      document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = prevOverflow;
-      previousFocus.current?.focus?.();
-    };
-  }, [open, busy, onCancel]);
-
-  if (!open) return null;
+  }, [open]);
 
   return (
-    <div className="modal-root" role="presentation">
-      <div
-        className="modal-backdrop"
-        aria-hidden="true"
-        onClick={() => {
-          if (!busy) onCancel();
-        }}
-      />
-      <div
-        ref={panelRef}
-        className="modal-panel"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        aria-describedby={descId}
-      >
-        <h2 id={titleId} className="modal-title">
-          {title}
-        </h2>
-        <p id={descId} className="modal-desc">
-          {description}
-        </p>
-        <div className="modal-actions">
-          <button
-            ref={cancelRef}
-            type="button"
-            className="btn ghost"
-            disabled={busy}
-            onClick={onCancel}
-          >
+    <dialog
+      ref={dialog}
+      className="dialog"
+      aria-labelledby={titleId}
+      aria-describedby={descriptionId}
+      onCancel={(e) => {
+        e.preventDefault();
+        if (!busy) onCancel();
+      }}
+      // A click on the backdrop lands on the dialog itself, outside its content.
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !busy) onCancel();
+      }}
+    >
+      <div className="dialog-body">
+        <h2 id={titleId}>{title}</h2>
+        <p id={descriptionId}>{description}</p>
+        <div className="dialog-actions">
+          <button ref={cancel} type="button" className="btn" disabled={busy} onClick={onCancel}>
             {cancelLabel}
           </button>
-          <button
-            type="button"
-            className="btn primary"
-            disabled={busy}
-            onClick={onConfirm}
-          >
+          <button type="button" className="btn primary" disabled={busy} onClick={onConfirm}>
             {busy ? "Working…" : confirmLabel}
           </button>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }
