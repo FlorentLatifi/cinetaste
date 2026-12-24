@@ -79,7 +79,7 @@ def test_cast_billing_and_director_weights() -> None:
 
 
 def test_tones_from_keywords() -> None:
-    tones = tones_from_keywords(["neo-noir", "feel-good", "time travel"])
+    tones = tones_from_keywords(["neo-noir", "feel-good", "time travel"], genres=[])
     assert "dark" in tones
     assert "uplifting" in tones
     assert "cerebral" in tones

@@ -30,6 +30,7 @@ Sparse keys used for taste learning and explainable ranking:
 | lang:               | Original language (ISO 639-1)   | 0.85                        |
 | country:            | Production country (ISO 3166-1) | 0.8                         |
 | tone:               | Derived mood tags from keywords | 0.7–1.0                     |
+|                     | (war: only with the war genre)  |                             |
 | runtime:            | short/medium/long/epic          | 0.5                         |
 | media:              | movie | tv                      | 0.6                         |
 
@@ -50,7 +51,7 @@ import numpy as np
 
 from app.infrastructure.db.models.catalog import EMBEDDING_DIM
 
-FEATURE_SCHEMA_VERSION = 3
+FEATURE_SCHEMA_VERSION = 4
 
 _TOKEN_RE = re.compile(r"[a-z0-9]+")
 
@@ -138,6 +139,11 @@ _TONE_PATTERNS: list[tuple[re.Pattern[str], str, float]] = [
     (re.compile(r"(?<![a-z0-9])" + re.escape(needle) + r"(?![a-z0-9])"), tone, weight)
     for needle, tone, weight in _KEYWORD_TONE_RULES
 ]
+
+# "War" in a keyword is not a war film: "gang war" is on City of God, "cold war"
+# on North by Northwest, "vietnam war" on Forrest Gump. In 9,733 films it matched
+# 628, and TMDb files only 242 of them under War. So the genre has to agree.
+_WAR_GENRES = frozenset({"war", "war & politics"})  # films, series
 
 # Family multipliers for sparse scoring / family normalization.
 FAMILY_SCORE_WEIGHTS: dict[str, float] = {
@@ -307,8 +313,13 @@ def filter_keywords(keywords: Iterable[str], *, limit: int = 20) -> list[str]:
     return cleaned
 
 
-def tones_from_keywords(keywords: Iterable[str]) -> dict[str, float]:
-    """Map keywords → tone tags with weights (max per tone kept)."""
+def tones_from_keywords(
+    keywords: Iterable[str], *, genres: Iterable[str]
+) -> dict[str, float]:
+    """Map keywords → tone tags with weights (max per tone kept).
+
+    ``genres`` only decides the war tone (see ``_WAR_GENRES``).
+    """
     tones: dict[str, float] = {}
     for kw in keywords:
         low = str(kw).strip().lower()
@@ -318,6 +329,8 @@ def tones_from_keywords(keywords: Iterable[str]) -> dict[str, float]:
                 if weight > prev:
                     tones[tone] = weight
                 break
+    if _WAR_GENRES.isdisjoint(str(g).strip().lower() for g in genres):
+        tones.pop("war", None)
     return tones
 
 
@@ -408,7 +421,7 @@ def features_from_title(
         if code:
             features[f"country:{code}"] = features.get(f"country:{code}", 0.0) + 0.8
 
-    for tone, weight in tones_from_keywords(kw_list).items():
+    for tone, weight in tones_from_keywords(kw_list, genres=genres).items():
         features[f"tone:{tone}"] = max(features.get(f"tone:{tone}", 0.0), weight)
 
     return features
@@ -475,7 +488,7 @@ def build_title_embedding(
         if code:
             _add(vec, f"country:{code}", 0.5)
 
-    for tone, weight in tones_from_keywords(kw_list).items():
+    for tone, weight in tones_from_keywords(kw_list, genres=genres).items():
         _add(vec, f"tone:{tone}", 1.0 * weight)
 
     for token in content_tokens(overview):
@@ -523,7 +536,7 @@ def build_title_signals(
         original_language=original_language,
         countries=country_list,
     )
-    tone_tags = sorted(tones_from_keywords(kw_list).keys())
+    tone_tags = sorted(tones_from_keywords(kw_list, genres=genres).keys())
     # Feature keys are lowercased, so keep the original casing of people for
     # explanations ("Leonardo DiCaprio"). Lives in Title.extra (JSON): no schema change.
     display_names = {
