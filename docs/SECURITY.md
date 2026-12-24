@@ -192,6 +192,11 @@ key.
 
 Auth logging records user ids only — never an email, a token or a password.
 
+A caller may name its own request with `X-Request-ID`, and that value is logged.
+Only 8 to 64 letters, digits and dashes are accepted; anything else is replaced
+with a new id, so nobody can write extra fields into a log line
+([`core/middleware.py`](../backend/app/core/middleware.py)).
+
 ## Transport and headers
 
 The API sets `X-Content-Type-Options`, `X-Frame-Options: DENY`,
