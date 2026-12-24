@@ -16,6 +16,7 @@ from typing import Any
 from uuid import UUID
 
 from app.domain.taste_signals import EXPLAIN_ANCHOR_MIN_WEIGHT
+from app.recommendation import subtitles
 from app.recommendation.embeddings import feature_order, top_feature_overlap
 
 # Stored inside TasteProfile.features (stripped before scoring).
@@ -31,6 +32,8 @@ class Reason:
     code: str
     message: str
     evidence: dict[str, Any] = field(default_factory=dict)
+    # The same reason as a film subtitle (see ``subtitles``): what a card shows.
+    line: str = ""
 
 
 def strip_explain_memory(features: dict[str, Any] | None) -> tuple[dict[str, float], dict[str, Any]]:
@@ -578,6 +581,12 @@ def _rating_verb(anchors: list[dict[str, Any]], names: list[str]) -> str:
     return "liked"
 
 
+def _love_verb(films: Sequence[Mapping[str, Any]]) -> str:
+    """'loved' only when every film named got the top rating, else 'liked'."""
+    top = films and all(str(a.get("event_type") or "") == "rate_4" for a in films)
+    return "loved" if top else "liked"
+
+
 def _cite(anchors: list[dict[str, Any]], names: list[str]) -> str:
     """'rated X highly' only when every cited title was explicitly rated."""
     joined = _join_names(names)
@@ -600,13 +609,15 @@ def build_reasons(
     title_genres: list[str],
     max_reasons: int = 3,
     overused_keywords: frozenset[str] = frozenset(),
+    mood_uses: Mapping[str, int] | None = None,
 ) -> list[Reason]:
     """Produce up to ``max_reasons`` specific, human-like explanations.
 
     ``overused_keywords`` are themes earlier cards in the same slate already
     cited several times; they are named only when nothing else is shared, so
     one word ("dystopia") does not explain half a slate. Wording only — the
-    evidence is the same overlap either way.
+    evidence is the same overlap either way. ``mood_uses`` does the same for
+    the card's subtitle: how many earlier cards named each mood.
     """
     scoring_features, _ = strip_explain_memory(user_features)
     # If caller already stripped, scoring_features == user_features
@@ -654,6 +665,7 @@ def build_reasons(
         top = matches[:3]
         top_anchors = [anchor for _s, anchor, _o in top]
         liked = [str(a.get("name") or "a favorite") for a in lead.films]
+        verb = _love_verb(lead.films)
 
         if lead.director is not None:
             director = lead.director
@@ -697,6 +709,7 @@ def build_reasons(
                         "keywords": shared_kw,
                         "tones": shared_tones,
                     },
+                    line=subtitles.same_director(verb, liked, who),
                 )
             )
         else:
@@ -719,6 +732,8 @@ def build_reasons(
                 links.append((f"a writer in common ({_who(writer[0])})", "person:writer:", writer))
             for _words, prefix, facts in links[:2]:
                 _say(prefix, facts)
+            named = {prefix: facts for _words, prefix, facts in links[:2]}
+            mood = subtitles.feels_like(named.get("tone:", []))
             bridge = ", plus ".join(words for words, _prefix, _facts in links[:2])
             cite = _cite(top_anchors, liked)
             if _variant(f"{title_name}|{liked[0]}", 2) == 0:
@@ -734,7 +749,17 @@ def build_reasons(
                         "overlap": {k: v for k, v in best_overlap.items() if v},
                         # The themes the sentence names (a slate rotates them).
                         "keywords": [k for k in cited_kw if f"kw:{k}" in said],
+                        "mood": mood,
                     },
+                    line=subtitles.shared_with(
+                        verb,
+                        liked,
+                        tones=named.get("tone:", []),
+                        themes=[_keyword_label(k) for k in named.get("kw:", [])],
+                        actor="".join(_who(a) for a in named.get("person:cast:", [])),
+                        writer="".join(_who(w) for w in named.get("person:writer:", [])),
+                        use=(mood_uses or {}).get(mood, 0),
+                    ),
                 )
             )
 
@@ -789,6 +814,7 @@ def build_reasons(
                 code="taste_blend",
                 message=msg,
                 evidence={"tones": blend_tones[:3], "genres": genre_hits[:3], "keywords": kw_hits[:3]},
+                line=subtitles.usual_taste(tone_bit, genre_bit),
             )
         )
 
@@ -811,6 +837,7 @@ def build_reasons(
                     code="similar_style",
                     message=f"Same {tone_desc} tone as {_join_names(liked_style)}",
                     evidence={"tones": style_tones, "liked_titles": liked_style},
+                    line=subtitles.tone_like(style_tones, liked_style),
                 )
             )
         else:
@@ -819,6 +846,7 @@ def build_reasons(
                     code="similar_style",
                     message=f"Matches the {tone_desc} tone you tend to enjoy",
                     evidence={"tones": style_tones},
+                    line=subtitles.tone_like(style_tones, []),
                 )
             )
 
@@ -845,6 +873,7 @@ def build_reasons(
                         code="same_director",
                         message=f"From {name}, whose {_join_names(liked)} {tail}",
                         evidence={"directors": dir_overlap[:2], "liked_titles": liked},
+                        line=subtitles.by_director(name, liked),
                     )
                 )
             else:
@@ -853,6 +882,7 @@ def build_reasons(
                         code="same_director",
                         message=f"You tend to connect with films by {name}",
                         evidence={"directors": dir_overlap[:2]},
+                        line=subtitles.by_director(name, []),
                     )
                 )
 
@@ -878,6 +908,7 @@ def build_reasons(
                     else f"Features {name}, an actor you've responded well to before"
                 ),
                 evidence={"cast": cast_overlap[:3], "liked_titles": seen_in},
+                line=subtitles.with_actor(name, seen_in),
             )
         )
 
@@ -905,6 +936,7 @@ def build_reasons(
                         + ", ".join(_keyword_label(k) for k in shared_themes)
                     ),
                     evidence={"keywords": shared_themes, "liked_titles": theme_titles},
+                    line=subtitles.theme([_keyword_label(k) for k in shared_themes], theme_titles),
                 )
             )
         else:
@@ -913,6 +945,7 @@ def build_reasons(
                     code="similar_themes",
                     message=f"Picks up themes you gravitate toward: {themes}",
                     evidence={"keywords": kw_hits[:3]},
+                    line=subtitles.theme([_keyword_label(k) for k in kw_hits[:1]], []),
                 )
             )
 
@@ -932,6 +965,7 @@ def build_reasons(
                 code="similar_language",
                 message=f"In {name}, like other films you've enjoyed",
                 evidence={"similar_language": languages[:2]},
+                line=subtitles.in_language(name),
             )
         )
     elif not reasons and countries:
@@ -941,6 +975,7 @@ def build_reasons(
                 code="similar_origin",
                 message=f"{adjective} cinema, like other films you've enjoyed",
                 evidence={"similar_origin": countries[:2]},
+                line=subtitles.national_cinema(adjective),
             )
         )
 
@@ -962,6 +997,7 @@ def build_reasons(
                     else f"Fits the {genre} side of your taste"
                 ),
                 evidence={"genres": genre_hits[:3], "liked_titles": liked_genre_titles},
+                line=subtitles.genre_vein(genre, liked_genre_titles),
             )
         )
 
@@ -972,6 +1008,7 @@ def build_reasons(
                     code="genre_fit",
                     message=f"A thoughtful {_genre_adjective(title_genres[:1])} pick while we learn more about you",
                     evidence={"genres": title_genres[:2]},
+                    line=subtitles.FIRST_GUESS,
                 )
             )
         else:
@@ -980,6 +1017,7 @@ def build_reasons(
                     code="discovery",
                     message="A discovery pick to stretch your taste a little",
                     evidence={"candidate": title_name},
+                    line=subtitles.OUTSIDE_USUAL,
                 )
             )
 
