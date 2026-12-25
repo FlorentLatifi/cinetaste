@@ -26,6 +26,18 @@ _MEMORY_MAX_ENTRIES = 20_000
 # Rate-limit counters get their own budget so cached slates can never evict
 # them: dropping a counter silently resets someone's attempt budget to zero.
 _RATE_LIMIT_MAX_ENTRIES = 50_000
+# Take one hit back, atomically. A counter that reaches zero is removed, so the next
+# hit starts a fresh window; a missing one stays missing (DECR would create it at -1,
+# with no expiry).
+_RELEASE_HIT = """
+local hits = tonumber(redis.call('GET', KEYS[1]) or '0') or 0
+if hits > 1 then
+  redis.call('DECR', KEYS[1])
+elseif hits == 1 then
+  redis.call('DEL', KEYS[1])
+end
+return 0
+"""
 
 
 class KeyValueStore(Protocol):
@@ -49,9 +61,21 @@ class KeyValueStore(Protocol):
         """Count one hit in a fixed window. Returns (hits so far, seconds left)."""
         ...
 
+    async def release(self, key: str) -> None:
+        """Take back one hit, leaving the window's expiry as it was."""
+        ...
+
     async def ping(self) -> bool: ...
 
     async def close(self) -> None: ...
+
+
+def _as_count(value: str) -> int:
+    """A stored counter; anything unreadable counts as none rather than raising."""
+    try:
+        return int(value)
+    except ValueError:
+        return 0
 
 
 class MemoryStore:
@@ -104,9 +128,19 @@ class MemoryStore:
         if item is None:
             count, expires_at = 1, now + window_seconds
         else:
-            count, expires_at = int(item[0]) + 1, item[1]
+            count, expires_at = _as_count(item[0]) + 1, item[1]
         self._put(key, str(count), expires_at)
         return count, max(int(expires_at - now), 1)
+
+    async def release(self, key: str) -> None:
+        item = self._live(key)
+        if item is None:
+            return
+        count = _as_count(item[0]) - 1
+        if count > 0:
+            self._put(key, str(count), item[1])
+        else:
+            del self._data[key]
 
     async def ping(self) -> bool:
         return True
@@ -170,6 +204,9 @@ class RedisStore:
             pipe.ttl(key)
             _created, count, ttl = await pipe.execute()
         return int(count), max(int(ttl), 1)
+
+    async def release(self, key: str) -> None:
+        await self._client.eval(_RELEASE_HIT, 1, key)
 
     async def ping(self) -> bool:
         return bool(await self._client.ping())
@@ -235,6 +272,9 @@ class FallbackStore:
 
     async def hit(self, key: str, *, window_seconds: int) -> tuple[int, int]:
         return await self._call("hit", key, window_seconds=window_seconds)
+
+    async def release(self, key: str) -> None:
+        await self._call("release", key)
 
     async def ping(self) -> bool:
         try:
