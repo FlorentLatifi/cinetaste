@@ -64,12 +64,17 @@ export type Reason = {
   /** Optional structured support (liked_titles, directors, tones, …). */
 };
 
+/** A film someone loved, as far as a picture of it is needed. */
+export type LovedFilm = Pick<Title, "name" | "poster_path">;
+
 export type RecommendationItem = {
   title: Title;
   score: number;
   reasons: Reason[];
   /** The first reason in one or two short sentences, for under the still. */
   subtitle?: string;
+  /** The loved films the subtitle names, at most two, in its order. Empty when it names none. */
+  cited?: (LovedFilm & { id: string })[];
 };
 
 /** Onboarding / interaction actions that move (or don't move) taste. */

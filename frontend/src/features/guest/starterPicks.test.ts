@@ -14,6 +14,7 @@ const pick = (id: string, because = "x") => ({
   id,
   subtitle: `Because you loved ${because}.`,
   codes: ["because_you_liked"],
+  cited: [because],
 });
 
 const title = (name: string) => ({
@@ -32,6 +33,7 @@ const title = (name: string) => ({
 const small: StarterPicks = {
   generated_at: "2026-12-24T00:00:00.000Z",
   titles: Object.fromEntries(["a", "b", "c", "d", "e", "shared"].map((id) => [id, title(id)])),
+  films: { A: { name: "A", poster_path: "/A.jpg" }, B: { name: "B", poster_path: null } },
   picks: {
     A: [pick("a", "A"), pick("b", "A"), pick("shared", "A")],
     B: [pick("c", "B"), pick("shared", "B"), pick("d", "B")],
@@ -70,6 +72,19 @@ describe("mergePicks", () => {
     const one = { ...small, picks: { A: [by("a"), by("b"), pick("e")], B: [by("c"), by("d")] } };
 
     expect(ids(mergePicks(one, ["A", "B"], new Set(), 10))).toEqual(["a", "c", "e"]);
+  });
+
+  it("brings the loved film of each reason along, with its poster", () => {
+    const row = mergePicks(small, ["A", "B"], new Set(["shared"]), 2);
+
+    expect(row.map((item) => item.cited)).toEqual([
+      [{ id: "A", name: "A", poster_path: "/A.jpg" }],
+      [{ id: "B", name: "B", poster_path: null }],
+    ]);
+  });
+
+  it("shows no loved film when the copy doesn't know it", () => {
+    expect(mergePicks(small, ["C"], new Set(), 1)[0].cited).toEqual([]);
   });
 
   it("skips a pick whose film is missing from the copy", () => {
@@ -131,6 +146,19 @@ describe("the bundled copy", () => {
         expect(subtitle).not.toBe("");
       }
     }
+  });
+
+  it("cites the loved film exactly where the reason names it", () => {
+    let named = 0;
+    for (const [film, list] of Object.entries(picks)) {
+      expect((copy as StarterPicks).films[film]?.name).toBe(names.get(film));
+      for (const { subtitle, cited } of list) {
+        const says = subtitle.includes(names.get(film)!);
+        expect(cited, subtitle).toEqual(says ? [film] : []);
+        if (says) named += 1;
+      }
+    }
+    expect(named).toBeGreaterThan(300);
   });
 
   it("knows the director where that is the reason", () => {

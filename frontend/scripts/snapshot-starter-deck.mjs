@@ -94,10 +94,11 @@ async function write() {
     if (items.length < MIN_PICKS_PER_FILM) {
       throw new Error(`Only ${items.length} picks for ${film.name}; keeping the old files.`);
     }
-    picks[film.id] = items.map(({ title, subtitle, reasons }) => ({
+    picks[film.id] = items.map(({ title, subtitle, reasons, cited }) => ({
       id: title.id,
       subtitle,
       codes: reasons.map(({ code }) => code),
+      cited: cited.map(({ id }) => id),
       // The API names the director only in the sentence (recommendation/subtitles.py).
       director: /Same director, (.+)\.$/.exec(subtitle)?.[1],
     }));
@@ -106,8 +107,9 @@ async function write() {
       titles[id] = rest;
     }
   }
+  const films = Object.fromEntries(deck.map(({ id, name, poster_path }) => [id, { name, poster_path }]));
   await writeJson(DECK_FILE, deck);
-  await writeJson(PICKS_FILE, { generated_at: new Date().toISOString(), titles, picks });
+  await writeJson(PICKS_FILE, { generated_at: new Date().toISOString(), titles, films, picks });
   console.log(`Wrote ${deck.length} films and picks from ${Object.keys(titles).length} titles.`);
 }
 

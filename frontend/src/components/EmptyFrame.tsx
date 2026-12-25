@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import type { LovedFilm } from "../lib/citation";
+import type { LovedFilm } from "../api/titles";
 import { Cut } from "./Cut";
 import { Headline } from "./Headline";
 
