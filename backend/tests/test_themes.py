@@ -263,3 +263,37 @@ def test_a_theme_the_person_has_turned_against_is_not_a_reason() -> None:
     title = {**_keywords("heist"), "genre:drama": 1.0}
     reason = _first([loved], title, user={"kw:heist": -1.2, "genre:drama": 1.0})
     assert "heist" not in f"{reason.line} {reason.message}"
+
+
+@pytest.mark.parametrize(
+    "keyword", ["techniscope", "metrocolor", "matter of fact", "tale", "short flims by pixar"]
+)
+def test_a_rare_label_that_says_nothing_never_comes_before_a_theme(keyword: str) -> None:
+    line = _line("Django", "revenge", keyword, counts={"revenge": 116, keyword: 2})
+    assert line == "Because you loved Django.\nSame theme: revenge."
+
+
+@pytest.mark.parametrize(
+    "keyword",
+    [
+        "father murder",
+        "terminal cancer",
+        "wrongful imprisonment",
+        "masturbation",
+        "deaf-mute",
+        "transsexual",
+        "child kidnapping",
+    ],
+)
+def test_what_happens_in_the_film_and_unkind_labels_stay_unsaid(keyword: str) -> None:
+    features = {**_keywords(keyword), "genre:drama": 1.0}
+    reason = _first([_loved("Prisoners", features)], features)
+    assert reason.line == "A drama, like Prisoners."
+    assert keyword not in reason.message
+
+
+@pytest.mark.parametrize(
+    ("keyword", "words"), [("superhero", "superheroes"), ("werewolf", "werewolves")]
+)
+def test_an_irregular_plural_is_spelled_right(keyword: str, words: str) -> None:
+    assert _line("Logan", keyword) == f"Because you loved Logan.\nSame theme: {words}."

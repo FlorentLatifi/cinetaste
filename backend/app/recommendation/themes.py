@@ -41,10 +41,28 @@ _SAYS_LITTLE = frozenset(
     villain violence vistavision war western wish woman wonder woods work youth
     adventure action-adventure science-fiction fantasy comedy romance musical music
     beach desert docudrama feelgood hotel island spice village
+    apologetic arena attic audition baby bachelor bank bathroom beating beer belief biology bomb
+    bombing bride bridge career celebrity challenge classroom climbing coffin coma community
+    corpse count crucifix debt dedication despair destruction dna doll domineering drifter duty
+    educational epic execution expressionism farce fighter firearm flight flirt fool gadget garbage
+    gang genius gold gossip grave guest guns highway history homeland homicide hopelessness horsemen
+    imaginative infection insurgence interview intimidation invasion key laboratory lake legend
+    letter lyrical making maid mask massacre medical medicine medium melodrama metrocolor mine
+    minister misunderstanding mourning mute myth news offbeat oil operation optimism parents
+    passenger petrol phone photograph pig plan poison political portal predator procedural
+    prosecution punishment queer radio rain reality relatives reminiscent repayment research
+    revolver rifle ring river road roman rose ruins sacrifice sailor sale search selfishness servant
+    shame shooting shower showdown single sketch slaughter spoof sport stranger subjective suburb
+    subway suffering swimming swing tale tank tape techniscope temple threat tradition trainer
+    tramp trap tunnel van vault victim vision wealth witness workplace writing youngster zoo
     """.split()
 ) | {
     "action comedy",
+    "19th century",
     "adult animation",
+    "biographical drama",
+    "character study",
+    "child protagonist",
     "adult humor",
     "aftercreditsstinger",
     "anarchic comedy",
@@ -70,8 +88,11 @@ _SAYS_LITTLE = frozenset(
     "epic battle",
     "extreme violence",
     "family drama",
+    "family dynamics",
+    "female lover",
     "female protagonist",
     "female villain",
+    "foreign language",
     "good versus evil",
     "gun battle",
     "gun violence",
@@ -81,9 +102,13 @@ _SAYS_LITTLE = frozenset(
     "historical figure",
     "human relationship",
     "independent film",
+    "literary adaptation",
     "little boy",
     "live action and animation",
+    "live action remake",
+    "live performance",
     "man woman relationship",
+    "matter of fact",
     "matter of life and death",
     "miniseries",
     "multiple perspectives",
@@ -92,9 +117,11 @@ _SAYS_LITTLE = frozenset(
     "nonlinear timeline",
     "old man",
     "one man army",
+    "one night",
     "origin story",
     "original net animation",
     "package film",
+    "performance capture",
     "period drama",
     "pixar",
     "political thriller",
@@ -104,9 +131,13 @@ _SAYS_LITTLE = frozenset(
     "saving the world",
     "science fiction",
     "semi autobiographical",
+    "sense of life",
     "short film",
+    "short flims by pixar",  # TMDb's spelling
     "silent film",
     "slice of life",
+    "social & cultural documentary",
+    "social awareness",
     "social issues",
     "spin off",
     "sports documentary",
@@ -123,10 +154,13 @@ _SAYS_LITTLE = frozenset(
     "teen fantasy",
     "teen movie",
     "told in flashback",
+    "tragic event",
     "tragic hero",
     "tv special",
     "web series",
     "woman director",
+    "young adult",
+    "young boy",
     # Which film series it belongs to: anyone can see that.
     "dc animated movie universe",
     "dc animated universe",
@@ -141,12 +175,20 @@ _GIVES_IT_AWAY_RE = re.compile(
     r"|\bframed\b|\btraitor\b|\bhidden identity\b|\bfake identity\b|\bterminal illness\b"
     r"|\bbody swap\b|\bcover-up\b|\bfalse(?:ly)? accus|\bmistaken? (?:in person|identity)\b"
     r"|\bloss of sense of reality\b|\bmurder suspect\b|\bself sacrifice\b"
+    r"|\b(?:father|mother|parent|wife|husband|son|daughter) murder\b|\bterminal\b"
+    r"|\bwrongful\b|\bfall from grace\b|\bresurrection\b|\bchanging the past\b"
+    r"|\b(?:child|mysterious) (?:kidnapping|death|disappearance)\b|\bimpost[eo]r\b"
+    r"|\bdescent into madness\b"
 )
 # True, and still no way to recommend an evening.
 _NOT_AN_INVITATION_RE = re.compile(
     r"\brap(?:e|ed|ist)\b|\bincest\b|\bpedophil|\bmolest|\bsexual (?:abuse|assault|violence)\b"
     r"|\bchild (?:abuse|murder)\b|\bmutilation\b|\bnudity\b|\bsex\b|\bporn|\berotic|\bfetish"
-    r"|\bgenocide\b|\bmentally disabled\b|\btransvestite\b|\bgypsy\b|\bhooker\b|\bstrippers?\b"
+    r"|\bgenocide\b|\bmentally disabled\b|\btransvesti|\bgypsy\b|\bhooker\b|\bstrippers?\b"
+    r"|\btranssexual|\bdeaf-mute\b|\bmasturbation\b|\bsexual obsession\b|\bhomoerotic"
+    r"|\billegal prostitution\b|\billegitimate\b|\binsane asylum\b|\bcross dressing\b"
+    r"|\bmass murder|\bpublic humiliation\b|\bskinny dipping\b|\bvoyeur|\bseduction\b"
+    r"|\bclosete?d?\b|\bparaplegic\b|\basperger"
 )
 
 # Labels that need other words. A film is described, never the person watching it:
@@ -287,8 +329,10 @@ _PLURALS = {
     "con man": "con men",
     "hitman": "hitmen",
     "samurai": "samurai",
+    "superhero": "superheroes",
     "ninja": "ninjas",
     "thief": "thieves",
+    "werewolf": "werewolves",
     "wolf": "wolves",
 }
 
