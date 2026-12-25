@@ -38,11 +38,15 @@ class MemoryTransport(Transport):
     def __init__(self, options: dict[str, Any] | None = None) -> None:
         super().__init__(options)
         self.events: list[dict[str, Any]] = []
+        # Traces and everything else too, as (type, payload).
+        self.items: list[tuple[str | None, Any]] = []
 
     def capture_envelope(self, envelope: Envelope) -> None:
         for item in envelope.items:
+            payload = item.payload.json
+            self.items.append((item.type, item.payload.bytes if payload is None else payload))
             if item.type == "event":
-                self.events.append(item.payload.json)
+                self.events.append(payload)
 
 
 def _settings() -> Settings:

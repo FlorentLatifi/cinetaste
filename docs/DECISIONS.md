@@ -4,6 +4,27 @@ Lightweight ADR-style log. Newest first.
 
 ---
 
+## 2026-12-25 — Search without an account is a POST, and keeps nothing typed
+
+**Decision:** a guest looks for a film with `POST /guest/search`, over our own
+catalog only, with its own limit of 60 a minute.
+**Why:** a visitor who doesn't find their film among those offered has no way to
+tell us their taste. The text goes in the body because an address is logged on
+the way here, so a `GET ?q=` would have kept what was typed.
+**Capped:** two searches at once, then 503. Measured in review on a copy of the catalog at a
+quarter of a CPU, 60 searches sent together made 28 to 32 of them answer 500, and
+another visitor's request with them; with the cap, none did.
+**Also:** the database engine now hides query values in errors
+([SECURITY.md](SECURITY.md#what-a-visitor-types)).
+**Limit, measured:** "teh matrix" finds *The Matrix* and *The Matrix Reloaded*,
+not *Revolutions* or *Resurrections*: the longer the title, the less a misspelled
+query resembles it. Spelled correctly, all four are found.
+**Rejected:** searching TMDb or importing for guests (it spends our TMDb quota
+and writes to the database for someone anonymous); changing the ranking for typos
+(it is shared with `/titles/search`, where it was tuned to stop unrelated titles).
+
+---
+
 ## 2026-12-25 — A reason names the rarest theme, in plain words, with its film
 
 **Decision:** of the themes two films share, a reason names the one the fewest titles in

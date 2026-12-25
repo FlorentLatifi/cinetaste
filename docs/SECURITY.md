@@ -92,6 +92,13 @@ rest of the API. Families do not share a counter: refresh traffic must not be
 able to spend the login budget. The public `GET /where-to-watch` has the guest
 limit and a counter of its own, takes at most 20 titles, and answers from a
 cache where it can, because each title it does not know costs a TMDb request.
+`POST /guest/search` has a counter of its own too
+(`RATE_LIMIT_GUEST_SEARCH_REQUESTS`, 60 a minute): it is asked at each pause in
+typing, and must not use up the requests a guest has left for picks. At most two
+searches run at once (`GUEST_SEARCH_MAX_CONCURRENT`), and one that waits a second
+for its turn gets 503 with `Retry-After`. A two-letter search reads the whole
+catalog, so without this cap one visitor's burst, inside the limit, held every
+database connection and made other requests fail.
 
 The visitor's address comes from `X-Vercel-Forwarded-For`, which Vercel writes
 itself. It is believed only while `ORIGIN_SECRET` is set, because then nobody
@@ -130,6 +137,26 @@ keys, so no address reaches Redis or a log line.
 Both fail **closed** on credential routes: if the counter store is unreachable
 we cannot distinguish an attacker from a user, and an open login form is worse
 than a brief outage. Everything else fails open.
+
+## What a visitor types
+
+The search without an account keeps nothing a visitor types.
+
+- It is sent in the body of a POST. An address, query string included, is written
+  to logs on the way (Vercel's among them) and into the browser's error reports.
+- The access log holds the method, path and status. Sentry is not sent request
+  bodies, query strings or stack variables.
+- The cache key is an HMAC of the text under a server secret, so nobody without
+  the secret can guess a search back from it, and the entry holds only title ids.
+- The database engine runs with `hide_parameters`. Without it a failed query
+  listed its values in the error, which reaches the log and Sentry; that was
+  true of every query, an email address at sign-in included. It does not cover a
+  `DETAIL` line that Postgres writes itself, as it does for a duplicate key.
+- A null character is refused, because Postgres rejects it with an error that
+  would quote the text.
+
+`tests/integration/test_guest.py` checks the log, the cache and what Sentry would
+send (errors and traces), for a search that works and one that fails.
 
 ## Only Vercel reaches the API
 

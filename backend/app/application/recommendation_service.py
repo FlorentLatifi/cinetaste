@@ -602,6 +602,16 @@ class RecommendationService:
             ).all()
         )
 
+    async def titles_by_ids(self, title_ids: list[UUID]) -> list[Title]:
+        """These titles with their genres, in this order; ones no longer there are left out."""
+        if not title_ids:
+            return []
+        rows = await self._session.scalars(
+            select(Title).where(Title.id.in_(title_ids)).options(selectinload(Title.genres))
+        )
+        by_id = {title.id: title for title in rows.all()}
+        return [by_id[title_id] for title_id in title_ids if title_id in by_id]
+
     async def _event_types_by_title(
         self, user_id: UUID, title_ids: list[UUID]
     ) -> dict[UUID, list[str]]:
