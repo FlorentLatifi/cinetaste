@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { ContrastToggle } from "./ContrastToggle";
+import { ThemeToggle } from "./ThemeToggle";
 
 /**
  * The attribution line is not decoration: TMDb's terms of use require both the
@@ -12,7 +13,7 @@ import { ContrastToggle } from "./ContrastToggle";
 export function SiteFooter() {
   return (
     <footer className="site-footer">
-      <div className="site-footer-inner">
+      <div className="site-footer-inner wrap">
         <div className="site-footer-sources">
           <img
             src="/tmdb.svg"
@@ -52,6 +53,9 @@ export function SiteFooter() {
             >
               Source code
             </a>
+          </li>
+          <li>
+            <ThemeToggle />
           </li>
           <li>
             <ContrastToggle />

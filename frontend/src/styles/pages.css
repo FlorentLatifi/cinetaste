@@ -1,123 +1,131 @@
-/* One-column pages: sign-in, the emails' pages, the policies, start-up, 404. */
+/* Sign-in and the emails' pages, the policies, start-up and the 404. */
 
 .auth,
 .legal {
-  width: 100%;
-  margin-inline: auto;
-  padding: 2rem var(--gutter) 0;
-}
-
-.auth {
   display: grid;
   align-content: start;
-  gap: 1.25rem;
-  max-width: calc(26rem + 2 * var(--gutter));
+  gap: var(--space-6);
+  padding-top: var(--space-6);
 }
 
-.auth > .btn,
-.auth > .auth-actions {
-  justify-self: start;
+.auth .headline,
+.legal .headline {
+  --display: var(--h1);
+}
+
+.auth-head,
+.auth-body,
+.auth-intro {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.auth-head {
+  gap: var(--space-5);
 }
 
 .auth-intro {
-  display: grid;
-  gap: 0.75rem;
+  max-width: 32rem;
+}
+
+.auth-body {
+  gap: var(--space-5);
+  max-width: 28rem;
+}
+
+.auth-body > .btn,
+.auth-body > .auth-actions {
+  justify-self: start;
 }
 
 .auth-carried {
-  padding-left: 0.875rem;
-  border-left: 3px solid var(--good);
-  font-weight: 560;
+  font-weight: var(--medium);
 }
 
-.legal {
-  max-width: calc(var(--column) + 2 * var(--gutter));
+.strip + .auth-carried {
+  margin-top: calc(-1 * var(--space-2));
 }
 
-.legal > h2 {
-  margin-top: 2.25rem;
+.legal-text {
+  max-width: 42rem;
+}
+
+.legal-text > h2 {
+  margin-top: var(--space-6);
   font-size: var(--h3);
 }
 
-.legal > p,
-.legal > ul,
-.legal > dl {
-  margin-top: 0.75rem;
+.legal-text > :is(p, ul, dl) {
+  margin-top: var(--space-3);
 }
 
-.legal > .lead {
-  margin-top: 1rem;
+.legal-text > .lead {
+  margin-top: 0;
   font-size: var(--large);
 }
 
-.legal > .note {
-  margin-top: 2.5rem;
+.legal-text > .note {
+  margin-top: var(--space-6);
 }
 
-.legal dl {
+.legal-text dl {
   display: grid;
-  gap: 1rem;
+  gap: var(--space-4);
 }
 
-.legal dt {
+.legal-text dt {
   font-weight: 620;
 }
 
-.legal ul {
+.legal-text ul {
   display: grid;
-  gap: 0.5rem;
+  gap: var(--space-2);
   padding-left: 1.25rem;
   list-style-type: disc;
 }
 
-.legal code {
+.legal-text code {
   font: inherit;
   font-weight: 620;
 }
 
+/* A page with nothing on it but a frame: the lights are down to the edges. */
 .boot {
-  display: grid;
-  align-content: start;
   width: 100%;
-  background: var(--film);
+  padding-bottom: var(--space-7);
 }
 
-div.boot {
-  align-content: center;
+/* Before there is an app to put a bar on top of it. */
+div.boot:not(.has-tabs *) {
   min-height: 100vh;
   min-height: 100dvh;
 }
 
-.boot .frame-picture {
-  max-height: 34vh;
-}
+@media (min-width: 48rem) {
+  .boot {
+    padding-top: var(--space-5);
+  }
 
-.boot h1.frame-line {
-  min-height: 0;
-  font-size: 1.5rem;
-}
-
-.boot-more {
-  --focus: #a7b0ff;
-  display: grid;
-  justify-items: center;
-  gap: 1.25rem;
-  padding: 0.5rem var(--gutter) 3.5rem;
-  color: var(--film-soft);
-  text-align: center;
-}
-
-.boot-more a:not(.btn) {
-  color: #a7b0ff;
-}
-
-.boot-actions {
-  justify-content: center;
-}
-
-@media (min-width: 60rem) {
   .auth,
   .legal {
-    padding-top: 3.5rem;
+    padding-top: var(--space-7);
+  }
+}
+
+@media (min-width: 64rem) {
+  .auth {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+
+  .auth-body {
+    padding-top: 0.5rem;
+  }
+
+  .legal {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: var(--space-7);
   }
 }

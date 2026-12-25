@@ -1,6 +1,6 @@
 import type { Availability, WatchOption } from "../api/availability";
 import { isThinlyCovered, regionName } from "../features/watch/region";
-import { filmList, serviceName } from "../lib/describe";
+import { distinctServices, serviceList, serviceName } from "../lib/describe";
 
 type Props = {
   region: string | null;
@@ -17,10 +17,11 @@ export function WatchLine({ region, availability }: Props) {
   }
   const { stream, paid } = availability;
   if (stream.length > 0) {
+    const services = distinctServices(stream);
     return (
       <p className="watch-line">
-        <Logos options={stream.slice(0, 2)} />
-        <span>On {filmList([...new Set(stream.map((o) => serviceName(o.name)))], 2)}</span>
+        <Logos options={services.slice(0, 2)} />
+        <span>On {serviceList(services.map((service) => service.name))}</span>
       </p>
     );
   }
