@@ -4,6 +4,19 @@ Lightweight ADR-style log. Newest first.
 
 ---
 
+## 2026-12-25 — The November audit branch is not merged
+
+**Decision:** `florent/fervent-keller-0l0j9b` is dropped. Its open findings are in
+[STATUS.md](STATUS.md#known-problems), checked against the code of this date.
+**Why:** it conflicts with master in 32 files, and most of its code reached master
+through later pull requests.
+**`Server-Timing` header: not added.** The same figures are already logged as
+`guest_slate_timing` ([`core/timing.py`](../backend/app/core/timing.py)), and a
+header would show every visitor how long the database takes.
+**Revisit when:** timing is needed where the logs cannot be read.
+
+---
+
 ## 2026-12-25 — The frontend is linted with oxlint, and the tests are typechecked
 
 **Decision:** `npm run lint` (oxlint, with its React and jsx-a11y rules; any
