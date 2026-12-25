@@ -116,6 +116,8 @@ export function useOnboardingDeck(mode: DeckMode = "account") {
     [reactions],
   );
   const carriedCount = useMemo(
+    // The set is only ever emptied, together with a change to `reactions`.
+    // oxlint-disable-next-line react/refs
     () => reactions.filter((r) => carriedIds.current.has(r.title_id)).length,
     [reactions],
   );

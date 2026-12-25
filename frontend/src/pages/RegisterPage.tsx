@@ -145,6 +145,8 @@ export function RegisterPage() {
           Name <span className="optional">(optional)</span>
           <input
             type="text"
+            // "nickname" is a valid token in the HTML standard; the rule doesn't know it.
+            // oxlint-disable-next-line jsx-a11y/autocomplete-valid
             autoComplete="nickname"
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}

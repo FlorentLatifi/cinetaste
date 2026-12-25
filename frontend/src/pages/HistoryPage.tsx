@@ -97,7 +97,9 @@ export function HistoryPage() {
     [accessToken, filter.state],
   );
 
-  loadPageRef.current = loadPage;
+  useEffect(() => {
+    loadPageRef.current = loadPage;
+  }, [loadPage]);
 
   useEffect(() => {
     nextCursorRef.current = null;
