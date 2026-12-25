@@ -4,7 +4,7 @@ from datetime import date, datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.api.schemas.common import StrictModel
 from app.recommendation.embeddings import feature_order, filter_keywords
@@ -263,6 +263,31 @@ class GuestRecommendationsRequest(StrictModel):
 
 
 class OnboardingCardsOut(BaseModel):
+    items: list[TitleSummaryOut]
+
+
+class GuestSearchRequest(StrictModel):
+    """What a visitor typed. In the body, so it stays out of logged addresses."""
+
+    q: str = Field(min_length=2, max_length=80)
+    limit: int = Field(default=8, ge=1, le=10)
+
+    @field_validator("q", mode="before")
+    @classmethod
+    def _one_space_between_words(cls, value: object) -> object:
+        # Before the length rules, so spaces alone are not a search.
+        return " ".join(value.split()) if isinstance(value, str) else value
+
+    @field_validator("q")
+    @classmethod
+    def _no_null_character(cls, value: str) -> str:
+        # Postgres refuses it, and the database error would quote what was typed.
+        if "\x00" in value:
+            raise ValueError("Remove the null character")
+        return value
+
+
+class GuestSearchOut(BaseModel):
     items: list[TitleSummaryOut]
 
 

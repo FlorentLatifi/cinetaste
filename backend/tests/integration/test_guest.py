@@ -7,16 +7,21 @@ check the tables a signed-in flow would write to stay empty.
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 from unittest.mock import patch
 from uuid import uuid4
 
 import pytest
+import sentry_sdk
 from httpx import AsyncClient
 from sqlalchemy import event, func, select
+from sqlalchemy.exc import ProgrammingError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
+from app.infrastructure.db.base import Base
+from app.infrastructure.db.models.catalog import Title
 from app.infrastructure.db.models.interaction import (
     InteractionEvent,
     RecommendationImpression,
@@ -25,6 +30,9 @@ from app.infrastructure.db.models.interaction import (
 from app.infrastructure.db.models.taste import TasteProfile
 from app.infrastructure.db.models.user import User
 from tests.integration.conftest import seed_catalog
+
+# The fixture that switches Sentry on for real and keeps what it would have sent.
+from tests.test_sentry_enabled import MemoryTransport, transport  # noqa: F401
 
 pytestmark = pytest.mark.integration
 
@@ -899,3 +907,246 @@ async def test_guest_slate_is_films_only_while_films_can_fill_it(
     assert all(i["title"]["media_type"] == "movie" for i in items), [
         (i["title"]["name"], i["title"]["media_type"]) for i in items
     ]
+
+
+# --------------------------------------------------------------- search, no account
+
+# Typed by no test but these, so finding it anywhere means it was kept.
+_TYPED = "zyzzyva quokka"
+
+
+async def _seed_matrix(session: AsyncSession) -> None:
+    names = [
+        "The Matrix",
+        "The Matrix Reloaded",
+        "The Matrix Revolutions",
+        "The Matrix Resurrections",
+        "The Man",
+        "Heat",
+    ]
+    for i, name in enumerate(names):
+        session.add(
+            Title(
+                media_type="movie",
+                name=name,
+                original_name=name,
+                popularity=float(50 - i),
+                external_tmdb_id=900_000 + i,
+            )
+        )
+    await session.commit()
+
+
+async def _search(client: AsyncClient, api_prefix: str, q: str, **body: object):  # noqa: ANN202
+    return await client.post(f"{api_prefix}/guest/search", json={"q": q, **body})
+
+
+def _names(response) -> list[str]:  # noqa: ANN001
+    assert response.status_code == 200, response.text
+    return [item["name"] for item in response.json()["items"]]
+
+
+async def test_a_guest_finds_a_film_by_its_name_without_an_account(
+    client: AsyncClient, db_session: AsyncSession, api_prefix: str
+) -> None:
+    await _seed_matrix(db_session)
+
+    names = _names(await _search(client, api_prefix, "the matrix"))
+
+    assert names[0] == "The Matrix"
+    assert set(names) == {
+        "The Matrix",
+        "The Matrix Reloaded",
+        "The Matrix Revolutions",
+        "The Matrix Resurrections",
+    }
+
+
+async def test_a_typo_still_finds_the_film(
+    client: AsyncClient, db_session: AsyncSession, api_prefix: str
+) -> None:
+    await _seed_matrix(db_session)
+
+    names = _names(await _search(client, api_prefix, "teh matrix"))
+
+    assert names[0] == "The Matrix"
+    assert "The Man" not in names and "Heat" not in names
+
+
+async def test_a_film_we_do_not_have_finds_nothing(
+    client: AsyncClient, db_session: AsyncSession, api_prefix: str
+) -> None:
+    await _seed_matrix(db_session)
+
+    assert _names(await _search(client, api_prefix, _TYPED)) == []
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"q": "a"},
+        {"q": "  a  "},
+        {"q": "x" * 81},
+        {"q": "ma\x00trix"},
+        {"q": "ma\ud800trix"},
+        {"q": "matrix", "limit": 0},
+        {"q": "matrix", "limit": 11},
+        {"q": "matrix", "page": 2},
+        {},
+    ],
+)
+async def test_guest_search_refuses_input_it_cannot_use(
+    client: AsyncClient, api_prefix: str, body: dict
+) -> None:
+    # Sent as ASCII JSON, so a character that is not valid UTF-8 reaches the API.
+    res = await client.post(
+        f"{api_prefix}/guest/search",
+        content=json.dumps(body),
+        headers={"content-type": "application/json"},
+    )
+
+    assert res.status_code == 422, res.text
+    assert res.json()["code"] == "validation_error"
+
+
+async def test_guest_search_returns_at_most_the_limit(
+    client: AsyncClient, db_session: AsyncSession, api_prefix: str
+) -> None:
+    await _seed_matrix(db_session)
+
+    assert len(_names(await _search(client, api_prefix, "matrix", limit=2))) == 2
+
+
+async def test_a_repeated_search_is_answered_from_the_cache(
+    client: AsyncClient, db_session: AsyncSession, api_prefix: str
+) -> None:
+    from app.application.recommendation_service import RecommendationService
+
+    await _seed_matrix(db_session)
+    searched: list[str] = []
+    real = RecommendationService.search
+
+    async def counting(self, query, **kwargs):  # noqa: ANN001, ANN003, ANN202
+        searched.append(query)
+        return await real(self, query, **kwargs)
+
+    with patch.object(RecommendationService, "search", counting):
+        first = await _search(client, api_prefix, "the matrix")
+        again = await _search(client, api_prefix, "  The   MATRIX ")
+        fewer = await _search(client, api_prefix, "the matrix", limit=1)
+
+    assert again.json() == first.json()
+    assert len(_names(fewer)) == 1, "another limit is another answer"
+    assert searched == ["the matrix", "the matrix"]
+
+
+async def test_guest_search_stores_nothing(
+    client: AsyncClient, db_session: AsyncSession, api_prefix: str
+) -> None:
+    await _seed_matrix(db_session)
+    tables = Base.metadata.sorted_tables
+
+    async def rows() -> list[int]:
+        return [await _count(db_session, table) for table in tables]
+
+    before = await rows()
+    await _search(client, api_prefix, "the matrix")
+    await _search(client, api_prefix, _TYPED)
+
+    assert await rows() == before
+
+
+async def test_what_a_guest_types_is_not_logged_or_kept_in_the_cache(
+    client: AsyncClient, db_session: AsyncSession, api_prefix: str, caplog
+) -> None:  # noqa: ANN001
+    from app.infrastructure.cache import MemoryStore
+
+    await _seed_matrix(db_session)
+    store = MemoryStore()
+
+    with patch("app.api.routes.guest.get_store", lambda: store), caplog.at_level(logging.DEBUG):
+        await _search(client, api_prefix, _TYPED)
+        await _search(client, api_prefix, _TYPED)
+
+    assert "/guest/search" in caplog.text, "the request itself is logged"
+    assert "zyzzyva" not in caplog.text.lower()
+    kept = str(dict(store._data))
+    assert "guest:search:" in kept, "the answer was cached"
+    assert "zyzzyva" not in kept.lower()
+
+
+async def test_a_failing_search_does_not_put_what_was_typed_in_the_log(
+    client: AsyncClient, db_session: AsyncSession, api_prefix: str, caplog
+) -> None:  # noqa: ANN001
+    await _seed_matrix(db_session)
+    broken = patch(
+        "app.application.recommendation_service._without_article",
+        lambda value: func.no_such_function(value),
+    )
+
+    with broken, caplog.at_level(logging.DEBUG), pytest.raises(ProgrammingError) as failure:
+        await _search(client, api_prefix, _TYPED)
+
+    assert "no_such_function" in caplog.text, "the failure itself is logged"
+    assert "zyzzyva" not in caplog.text.lower()
+    assert "zyzzyva" not in str(failure.value).lower()
+
+
+async def test_nothing_typed_reaches_sentry_in_errors_or_traces(
+    client: AsyncClient,
+    db_session: AsyncSession,
+    api_prefix: str,
+    transport: MemoryTransport,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Production traces one request in ten; here every one.
+    monkeypatch.setitem(sentry_sdk.get_client().options, "traces_sample_rate", 1.0)
+    await _seed_matrix(db_session)
+    broken = patch(
+        "app.application.recommendation_service._without_article",
+        lambda value: func.no_such_function(value),
+    )
+
+    await _search(client, api_prefix, _TYPED)
+    with broken, pytest.raises(ProgrammingError):
+        # Another limit, so this one is not answered from the cache.
+        await _search(client, api_prefix, _TYPED, limit=5)
+    sentry_sdk.get_client().flush(timeout=2)
+
+    assert "no_such_function" in repr(transport.events), "the failure was reported"
+    assert "span" in {kind for kind, _ in transport.items}, "the requests were traced"
+    assert "zyzzyva" not in repr(transport.items).lower()
+
+
+async def test_a_burst_of_searches_is_refused_rather_than_failing(
+    client: AsyncClient, db_session: AsyncSession, api_prefix: str
+) -> None:
+    from app.api.deps import get_settings_dep
+    from app.application.recommendation_service import RecommendationService
+    from app.main import app
+
+    await _seed_matrix(db_session)
+    settings = get_settings().model_copy(
+        update={"guest_search_max_concurrent": 1, "guest_search_max_wait_seconds": 0.05}
+    )
+    real = RecommendationService.search
+
+    async def slow(self, *args, **kwargs):  # noqa: ANN001, ANN002, ANN003, ANN202
+        await asyncio.sleep(0.3)
+        return await real(self, *args, **kwargs)
+
+    app.dependency_overrides[get_settings_dep] = lambda: settings
+    try:
+        with patch.object(RecommendationService, "search", slow):
+            responses = await asyncio.gather(
+                *(_search(client, api_prefix, f"matrix {i}") for i in range(8))
+            )
+    finally:
+        app.dependency_overrides.pop(get_settings_dep, None)
+
+    assert {r.status_code for r in responses} == {200, 503}
+    for refused in (r for r in responses if r.status_code == 503):
+        assert refused.json()["code"] == "guest_search_busy"
+        assert int(refused.headers["Retry-After"]) >= 1
+    # The room is free again once the burst is over.
+    assert (await _search(client, api_prefix, "the matrix")).status_code == 200

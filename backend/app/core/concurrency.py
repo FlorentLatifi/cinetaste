@@ -104,27 +104,44 @@ class ConcurrencyGate:
             await sem.acquire()
 
 
-_guest_gate: ConcurrencyGate | None = None
-_guest_gate_config: tuple[int, float] | None = None
+# One gate per kind of work, so typing in the search can never block picks.
+_gates: dict[str, tuple[tuple[int, float], ConcurrencyGate]] = {}
+
+
+def _shared_gate(
+    code: str, limit: int, max_wait_seconds: float, *, message: str
+) -> ConcurrencyGate:
+    """The process-wide gate for ``code``. Rebuilt only if the configuration changed."""
+    config = (limit, max_wait_seconds)
+    held = _gates.get(code)
+    if held is None or held[0] != config:
+        gate = ConcurrencyGate(
+            limit, max_wait_seconds=max_wait_seconds, busy_message=message, busy_code=code
+        )
+        held = _gates[code] = (config, gate)
+    return held[1]
 
 
 def get_guest_rank_gate(limit: int, max_wait_seconds: float) -> ConcurrencyGate:
-    """The one gate guest ranking shares. Rebuilt only if the configuration changed."""
-    global _guest_gate, _guest_gate_config
-    config = (limit, max_wait_seconds)
-    if _guest_gate is None or _guest_gate_config != config:
-        _guest_gate = ConcurrencyGate(
-            limit,
-            max_wait_seconds=max_wait_seconds,
-            busy_message="Recommendations are busy right now. Please try again in a moment.",
-            busy_code="guest_busy",
-        )
-        _guest_gate_config = config
-    return _guest_gate
+    """The one gate guest ranking shares."""
+    return _shared_gate(
+        "guest_busy",
+        limit,
+        max_wait_seconds,
+        message="Recommendations are busy right now. Please try again in a moment.",
+    )
+
+
+def get_guest_search_gate(limit: int, max_wait_seconds: float) -> ConcurrencyGate:
+    """The one gate searches without an account share."""
+    return _shared_gate(
+        "guest_search_busy",
+        limit,
+        max_wait_seconds,
+        message="Search is busy right now. Please try again in a moment.",
+    )
 
 
 def reset_guest_rank_gate() -> None:
-    """Forget the shared gate (test isolation only)."""
-    global _guest_gate, _guest_gate_config
-    _guest_gate = None
-    _guest_gate_config = None
+    """Forget the shared gates (test isolation only)."""
+    _gates.clear()

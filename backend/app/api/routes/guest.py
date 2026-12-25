@@ -5,11 +5,12 @@ slate back. Nothing about them is stored: the answers arrive in the request,
 are ranked by the same code as For You, and are gone when it returns. If they
 then sign up, the SPA replays the answers into onboarding.
 
-Both routes are public, so they sit behind their own rate-limit family (see
-``RateLimitMiddleware``) and are shaped to be cheap: cards for the unfiltered
-deck are cached, a slate is capped at 30 titles, identical answers are served
-from a short-lived cache, and ranking itself runs under a process-wide
-concurrency cap so a flood is refused (503 + Retry-After) rather than queued.
+All three routes are public, so they sit behind their own rate limits (see
+``RateLimitMiddleware``; search has a counter of its own) and are shaped to be
+cheap: cards for the unfiltered deck are cached, a slate is capped at 30 titles,
+identical answers are served from a short-lived cache, and ranking and search
+each run under a process-wide concurrency cap, so a flood is refused
+(503 + Retry-After) rather than queued.
 """
 
 from __future__ import annotations
@@ -24,11 +25,14 @@ from fastapi import APIRouter, Depends, Query, Request
 from app.api.deps import DbSession, get_settings_dep
 from app.api.schemas.titles import (
     GuestRecommendationsRequest,
+    GuestSearchOut,
+    GuestSearchRequest,
     OnboardingCardsOut,
     RecommendationItemOut,
     RecommendationSlateOut,
     TitleSummaryOut,
 )
+from app.application.guest_search import search_for_guest
 from app.application.guest_slates import GuestSlateCache, guest_slate_cache_key
 from app.application.onboarding_service import (
     OnboardingService,
@@ -38,7 +42,11 @@ from app.application.onboarding_service import (
 from app.application.popular_pool import get_popular_pool
 from app.application.recommendation_service import RecommendationService
 from app.application.taste_service import TasteService
-from app.core.concurrency import ServiceBusyError, get_guest_rank_gate
+from app.core.concurrency import (
+    ServiceBusyError,
+    get_guest_rank_gate,
+    get_guest_search_gate,
+)
 from app.core.config import Settings
 from app.core.singleflight import SingleFlight
 from app.core.timing import PhaseTimer, phase, start_timer, stop_timer
@@ -140,6 +148,33 @@ async def _cards(
     )
     # "computed" is this request doing the work; "shared" is waiting for someone else's.
     return out, {"hit": "hit", "computed": "miss", "shared": "shared", "fallback": "miss"}[how]
+
+
+@router.post("/search", response_model=GuestSearchOut)
+async def guest_search(
+    body: GuestSearchRequest,
+    session: DbSession,
+    settings: Annotated[Settings, Depends(get_settings_dep)],
+) -> GuestSearchOut:
+    """Find a title in our own catalog, for someone without an account.
+
+    A POST although it only reads: addresses are written to logs on the way here,
+    and what a visitor types must not be. Never asks TMDb and writes nothing.
+    """
+    service = RecommendationService(session, settings)
+    gate = get_guest_search_gate(
+        settings.guest_search_max_concurrent, settings.guest_search_max_wait_seconds
+    )
+    # Taken before the first query, so a request waiting its turn holds no connection.
+    async with gate.slot():
+        titles = await search_for_guest(
+            service,
+            get_store(),
+            body.q,
+            limit=body.limit,
+            secret=settings.jwt_secret,
+        )
+    return GuestSearchOut(items=[TitleSummaryOut.from_title(t) for t in titles])
 
 
 @router.post("/recommendations", response_model=RecommendationSlateOut)

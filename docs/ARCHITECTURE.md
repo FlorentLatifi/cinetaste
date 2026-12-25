@@ -163,6 +163,17 @@ The cache key contains the profile version, so any rating invalidates it
 without an explicit purge; the TTL only bounds memory. Impressions are written
 once per computed slate, not per cache hit.
 
+## Request path: `POST /guest/search`
+
+A visitor without an account looks for a film we didn't offer
+(`application/guest_search.py`). It runs the same query as `/titles/search` over
+our own catalog, never TMDb, and writes nothing. The answer is cached for five
+minutes under a hash of the text (case and extra spaces ignored), and only the
+ids are kept, so many different searches cannot fill the small in-process store
+with film descriptions. Two run at once at most, on a gate of their own so that
+typing never holds up picks. It is a POST although it only reads: see
+[SECURITY.md](SECURITY.md#what-a-visitor-types).
+
 ## Cross-cutting
 
 - **Config** — `pydantic-settings`, one `Settings` object. `APP_ENV` is
