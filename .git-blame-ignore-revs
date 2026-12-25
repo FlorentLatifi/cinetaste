@@ -1,0 +1,5 @@
+# Formatting only: git blame looks past these commits.
+# Locally: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# ruff format over the whole backend
+2a0aae4df0d519f1f1e0731dca1b56c0a14ecc19
