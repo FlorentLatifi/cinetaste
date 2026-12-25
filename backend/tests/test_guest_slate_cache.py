@@ -127,6 +127,7 @@ def test_payload_is_compact_json() -> None:
         {
             "title_id": str(A),
             "score": 0.25,
+            "cited": [],
             "reasons": [{"code": "c", "message": "m", "line": "L."}],
         }
     ]
