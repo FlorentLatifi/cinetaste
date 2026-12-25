@@ -113,9 +113,7 @@ class TitleDetailOut(TitleSummaryOut):
             if person is not None and person.profile_path:
                 path = person.profile_path
                 profile = (
-                    path
-                    if path.startswith("http")
-                    else f"https://image.tmdb.org/t/p/w185{path}"
+                    path if path.startswith("http") else f"https://image.tmdb.org/t/p/w185{path}"
                 )
             credits.append(
                 CreditOut(
@@ -230,9 +228,7 @@ class OnboardingReaction(StrictModel):
 
     title_id: UUID
     action: str = Field(
-        pattern=(
-            "^(haven't_seen|not_interested|mid|rate_1|rate_2|rate_3|rate_4|like|dislike)$"
-        )
+        pattern=("^(haven't_seen|not_interested|mid|rate_1|rate_2|rate_3|rate_4|like|dislike)$")
     )
 
 

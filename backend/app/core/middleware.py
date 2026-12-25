@@ -144,7 +144,9 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             "camera=(), microphone=(), geolocation=()",
         )
         # API is JSON; CSP is defensive for any accidental HTML
-        response.headers.setdefault("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'")
+        response.headers.setdefault(
+            "Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'"
+        )
         if self._https(request):
             response.headers.setdefault(
                 "Strict-Transport-Security",

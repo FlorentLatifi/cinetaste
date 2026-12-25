@@ -124,6 +124,10 @@ def test_payload_is_compact_json() -> None:
     )
     payload = RecommendationService.slate_payload([item])
     assert payload == [
-        {"title_id": str(A), "score": 0.25, "reasons": [{"code": "c", "message": "m", "line": "L."}]}
+        {
+            "title_id": str(A),
+            "score": 0.25,
+            "reasons": [{"code": "c", "message": "m", "line": "L."}],
+        }
     ]
     assert "big" not in json.dumps(payload), "evidence is not stored"

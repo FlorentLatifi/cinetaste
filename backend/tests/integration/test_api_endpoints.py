@@ -29,7 +29,9 @@ def _auth(headers: dict[str, str]) -> dict[str, str]:
     return {"Authorization": headers["Authorization"]}
 
 
-async def test_validation_errors_share_the_error_shape(client: AsyncClient, api_prefix: str) -> None:
+async def test_validation_errors_share_the_error_shape(
+    client: AsyncClient, api_prefix: str
+) -> None:
     res = await client.post(f"{api_prefix}/auth/register", json={"email": "not-an-email"})
     assert res.status_code == 422
     body = res.json()
@@ -56,7 +58,8 @@ async def test_password_reset_flow_in_test_env(client: AsyncClient, api_prefix: 
     assert token
 
     reset = await client.post(
-        f"{api_prefix}/auth/reset-password", json={"token": token, "new_password": "brand-new-pass-1"}
+        f"{api_prefix}/auth/reset-password",
+        json={"token": token, "new_password": "brand-new-pass-1"},
     )
     assert reset.status_code == 204
 
@@ -66,7 +69,8 @@ async def test_password_reset_flow_in_test_env(client: AsyncClient, api_prefix: 
     stale = await client.get(f"{api_prefix}/me", headers=_auth(user))
     assert stale.status_code == 401
     reused = await client.post(
-        f"{api_prefix}/auth/reset-password", json={"token": token, "new_password": "another-pass-22"}
+        f"{api_prefix}/auth/reset-password",
+        json={"token": token, "new_password": "another-pass-22"},
     )
     assert reused.status_code == 400
 
@@ -185,17 +189,23 @@ async def test_interactions_drive_profile_library_and_slate(
     bad_filter = await client.get(f"{api_prefix}/me/history?state=bogus", headers=headers)
     assert bad_filter.status_code == 400
 
-    slate = (await client.get(f"{api_prefix}/recommendations/for-you?limit=10", headers=headers)).json()
+    slate = (
+        await client.get(f"{api_prefix}/recommendations/for-you?limit=10", headers=headers)
+    ).json()
     shown = {row["title"]["id"] for row in slate["items"]}
     assert shown.isdisjoint({str(liked.id), str(saved.id), str(flipped.id)})
     assert slate["slate_id"]
 
-    cached = (await client.get(f"{api_prefix}/recommendations/for-you?limit=10", headers=headers)).json()
+    cached = (
+        await client.get(f"{api_prefix}/recommendations/for-you?limit=10", headers=headers)
+    ).json()
     assert cached["slate_id"] == slate["slate_id"]  # served from cache
 
     # Undo: clearing the dislike lets the title come back and changes the profile.
     await act(flipped, "clear")
-    fresh = (await client.get(f"{api_prefix}/recommendations/for-you?limit=24", headers=headers)).json()
+    fresh = (
+        await client.get(f"{api_prefix}/recommendations/for-you?limit=24", headers=headers)
+    ).json()
     assert fresh["slate_id"] != slate["slate_id"]
     assert str(flipped.id) in {row["title"]["id"] for row in fresh["items"]}
 
@@ -251,13 +261,19 @@ async def test_delete_account(client: AsyncClient, api_prefix: str) -> None:
     user = await _register(client, api_prefix)
     headers = _auth(user)
     wrong = await client.request(
-        "DELETE", f"{api_prefix}/me", headers=headers, json={"password": "nope", "confirm": "DELETE"}
+        "DELETE",
+        f"{api_prefix}/me",
+        headers=headers,
+        json={"password": "nope", "confirm": "DELETE"},
     )
     # Not 401: the client would read that as an expired token and refresh.
     assert wrong.status_code == 403
     assert wrong.json()["code"] == "invalid_credentials"
     ok = await client.request(
-        "DELETE", f"{api_prefix}/me", headers=headers, json={"password": PASSWORD, "confirm": "DELETE"}
+        "DELETE",
+        f"{api_prefix}/me",
+        headers=headers,
+        json={"password": PASSWORD, "confirm": "DELETE"},
     )
     assert ok.status_code == 204
     gone = await client.get(f"{api_prefix}/me", headers=headers)
@@ -297,9 +313,7 @@ async def test_email_verification_flow(client: AsyncClient, api_prefix: str) -> 
 
 
 async def test_verify_email_rejects_a_forged_token(client: AsyncClient, api_prefix: str) -> None:
-    res = await client.post(
-        f"{api_prefix}/auth/verify-email", json={"token": "n" * 40}
-    )
+    res = await client.post(f"{api_prefix}/auth/verify-email", json={"token": "n" * 40})
     assert res.status_code == 400
     assert res.json()["code"] == "invalid_verification_token"
 
@@ -332,7 +346,10 @@ async def test_bad_bearer_tokens_are_all_401(client: AsyncClient, api_prefix: st
         "not a jwt": "Bearer not-a-jwt-at-all",
         "expired": f"Bearer {token(iat=now - timedelta(hours=2), exp=now - timedelta(hours=1))}",
         "signed with another key": "Bearer "
-        + jwt.encode({"sub": str(uuid4()), "type": "access"}, "a-different-secret-entirely-and-long-enough-for-hs256"),
+        + jwt.encode(
+            {"sub": str(uuid4()), "type": "access"},
+            "a-different-secret-entirely-and-long-enough-for-hs256",
+        ),
         # A refresh token presented as an access token must not be accepted.
         "wrong token type": f"Bearer {token(type='refresh')}",
         "sub is not a uuid": f"Bearer {token(sub='not-a-uuid')}",
@@ -345,13 +362,17 @@ async def test_bad_bearer_tokens_are_all_401(client: AsyncClient, api_prefix: st
     }
 
     for label, header in cases.items():
-        res = await client.get(f"{api_prefix}/me", headers={"Authorization": header} if header else {})
+        res = await client.get(
+            f"{api_prefix}/me", headers={"Authorization": header} if header else {}
+        )
         assert res.status_code == 401, f"{label} -> {res.status_code}: {res.text}"
         # Same wording every time: the response must not say which check failed.
         assert res.json()["code"] == "unauthorized", label
 
 
-async def test_a_valid_token_for_a_deleted_user_is_401(client: AsyncClient, api_prefix: str) -> None:
+async def test_a_valid_token_for_a_deleted_user_is_401(
+    client: AsyncClient, api_prefix: str
+) -> None:
     """get_current_user reloads the row, so deletion revokes immediately."""
     user = await _register(client, api_prefix)
     gone = await client.request(
@@ -420,23 +441,27 @@ async def test_rating_changes_the_next_slate_without_waiting_for_the_rebuild(
     await rate(titles[1], "rate_4")
 
     # The rebuild runs after the response; by now it has happened.
-    profile = await db_session.scalar(
-        select(TasteProfile).where(TasteProfile.user_id.is_not(None))
-    )
+    profile = await db_session.scalar(select(TasteProfile).where(TasteProfile.user_id.is_not(None)))
     await db_session.refresh(profile)
     assert profile.features, "the deferred rebuild should have populated the profile"
     assert profile.vector is not None
 
-    first = (await client.get(f"{api_prefix}/recommendations/for-you?limit=10", headers=headers)).json()
+    first = (
+        await client.get(f"{api_prefix}/recommendations/for-you?limit=10", headers=headers)
+    ).json()
     assert first["items"], "a profile with two strong ratings should produce a slate"
     picked = first["items"][0]["title"]["id"]
 
     await rate(next(t for t in titles if str(t.id) == picked), "not_interested")
 
-    second = (await client.get(f"{api_prefix}/recommendations/for-you?limit=10", headers=headers)).json()
+    second = (
+        await client.get(f"{api_prefix}/recommendations/for-you?limit=10", headers=headers)
+    ).json()
     shown = {row["title"]["id"] for row in second["items"]}
     assert picked not in shown, "the title just rejected must leave the feed"
-    assert second["slate_id"] != first["slate_id"], "the slate must be recomputed, not served from cache"
+    assert second["slate_id"] != first["slate_id"], (
+        "the slate must be recomputed, not served from cache"
+    )
 
 
 async def test_a_rating_is_recorded_even_if_the_rebuild_would_fail(
@@ -517,10 +542,7 @@ async def test_a_verification_link_works_once_even_when_opened_twice_at_once(
     monkeypatch.setattr(AsyncSession, "get", slow_get)
 
     first, second = await asyncio.gather(
-        *(
-            client.post(f"{api_prefix}/auth/verify-email", json={"token": token})
-            for _ in range(2)
-        )
+        *(client.post(f"{api_prefix}/auth/verify-email", json={"token": token}) for _ in range(2))
     )
     assert sorted([first.status_code, second.status_code]) == [200, 400]
 
@@ -547,9 +569,7 @@ async def test_search_leaves_out_titles_that_only_look_alike(
     headers = _auth(await _register(client, api_prefix))
 
     async def search(q: str) -> list[str]:
-        response = await client.get(
-            f"{api_prefix}/titles/search", params={"q": q}, headers=headers
-        )
+        response = await client.get(f"{api_prefix}/titles/search", params={"q": q}, headers=headers)
         assert response.status_code == 200
         return [t["name"] for t in response.json()]
 

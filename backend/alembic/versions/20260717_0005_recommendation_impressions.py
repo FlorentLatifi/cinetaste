@@ -62,7 +62,9 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.drop_index("ix_recommendation_impressions_created_at", table_name="recommendation_impressions")
+    op.drop_index(
+        "ix_recommendation_impressions_created_at", table_name="recommendation_impressions"
+    )
     op.drop_index("ix_recommendation_impressions_slate_id", table_name="recommendation_impressions")
     op.drop_index("ix_recommendation_impressions_title_id", table_name="recommendation_impressions")
     op.drop_index("ix_recommendation_impressions_user_id", table_name="recommendation_impressions")

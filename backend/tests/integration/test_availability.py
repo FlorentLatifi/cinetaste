@@ -66,7 +66,12 @@ async def test_a_guest_sees_where_a_slate_can_be_watched(
     assert "JustWatch" in body["attribution"], "their data has to be credited"
     assert set(body["items"]) == {str(t.id) for t in titles}, "an unknown id is simply not there"
     first = body["items"][str(titles[0].id)]
-    assert [s["name"] for s in first["stream"]] == ["Service 1", "Service 2", "Service 3", "Service 4"]
+    assert [s["name"] for s in first["stream"]] == [
+        "Service 1",
+        "Service 2",
+        "Service 3",
+        "Service 4",
+    ]
     assert first["stream"][0]["logo_url"].endswith("/1.jpg")
     assert [s["name"] for s in first["paid"]] == ["Store"]
     assert first["link"].startswith("https://")

@@ -36,7 +36,9 @@ class Reason:
     line: str = ""
 
 
-def strip_explain_memory(features: dict[str, Any] | None) -> tuple[dict[str, float], dict[str, Any]]:
+def strip_explain_memory(
+    features: dict[str, Any] | None,
+) -> tuple[dict[str, float], dict[str, Any]]:
     """Split scoring features from explain memory stored in the same JSON map."""
     if not features:
         return {}, {}
@@ -56,7 +58,24 @@ def strip_explain_memory(features: dict[str, Any] | None) -> tuple[dict[str, flo
 
 # Lowercase connectors that stay lowercase inside a name ("Ludwig van Beethoven").
 _NAME_PARTICLES = frozenset(
-    {"de", "del", "della", "di", "da", "van", "von", "der", "den", "la", "le", "bin", "al", "el", "du", "dos"}
+    {
+        "de",
+        "del",
+        "della",
+        "di",
+        "da",
+        "van",
+        "von",
+        "der",
+        "den",
+        "la",
+        "le",
+        "bin",
+        "al",
+        "el",
+        "du",
+        "dos",
+    }
 )
 # Surnames whose capitals cannot be derived from a rule. Only a fallback: real
 # casing comes from ``display_names`` stored at ingest.
@@ -368,26 +387,93 @@ _TONE_ECHOES_GENRE = {
 }
 
 _COUNTRY_ADJECTIVES = {
-    "US": "American", "GB": "British", "UK": "British", "CA": "Canadian", "AU": "Australian",
-    "NZ": "New Zealand", "IE": "Irish", "FR": "French", "DE": "German", "IT": "Italian",
-    "ES": "Spanish", "PT": "Portuguese", "NL": "Dutch", "BE": "Belgian", "SE": "Swedish",
-    "NO": "Norwegian", "DK": "Danish", "FI": "Finnish", "IS": "Icelandic", "PL": "Polish",
-    "CZ": "Czech", "AT": "Austrian", "CH": "Swiss", "GR": "Greek", "TR": "Turkish",
-    "RU": "Russian", "UA": "Ukrainian", "HU": "Hungarian", "RO": "Romanian",
-    "JP": "Japanese", "KR": "South Korean", "CN": "Chinese", "HK": "Hong Kong", "TW": "Taiwanese",
-    "TH": "Thai", "IN": "Indian", "ID": "Indonesian", "PH": "Filipino", "VN": "Vietnamese",
-    "IR": "Iranian", "IL": "Israeli", "EG": "Egyptian", "ZA": "South African", "NG": "Nigerian",
-    "MX": "Mexican", "BR": "Brazilian", "AR": "Argentine", "CL": "Chilean", "CO": "Colombian",
+    "US": "American",
+    "GB": "British",
+    "UK": "British",
+    "CA": "Canadian",
+    "AU": "Australian",
+    "NZ": "New Zealand",
+    "IE": "Irish",
+    "FR": "French",
+    "DE": "German",
+    "IT": "Italian",
+    "ES": "Spanish",
+    "PT": "Portuguese",
+    "NL": "Dutch",
+    "BE": "Belgian",
+    "SE": "Swedish",
+    "NO": "Norwegian",
+    "DK": "Danish",
+    "FI": "Finnish",
+    "IS": "Icelandic",
+    "PL": "Polish",
+    "CZ": "Czech",
+    "AT": "Austrian",
+    "CH": "Swiss",
+    "GR": "Greek",
+    "TR": "Turkish",
+    "RU": "Russian",
+    "UA": "Ukrainian",
+    "HU": "Hungarian",
+    "RO": "Romanian",
+    "JP": "Japanese",
+    "KR": "South Korean",
+    "CN": "Chinese",
+    "HK": "Hong Kong",
+    "TW": "Taiwanese",
+    "TH": "Thai",
+    "IN": "Indian",
+    "ID": "Indonesian",
+    "PH": "Filipino",
+    "VN": "Vietnamese",
+    "IR": "Iranian",
+    "IL": "Israeli",
+    "EG": "Egyptian",
+    "ZA": "South African",
+    "NG": "Nigerian",
+    "MX": "Mexican",
+    "BR": "Brazilian",
+    "AR": "Argentine",
+    "CL": "Chilean",
+    "CO": "Colombian",
 }
 
 _LANGUAGE_NAMES = {
-    "en": "English", "fr": "French", "de": "German", "it": "Italian", "es": "Spanish",
-    "pt": "Portuguese", "nl": "Dutch", "sv": "Swedish", "no": "Norwegian", "nb": "Norwegian",
-    "da": "Danish", "fi": "Finnish", "pl": "Polish", "cs": "Czech", "hu": "Hungarian",
-    "ro": "Romanian", "el": "Greek", "tr": "Turkish", "ru": "Russian", "uk": "Ukrainian",
-    "ja": "Japanese", "ko": "Korean", "zh": "Chinese", "cn": "Cantonese", "th": "Thai",
-    "hi": "Hindi", "ta": "Tamil", "te": "Telugu", "ml": "Malayalam", "bn": "Bengali",
-    "id": "Indonesian", "vi": "Vietnamese", "fa": "Persian", "he": "Hebrew", "ar": "Arabic",
+    "en": "English",
+    "fr": "French",
+    "de": "German",
+    "it": "Italian",
+    "es": "Spanish",
+    "pt": "Portuguese",
+    "nl": "Dutch",
+    "sv": "Swedish",
+    "no": "Norwegian",
+    "nb": "Norwegian",
+    "da": "Danish",
+    "fi": "Finnish",
+    "pl": "Polish",
+    "cs": "Czech",
+    "hu": "Hungarian",
+    "ro": "Romanian",
+    "el": "Greek",
+    "tr": "Turkish",
+    "ru": "Russian",
+    "uk": "Ukrainian",
+    "ja": "Japanese",
+    "ko": "Korean",
+    "zh": "Chinese",
+    "cn": "Cantonese",
+    "th": "Thai",
+    "hi": "Hindi",
+    "ta": "Tamil",
+    "te": "Telugu",
+    "ml": "Malayalam",
+    "bn": "Bengali",
+    "id": "Indonesian",
+    "vi": "Vietnamese",
+    "fa": "Persian",
+    "he": "Hebrew",
+    "ar": "Arabic",
 }
 
 
@@ -574,7 +660,9 @@ def match_anchors(
         # A shared genre alone is not a reason to name a specific favorite.
         if not any(overlap[k] for k in ("directors", "cast", "writers", "tones", "keywords")):
             continue
-        matches.append((_overlap_score(overlap) * (0.6 + 0.4 * min(weight / 1.55, 1.0)), anchor, overlap))
+        matches.append(
+            (_overlap_score(overlap) * (0.6 + 0.4 * min(weight / 1.55, 1.0)), anchor, overlap)
+        )
     matches.sort(key=lambda match: match[0], reverse=True)
     return matches
 
@@ -716,8 +804,7 @@ def build_reasons(
         scoring_features = {
             str(k): float(v)
             for k, v in user_features.items()
-            if not str(k).startswith("__")
-            and _is_number(v)
+            if not str(k).startswith("__") and _is_number(v)
         }
 
     title_features = _feature_snapshot(title_extra)
@@ -735,7 +822,10 @@ def build_reasons(
     used_codes: set[str] = set()
 
     def _add(reason: Reason) -> None:
-        if reason.code in used_codes and reason.code not in {"because_you_liked", "thematic_bridge"}:
+        if reason.code in used_codes and reason.code not in {
+            "because_you_liked",
+            "thematic_bridge",
+        }:
             return
         # Allow multiple because_you_liked only if messages differ substantially
         if any(r.message == reason.message for r in reasons):
@@ -787,7 +877,9 @@ def build_reasons(
                 text = f"Because {cite}: same director, {who}{tail}"
             elif style == 1:
                 tail = f", with {echo}" if echo else ""
-                text = f"{cite[0].upper()}{cite[1:]}, and this is from the same director, {who}{tail}"
+                text = (
+                    f"{cite[0].upper()}{cite[1:]}, and this is from the same director, {who}{tail}"
+                )
             else:
                 tail = f" ({echo})" if echo else ""
                 text = f"{who} again: {cite}{tail}"
@@ -870,8 +962,11 @@ def build_reasons(
     )
     tone_hits = [t for t in tone_hits if f"tone:{t}" not in said]
 
-    if tone_hits and genre_hits and len(reasons) < max_reasons and any(
-        _TONE_ECHOES_GENRE.get(t) not in set(genre_hits) for t in tone_hits
+    if (
+        tone_hits
+        and genre_hits
+        and len(reasons) < max_reasons
+        and any(_TONE_ECHOES_GENRE.get(t) not in set(genre_hits) for t in tone_hits)
     ):
         # Craft "Strong match on tense psychological thrillers..."
         # Drop tones that only restate the genre ("action-packed action films").
@@ -906,7 +1001,11 @@ def build_reasons(
             Reason(
                 code="taste_blend",
                 message=msg,
-                evidence={"tones": blend_tones[:3], "genres": genre_hits[:3], "keywords": kw_hits[:3]},
+                evidence={
+                    "tones": blend_tones[:3],
+                    "genres": genre_hits[:3],
+                    "keywords": kw_hits[:3],
+                },
                 line=subtitles.usual_taste(tone_bit, genre_bit),
             )
         )
@@ -915,13 +1014,15 @@ def build_reasons(
     style_tones = [
         t
         for t in tone_hits
-        if t in {"satirical", "dark", "comedic", "whimsical", "stylish", "tense"} and f"tone:{t}" not in said
+        if t in {"satirical", "dark", "comedic", "whimsical", "stylish", "tense"}
+        and f"tone:{t}" not in said
     ]
     if style_tones and len(reasons) < max_reasons:
         liked_style = [
             str(a.get("name"))
             for a in anchors
-            if set(a.get("tones") or []) & set(style_tones) and float(a.get("weight") or 0) >= _ANCHOR_MIN_WEIGHT
+            if set(a.get("tones") or []) & set(style_tones)
+            and float(a.get("weight") or 0) >= _ANCHOR_MIN_WEIGHT
         ][:2]
         tone_desc = _tone_phrase(style_tones[:2])
         if liked_style:
@@ -960,7 +1061,11 @@ def build_reasons(
             ][:2]
             liked = [str(a.get("name")) for a in liked_anchors]
             if liked:
-                tail = "you rated highly" if _rating_verb(liked_anchors, liked) == "rated" else "you liked"
+                tail = (
+                    "you rated highly"
+                    if _rating_verb(liked_anchors, liked) == "rated"
+                    else "you liked"
+                )
                 _add(
                     Reason(
                         code="same_director",
@@ -1019,7 +1124,11 @@ def build_reasons(
             shared_themes = [
                 k
                 for k in kw_hits[:4]
-                if any(k in (a.get("keywords") or []) for a in anchors if str(a.get("name")) in theme_titles)
+                if any(
+                    k in (a.get("keywords") or [])
+                    for a in anchors
+                    if str(a.get("name")) in theme_titles
+                )
             ][:3]
             _add(
                 Reason(
@@ -1053,7 +1162,8 @@ def build_reasons(
         return [
             a
             for a in anchors
-            if value in (a.get(field_name) or []) and float(a.get("weight") or 0) >= _ANCHOR_MIN_WEIGHT
+            if value in (a.get(field_name) or [])
+            and float(a.get("weight") or 0) >= _ANCHOR_MIN_WEIGHT
         ]
 
     languages = [c for c in _hits("lang:") if c.lower() != "en" and c.lower() in _LANGUAGE_NAMES]

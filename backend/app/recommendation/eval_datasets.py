@@ -49,6 +49,7 @@ def stamp_catalog_percentiles(catalog: list[EvalTitle]) -> list[EvalTitle]:
         }
     return catalog
 
+
 # --------------------------------------------------------------------- synthetic
 
 _CLUSTERS = [
@@ -113,7 +114,9 @@ def build_synthetic_dataset(
         loved, also_liked = rng.sample(range(len(_CLUSTERS)), 2)
         disliked = rng.choice([c for c in range(len(_CLUSTERS)) if c not in {loved, also_liked}])
 
-        positives = rng.sample(by_cluster[loved], min(len(by_cluster[loved]), ratings_per_user // 2))
+        positives = rng.sample(
+            by_cluster[loved], min(len(by_cluster[loved]), ratings_per_user // 2)
+        )
         positives += rng.sample(
             by_cluster[also_liked], min(len(by_cluster[also_liked]), ratings_per_user // 4)
         )
@@ -126,12 +129,23 @@ def build_synthetic_dataset(
         events: list[tuple[UUID, str, float, datetime]] = []
         for offset, title in enumerate(positives[held_out:]):
             event = "rate_4" if rng.random() < 0.6 else "rate_3"
-            events.append((title.id, event, 1.55 if event == "rate_4" else 1.0, T0 + timedelta(minutes=offset)))
+            events.append(
+                (
+                    title.id,
+                    event,
+                    1.55 if event == "rate_4" else 1.0,
+                    T0 + timedelta(minutes=offset),
+                )
+            )
         for offset, title in enumerate(negatives, start=len(events)):
             events.append((title.id, "rate_1", -0.90, T0 + timedelta(minutes=offset)))
 
         if events and test:
-            users.append(EvalUser(user_id=f"synthetic-{user_index}", train_events=events, test_positive_ids=test))
+            users.append(
+                EvalUser(
+                    user_id=f"synthetic-{user_index}", train_events=events, test_positive_ids=test
+                )
+            )
 
     return Dataset(name="synthetic", titles=stamp_catalog_percentiles(titles), users=users)
 

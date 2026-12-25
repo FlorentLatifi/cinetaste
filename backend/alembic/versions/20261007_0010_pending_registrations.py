@@ -52,9 +52,7 @@ def upgrade() -> None:
         ["token_hash"],
         unique=True,
     )
-    op.create_index(
-        "ix_pending_registrations_expires_at", "pending_registrations", ["expires_at"]
-    )
+    op.create_index("ix_pending_registrations_expires_at", "pending_registrations", ["expires_at"])
 
 
 def downgrade() -> None:

@@ -63,7 +63,9 @@ def test_production_rejects_localhost_cors() -> None:
 
 def test_app_env_aliases_are_normalized() -> None:
     assert Settings(**_base(app_env="prod")).app_env == "production"
-    local = Settings(**{**_base(), "app_env": "development", "cors_origins": "http://localhost:5173"})
+    local = Settings(
+        **{**_base(), "app_env": "development", "cors_origins": "http://localhost:5173"}
+    )
     assert local.app_env == "local"
     assert local.is_dev_like
 

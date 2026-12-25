@@ -189,9 +189,7 @@ class ResendVerificationResponse(StrictModel):
     there is no mail server to click a link from.
     """
 
-    message: str = (
-        "If this address still needs confirming, a verification link has been sent."
-    )
+    message: str = "If this address still needs confirming, a verification link has been sent."
     dev_verification_token: str | None = None
 
 

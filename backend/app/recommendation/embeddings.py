@@ -218,11 +218,7 @@ def _stable_index(key: str, dim: int = EMBEDDING_DIM) -> int:
 
 def _add(vec: list[float], key: str, weight: float = 1.0) -> None:
     idx = _stable_index(key)
-    sign = (
-        1.0
-        if (int.from_bytes(hashlib.md5(key.encode()).digest()[:1], "big") % 2 == 0)
-        else -1.0
-    )
+    sign = 1.0 if (int.from_bytes(hashlib.md5(key.encode()).digest()[:1], "big") % 2 == 0) else -1.0
     vec[idx] += weight * sign
 
 
@@ -313,9 +309,7 @@ def filter_keywords(keywords: Iterable[str], *, limit: int = 20) -> list[str]:
     return cleaned
 
 
-def tones_from_keywords(
-    keywords: Iterable[str], *, genres: Iterable[str]
-) -> dict[str, float]:
+def tones_from_keywords(keywords: Iterable[str], *, genres: Iterable[str]) -> dict[str, float]:
     """Map keywords → tone tags with weights (max per tone kept).
 
     ``genres`` only decides the war tone (see ``_WAR_GENRES``).

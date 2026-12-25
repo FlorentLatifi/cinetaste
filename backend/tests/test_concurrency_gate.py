@@ -14,7 +14,9 @@ from app.core.concurrency import (
 )
 
 
-async def _hold(gate: ConcurrencyGate, release: asyncio.Event, entered: asyncio.Event | None = None):
+async def _hold(
+    gate: ConcurrencyGate, release: asyncio.Event, entered: asyncio.Event | None = None
+):
     async with gate.slot():
         if entered is not None:
             entered.set()
@@ -56,9 +58,7 @@ async def test_a_burst_over_the_limit_waits_instead_of_failing() -> None:
 
 
 async def test_saturated_gate_refuses_with_503_and_retry_after() -> None:
-    gate = ConcurrencyGate(
-        1, max_wait_seconds=0.05, retry_after_seconds=3, busy_code="guest_busy"
-    )
+    gate = ConcurrencyGate(1, max_wait_seconds=0.05, retry_after_seconds=3, busy_code="guest_busy")
     release, entered = asyncio.Event(), asyncio.Event()
     holder = asyncio.create_task(_hold(gate, release, entered))
     await entered.wait()
@@ -135,7 +135,9 @@ async def test_timed_out_waiters_do_not_leak_capacity() -> None:
 
     # All capacity is back: two slots can be held together again.
     release2 = asyncio.Event()
-    again = [asyncio.create_task(_hold(gate, release2, e)) for e in (asyncio.Event(), asyncio.Event())]
+    again = [
+        asyncio.create_task(_hold(gate, release2, e)) for e in (asyncio.Event(), asyncio.Event())
+    ]
     await asyncio.sleep(0.02)
     assert gate.waiting == 0
     release2.set()

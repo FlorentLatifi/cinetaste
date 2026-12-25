@@ -57,9 +57,9 @@ class ConcurrencyGate:
         self._waiting = 0
         # A semaphore binds to the event loop it first has to wait on. Production has
         # one loop, but tests create several, so keep one semaphore per loop.
-        self._semaphores: weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Semaphore] = (
-            weakref.WeakKeyDictionary()
-        )
+        self._semaphores: weakref.WeakKeyDictionary[
+            asyncio.AbstractEventLoop, asyncio.Semaphore
+        ] = weakref.WeakKeyDictionary()
 
     def _semaphore(self) -> asyncio.Semaphore:
         loop = asyncio.get_running_loop()

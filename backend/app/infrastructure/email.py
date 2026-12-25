@@ -50,7 +50,9 @@ class LogEmailSender:
 class BrevoEmailSender:
     API_URL = "https://api.brevo.com/v3/smtp/email"
 
-    def __init__(self, settings: Settings, transport: httpx.AsyncBaseTransport | None = None) -> None:
+    def __init__(
+        self, settings: Settings, transport: httpx.AsyncBaseTransport | None = None
+    ) -> None:
         self._settings = settings
         self._transport = transport
 
@@ -70,7 +72,9 @@ class BrevoEmailSender:
             if response.status_code >= 300:
                 # Brevo's error body names the problem (unverified sender, bad
                 # key) and never echoes the key back.
-                raise EmailDeliveryError(f"status={response.status_code} body={response.text[:200]}")
+                raise EmailDeliveryError(
+                    f"status={response.status_code} body={response.text[:200]}"
+                )
         except Exception as exc:
             logger.error("email_send_failed provider=brevo reason=%s", _reason(exc))
             raise

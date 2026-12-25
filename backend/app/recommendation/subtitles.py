@@ -157,7 +157,9 @@ def by_director(director: str, films: Sequence[str]) -> str:
 
 
 def with_actor(actor: str, films: Sequence[str]) -> str:
-    return _lines(f"with {actor}, from {_and(films)}" if films else f"with {actor}, who you tend to like")
+    return _lines(
+        f"with {actor}, from {_and(films)}" if films else f"with {actor}, who you tend to like"
+    )
 
 
 def theme(themes: Sequence[str], films: Sequence[str]) -> str:
