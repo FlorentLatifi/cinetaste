@@ -43,7 +43,7 @@ yellow as its only accent, and for the reason to be the part people remember.
   film is missing from the picture. The words are still right.
 
 ### Status
-Built, active once deployed. It replaces the black bar of
+Live since 2026-12-25 ([#115](https://github.com/FlorentLatifi/cinetaste/pull/115)). It replaces the black bar of
 [2026-12-24](#2026-12-24--the-reason-is-the-films-subtitle-and-the-front-page-is-the-films);
 the rest of that entry stands.
 
