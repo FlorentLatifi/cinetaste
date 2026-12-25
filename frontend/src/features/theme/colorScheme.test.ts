@@ -29,7 +29,7 @@ function themeInTheApp(browser: Browser): string {
 }
 
 function themeAtFirstPaint(browser: Browser): string | undefined {
-  const script = /<script>([\s\S]*?)<\/script>/.exec(indexHtml)?.[1];
+  const script = indexHtml.split("<script>")[1]?.split("</script>")[0];
   if (!script) throw new Error("index.html has no inline script");
   const attributes = new Map<string, string>();
   const documentElement = {
