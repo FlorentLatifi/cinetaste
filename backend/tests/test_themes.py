@@ -130,6 +130,7 @@ def test_some_labels_are_never_said(keyword: str) -> None:
         ("witch", "witches"),
         ("central intelligence agency (cia)", "the CIA"),
         ("gay theme", "being gay"),
+        ("black lgbt", "Black LGBTQ lives"),
         ("world war ii", "World War II"),
         ("dystopia", "dystopia"),
     ],

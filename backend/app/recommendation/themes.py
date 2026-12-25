@@ -199,6 +199,7 @@ _WORDS = {
     "alien life-form": "aliens",
     "american civil war": "the American Civil War",
     "anti-capitalist": "capitalism",
+    "black lgbt": "Black LGBTQ lives",
     "brother brother relationship": "brothers",
     "brother sister relationship": "a brother and sister",
     "caregiver patient relationship": "caring for someone",
@@ -342,7 +343,7 @@ _PLURALS = {
 _ONE_THING = tuple(
     frozenset(group)
     for group in (
-        ("lgbt", "gay theme", "male homosexuality", "homosexuality", "lesbian", "gay",
+        ("lgbt", "black lgbt", "gay theme", "male homosexuality", "homosexuality", "lesbian", "gay",
          "lesbian relationship", "gay relationship", "lgbt teen", "boys' love", "girls' love",
          "coming out"),
         ("neo-noir", "film noir", "french noir", "nordic noir"),
