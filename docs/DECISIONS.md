@@ -4,6 +4,36 @@ Lightweight ADR-style log. Newest first.
 
 ---
 
+## 2026-12-25 — A reason names the rarest theme, in plain words, with its film
+
+**Decision:** of the themes two films share, a reason names the one the fewest titles in
+the catalog have, and always the loved film that brought it. The order is a person, a
+theme, a place, then a mood, a language and last a genre.
+**Why:** the themes came in the order TMDb sent them, so *Fury* was "like *Schindler's
+List*. Same theme: hero", and the same film could be "gay theme" and "LGBT" at once. Some
+named no film ("A theme you tend to like: Paris, France"), because a loved film kept only
+its first eight keywords. It now keeps them all, for the words only: ranking still
+compares the first eight. Old profiles get the rest at their next rating.
+**The rules** (`recommendation/themes.py`), each one a list made from the catalog's own keywords:
+- a label that fits any film ("hero", "fight", "hotel") is not said, nor one that gives
+  the ending away or names a violent act nobody would take as an invitation;
+- two labels for one thing are said once ("neo-noir" and "film noir");
+- a raw label becomes words ("neighbor neighbor relationship" is "neighbors"). A
+  sensitive theme describes the film, never the person;
+- a place is where a film is set: "Set in Paris, like Amélie." When both films were made
+  in that country and nowhere else, and not in English, it is "Korean cinema, like
+  Parasite.".
+**Rarity** is a count per keyword, read once an hour and kept in memory
+(`theme_cache.py`), like the franchise order. No new column, no change to ingest.
+**What it changed** (400 cards, 40 guests who loved one film each, the local catalog):
+themes without a film 21 to 0, places said as themes to 0, and cards with only a genre, a
+mood or a language 29% to 24%. The rest of that group shares nothing better with the film.
+Order and scores are the same on 1,600 cards.
+**Rejected:** reasons from the decade, dropped on 2026-12-23 because they are true of
+most films; and choosing films by rare themes, which would change the ranking.
+
+---
+
 ## 2026-12-25 — The API says which loved films a reason names
 
 **Decision:** each pick carries `cited`, the loved films its `subtitle` names: id, name

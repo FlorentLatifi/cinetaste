@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import math
 from collections import Counter
-from collections.abc import Callable, Collection, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 from uuid import UUID
@@ -1063,6 +1063,7 @@ def rank_titles(
     max_tv: int | None = None,
     taste_mix: TasteMix | None = None,
     held_back: Collection[UUID] = (),
+    theme_counts: Mapping[str, int] | None = None,
     with_reasons: bool = True,
 ) -> list[RankedItem]:
     """Rank candidate titles for one user.
@@ -1085,6 +1086,9 @@ def rank_titles(
     Titles in ``held_back`` (sequels whose earlier film is still to watch, see
     ``franchises.waiting_sequels``) only fill a slate nothing else can; so do
     children's films for someone who has never liked one. Steps 2–5 are ``select_slate``.
+
+    ``theme_counts`` (how many titles have each keyword) only picks the theme a
+    reason names; the order and the scores are the same without it.
     """
     if slate_size <= 0:
         return []
@@ -1111,6 +1115,7 @@ def rank_titles(
         max_tv=max_tv,
         taste_mix=taste_mix,
         held_back=held_back,
+        theme_counts=theme_counts,
         with_reasons=with_reasons,
     )
 
@@ -1131,6 +1136,7 @@ def select_slate(
     max_tv: int | None = None,
     taste_mix: TasteMix | None = None,
     held_back: Collection[UUID] = (),
+    theme_counts: Mapping[str, int] | None = None,
     with_reasons: bool = True,
 ) -> list[RankedItem]:
     """Steps 2–5 of ``rank_titles`` over already-scored candidates.
@@ -1293,6 +1299,7 @@ def select_slate(
             reasons = build_reasons(
                 overused_keywords=overused,
                 mood_uses=cited_moods,
+                theme_counts=theme_counts,
                 user_features=scoring_features,
                 explain_memory=memory,
                 title_name=title_name,
