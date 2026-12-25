@@ -80,9 +80,45 @@ const SERVICES: Record<string, string> = {
   "Disney Plus": "Disney+",
   "Apple TV Plus": "Apple TV+",
   "Paramount Plus": "Paramount+",
+  "MGM Plus": "MGM+",
 };
 
-/** A service the way people say it: "Prime Video" for "Amazon Prime Video". */
+/** A service, or a plan of it, the way people say it: "Prime Video" for "Amazon Prime Video". */
 export function serviceName(name: string): string {
-  return SERVICES[name] ?? name;
+  const listed = Object.keys(SERVICES).find((s) => name === s || name.startsWith(`${s} `));
+  return listed ? SERVICES[listed] + name.slice(listed.length) : name;
+}
+
+/** "Netflix Standard with Ads" is Netflix for less, not another place to look. */
+const CHEAPER_PLAN = /(?: Basic| Standard| Free)? with Ads$| Essential$/i;
+
+/** "MUBI Amazon Channel": a service bought and opened inside another one. */
+const ADD_ON = /\b(?:Amazon|Apple TV|Roku)\b.* channel$/i;
+
+/**
+ * Every service once, whichever of its plans has the film: next to "ITVX",
+ * "ITVX Premium" is no second place to look, nor "MUBI Amazon Channel" next to
+ * "MUBI". The other add-ons come last: far fewer people have them, and their
+ * names are the long ones.
+ */
+export function distinctServices<T extends { name: string }>(options: readonly T[]): T[] {
+  const named = options.map((option) => ({
+    ...option,
+    name: serviceName(option.name.trim().replace(CHEAPER_PLAN, "")),
+  }));
+  const isAddOn = ({ name }: T) => ADD_ON.test(name);
+  const inOrder = [...named.filter((o) => !isAddOn(o)), ...named.filter(isAddOn)];
+  return inOrder.filter(
+    ({ name }, i) =>
+      !inOrder.some((o, j) => (o.name === name ? j < i : name.startsWith(`${o.name} `))),
+  );
+}
+
+/** The longest pair that still reads as one short line next to a film. */
+const ROOM_FOR_TWO = 28;
+
+/** "Netflix and MUBI", or "Prime Video and 1 more" when the second name is a long one. */
+export function serviceList(names: readonly string[]): string {
+  const list = filmList(names, 2);
+  return names.length === 2 && list.length > ROOM_FOR_TWO ? `${names[0]} and 1 more` : list;
 }

@@ -6,6 +6,7 @@ import type { Title } from "../api/titles";
 import { CatalogSkeleton } from "../components/CatalogSkeleton";
 import { ExternalSearchResults } from "../components/ExternalSearchResults";
 import { FilmTile } from "../components/FilmTile";
+import { Headline } from "../components/Headline";
 import { LoadFailed } from "../components/LoadFailed";
 import { PageTitle } from "../components/PageTitle";
 import { useAuth } from "../features/auth/AuthContext";
@@ -68,31 +69,34 @@ export function SearchPage() {
   }
 
   return (
-    <section className="browse" aria-labelledby="search-heading">
+    <section className="browse wrap" aria-labelledby="search-heading">
       <PageTitle>{asked ? `Search: ${asked}` : "Search"}</PageTitle>
-      <h1 id="search-heading">Search</h1>
-
-      <form className="search" onSubmit={onSubmit} role="search">
-        <label className="sr-only" htmlFor="search-field">
-          Film or series
-        </label>
-        <input
-          ref={inputRef}
-          id="search-field"
-          type="search"
-          name="q"
-          placeholder="Film or series"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          autoComplete="off"
-          enterKeyHint="search"
-          aria-describedby={tooShort ? hintId : undefined}
-          aria-invalid={tooShort || undefined}
-        />
-        <button className="btn primary" type="submit" disabled={loading}>
-          Search
-        </button>
-      </form>
+      <div className="search-head">
+        <h1 id="search-heading">
+          <Headline>Search</Headline>
+        </h1>
+        <form className="search" onSubmit={onSubmit} role="search">
+          <label className="sr-only" htmlFor="search-field">
+            Film or series
+          </label>
+          <input
+            ref={inputRef}
+            id="search-field"
+            type="search"
+            name="q"
+            placeholder="Film or series"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            autoComplete="off"
+            enterKeyHint="search"
+            aria-describedby={tooShort ? hintId : undefined}
+            aria-invalid={tooShort || undefined}
+          />
+          <button className="btn primary" type="submit" disabled={loading}>
+            Search
+          </button>
+        </form>
+      </div>
 
       {tooShort && (
         <p id={hintId} className="form-error" role="alert">

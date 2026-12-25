@@ -133,12 +133,16 @@ export function clearGuestDraft(): void {
   }
 }
 
-/** Names of the films the guest liked, in the order they were chosen. */
-export function likedFilmNames(draft: GuestDraft = loadGuestDraft()): string[] {
+/** The films the guest liked, in the order they were chosen. */
+export function likedFilms(draft: GuestDraft = loadGuestDraft()): FilmLabel[] {
   return draft.reactions
     .filter((r) => r.action === "rate_4" || r.action === "rate_3" || r.action === "rate_2")
-    .map((r) => draft.films[r.title_id]?.name)
-    .filter((name): name is string => Boolean(name));
+    .map((r) => draft.films[r.title_id])
+    .filter((film): film is FilmLabel => Boolean(film?.name));
+}
+
+export function likedFilmNames(draft: GuestDraft = loadGuestDraft()): string[] {
+  return likedFilms(draft).map((film) => film.name);
 }
 
 export function hasGuestDraft(draft: GuestDraft = loadGuestDraft()): boolean {

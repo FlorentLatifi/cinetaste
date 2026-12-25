@@ -96,9 +96,9 @@ the guest rows of section 3 on 2026-12-24.
 
 | Step | Expect | Live site, 2026-12-24 |
 |------|--------|------------------------|
-| Open `/` in a private window | A still with "What are we watching tonight?" and films to tap, at once (no spinner even if the API sleeps) | Pass. Films visible after 0.8–1.7 s with the API awake; not repeated with it asleep |
-| Tap 3 films → *Show my picks* | One pick at a time: still, reason and buttons visible without scrolling; *Want to watch* counts "1 saved" | Pass. 20 picks about 0.9 s after the tap; reason and all three buttons on the first screen; "1 saved" and *Undo* work |
-| Look at a pick | It says which service has the film in your country, or asks for the country; Kosovo and Albania are in the list | Pass, with a gap. Germany names services, and a browser that could be in Kosovo or Serbia is asked. Choosing Kosovo says "Not on any service in Kosovo" for nearly every film (see below) |
+| Open `/` in a private window | A still with "What are we watching tonight?" and films to tap, at once (no spinner even if the API sleeps) | Pass. Films visible after 0.8–1.7 s with the API awake; not repeated with it asleep<br>**2026-12-25, new look:** pass, after 1.3–1.9 s |
+| Tap 3 films → *Show my picks* | One pick at a time: still, reason and buttons visible without scrolling; *Want to watch* counts "1 saved" | Pass. 20 picks about 0.9 s after the tap; reason and all three buttons on the first screen; "1 saved" and *Undo* work<br>**2026-12-25, new look:** pass. 20 picks 1.7–3.1 s after the tap, the first beside the film it comes from; *Undo* returns to the tenth |
+| Look at a pick | It says which service has the film in your country, or asks for the country; Kosovo and Albania are in the list | Pass, with a gap. Germany names services, and a browser that could be in Kosovo or Serbia is asked. Choosing Kosovo says "Not on any service in Kosovo" for nearly every film (see below)<br>**2026-12-25, new look:** pass. Germany names services, a browser that could be in Kosovo is asked, and Kosovo says "No reliable list for Kosovo" |
 | *Create a free account* | "Check your inbox" (with verification on); the link asks for the password and continues to rating films, with the three answers carried over | Pass, on a real phone by the owner: the mail reached the inbox, the link asked for the password and the three answers were still there |
 | Rate six films | *Tonight*: picks to go through, at most 3 "little known" and none of them a famous film; no more than 2 by one director (S2) or 1 from one franchise in 20. Measured offline in [EVALUATION.md](EVALUATION.md#before-and-after-director-and-franchise-caps-catalog-percentile-gems) | Pass, with a wrong reason. 20 picks, at most 2 by one director and 1 from a franchise, 2 "little known", the same after a reload. *Boyz n the Hood* is called "A war story" (see below) |
 | Open a pick | The film's page keeps the reason and shows *Want to watch / Seen it / Not for me*; after saving, a reload still says it is on your watchlist | Pass |
@@ -106,8 +106,8 @@ the guest rows of section 3 on 2026-12-24.
 | Sign out | Back to the front page | Pass |
 | Forgot password | Mail arrives; reset works; old sessions are signed out | Pass. Owner, on a phone: mail arrived, the old password was refused and the new one worked; a session open in another browser was signed out |
 | *You* → Delete | The front page confirms the deletion; signing in again fails | Open: the owner deletes the test account later |
-| Unknown URL | Real 404 page | Pass |
-| Share the site link in a chat | Preview card with the CineTaste image | Partly. The preview tags and the image (200, `image/jpeg`) are live; no real chat tried |
+| Unknown URL | Real 404 page | Pass<br>**2026-12-25, new look:** pass; `/privacy`, `/terms`, `/login` and `/register` open too |
+| Share the site link in a chat | Preview card with the CineTaste image | Partly. The preview tags and the image (200, `image/jpeg`) are live; no real chat tried<br>**2026-12-25, new look:** the new image is served; still no real chat tried |
 
 **How the live column was filled:** on 2026-12-24, after
 [#95](https://github.com/FlorentLatifi/cinetaste/pull/95) went live, by a script
@@ -115,6 +115,12 @@ in Chromium at phone size (390 x 664), light and dark. No real phone was used
 for those. The account rows were done later that day on the live site: sign-up,
 confirmation and the new password by the owner on a phone, the rest in a browser
 at phone size (375 x 812).
+
+The 2026-12-25 entries were filled the same way after [#115](https://github.com/FlorentLatifi/cinetaste/pull/115) went live: Chromium
+at 390 x 664 and 1280 x 800, Firefox at 1280 x 800 and WebKit as an iPhone 15,
+dark and light, as a guest. Nothing in the browser consoles but the expected 401
+for a visitor who isn't signed in. The account rows were not repeated live; they
+pass in the automated tests.
 
 **Wrong "war" reasons:** a keyword such as "drug war" or "gang war" counts as the
 war mood, so crime films are explained as "A war story" (*Scarface*, *Boyz n the

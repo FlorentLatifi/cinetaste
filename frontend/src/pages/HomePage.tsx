@@ -7,6 +7,7 @@ import { PickCarousel } from "../components/PickCarousel";
 import { WaitingFrame } from "../components/WaitingFrame";
 import { WatchRegion } from "../components/WatchRegion";
 import { useForYouQueue } from "../features/for-you/useForYouQueue";
+import { useLovedFilms } from "../features/for-you/useLovedFilms";
 import { useAvailability } from "../features/watch/useAvailability";
 
 export function HomePage() {
@@ -23,7 +24,10 @@ export function HomePage() {
     undoLast,
     dismissToast,
     reload,
+    round,
   } = useForYouQueue();
+
+  const { films: loved } = useLovedFilms({ enabled: !needsOnboarding, round });
 
   // A ref, not state: the shortcut listener must see the card in view at the
   // moment of the keypress, not as of the last render.
@@ -92,7 +96,8 @@ export function HomePage() {
   if (loading) {
     return (
       <WaitingFrame
-        title={welcome?.fromOnboarding ? "Finding your first picks" : "Finding tonight's picks"}
+        title={welcome?.fromOnboarding ? "Finding your first picks" : "Finding tonight\u2019s picks"}
+        loved={loved.slice(0, 3)}
       >
         Finding something for tonight.
       </WaitingFrame>
@@ -100,19 +105,19 @@ export function HomePage() {
   }
 
   return (
-    <section className="tonight" aria-labelledby="tonight-heading">
-      <header className="tonight-head">
+    <section className="tonight cinema" aria-labelledby="tonight-heading">
+      <header className="tonight-head wrap">
         <h1 id="tonight-heading">Picks for tonight</h1>
         <p role={welcome?.fromOnboarding ? "status" : undefined}>
           {welcome?.fromOnboarding
             ? `From the ${welcome.ratingsCount ?? ""} films you rated.`.replace("  ", " ")
-            : "From everything you've rated so far."}{" "}
+            : "From everything you\u2019ve rated so far."}{" "}
           <Link to="/account">See your taste</Link>
         </p>
       </header>
 
       {error && items.length === 0 && (
-        <LoadFailed what="tonight's picks" message={error} onRetry={reload}>
+        <LoadFailed what={"tonight\u2019s picks"} message={error} onRetry={reload}>
           <Link className="btn" to="/watchlist">
             Open your watchlist
           </Link>
@@ -145,6 +150,7 @@ export function HomePage() {
           <PickCarousel
             items={items}
             label="Your picks"
+            loved={loved}
             linkToDetail
             leavingIds={leaving}
             onActiveChange={onActiveChange}
@@ -162,7 +168,7 @@ export function HomePage() {
               />
             )}
           />
-          <div className="tonight-foot">
+          <div className="tonight-foot wrap">
             <p className="keys-hint">
               <span className="sr-only">Keyboard shortcuts: </span>
               <kbd>←</kbd> <kbd>→</kbd> browse, <kbd>W</kbd> want to watch, <kbd>S</kbd> seen it,{" "}

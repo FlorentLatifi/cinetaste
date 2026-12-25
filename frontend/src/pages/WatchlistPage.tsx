@@ -4,9 +4,10 @@ import { ApiError } from "../api/client";
 import * as titlesApi from "../api/titles";
 import type { Title } from "../api/titles";
 import { CatalogSkeleton } from "../components/CatalogSkeleton";
-import { Poster } from "../components/FilmTile";
+import { Headline } from "../components/Headline";
 import { LoadFailed } from "../components/LoadFailed";
 import { PageTitle } from "../components/PageTitle";
+import { Still } from "../components/Still";
 import { WatchLine } from "../components/WatchLine";
 import { WatchRegion } from "../components/WatchRegion";
 import { useAuth } from "../features/auth/AuthContext";
@@ -48,9 +49,14 @@ export function WatchlistPage() {
   }, [accessToken, reloadKey]);
 
   return (
-    <section className="browse" aria-labelledby="watchlist-heading">
+    <section className="browse wrap" aria-labelledby="watchlist-heading">
       <PageTitle>Watchlist</PageTitle>
-      <h1 id="watchlist-heading">Watchlist</h1>
+      <header className="browse-head">
+        <h1 id="watchlist-heading">
+          <Headline>Watchlist</Headline>
+        </h1>
+        {items && items.length > 0 && <WatchRegion region={region} onChange={setRegion} />}
+      </header>
       {error && (
         <LoadFailed
           what="your watchlist"
@@ -58,7 +64,7 @@ export function WatchlistPage() {
           onRetry={() => setReloadKey((n) => n + 1)}
         />
       )}
-      {!items && !error && <CatalogSkeleton count={6} label="Loading your watchlist" />}
+      {!items && !error && <CatalogSkeleton shape="still" count={7} label="Loading your watchlist" />}
       {items?.length === 0 && (
         <div className="empty" role="status">
           <h2>Nothing saved yet</h2>
@@ -69,23 +75,30 @@ export function WatchlistPage() {
         </div>
       )}
       {items && items.length > 0 && (
-        <>
-          <ul className="saved" aria-label="Watchlist">
-            {items.map((title) => (
-              <li key={title.id}>
+        <ul className="saved" aria-label="Watchlist">
+          {items.map((title, i) => (
+            <li key={title.id}>
+              <div className="saved-frame">
+                <Still
+                  title={title}
+                  sizes={
+                    i === 0
+                      ? "(min-width: 64rem) 64vw, (min-width: 48rem) 48vw, 144px"
+                      : "(min-width: 64rem) 32vw, (min-width: 48rem) 48vw, 144px"
+                  }
+                  priority={i === 0}
+                />
+              </div>
+              <h2 className="saved-name">
                 <Link to={`/titles/${title.id}`} state={{ title }} className="saved-link">
-                  <Poster title={title} sizes="96px" />
-                  <span className="saved-text">
-                    <strong className="saved-name">{title.name}</strong>
-                    <span className="saved-facts">{describeTitle(title)}</span>
-                  </span>
+                  <Headline>{title.name}</Headline>
                 </Link>
-                <WatchLine region={region} availability={availability[title.id]} />
-              </li>
-            ))}
-          </ul>
-          <WatchRegion region={region} onChange={setRegion} />
-        </>
+              </h2>
+              <p className="saved-facts">{describeTitle(title)}</p>
+              <WatchLine region={region} availability={availability[title.id]} />
+            </li>
+          ))}
+        </ul>
       )}
     </section>
   );

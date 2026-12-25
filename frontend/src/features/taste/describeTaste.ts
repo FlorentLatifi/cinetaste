@@ -52,19 +52,50 @@ const GROUPS: readonly Group[] = [
   { prefix: "media:", label: "Format", value: (raw) => (raw === "tv" ? "series" : "films") },
 ];
 
+/** What one group has to say, by name, with how much each name counts. */
+function named(features: readonly TasteFeature[], { prefix, value }: Group): Map<string, number> {
+  const names = new Map<string, number>();
+  for (const feature of features) {
+    if (!feature.key.startsWith(prefix)) continue;
+    const name = value(feature.key.slice(prefix.length), feature);
+    // Two keys can mean the same to a person; the stronger one speaks for both.
+    if (name) names.set(name, Math.max(names.get(name) ?? 0, Math.abs(feature.weight) || 0));
+  }
+  return names;
+}
+
 /** One row per kind of signal, strongest first inside each. Unknown keys are left out. */
 export function describeTaste(features: readonly TasteFeature[]): TasteRow[] {
-  return GROUPS.map(({ prefix, label, value }) => ({
-    label,
-    values: [
-      ...new Set(
-        features
-          .filter((f) => f.key.startsWith(prefix))
-          .map((f) => value(f.key.slice(prefix.length), f))
-          .filter(Boolean),
-      ),
-    ],
+  return GROUPS.map((group) => ({
+    label: group.label,
+    values: [...named(features, group).keys()],
   })).filter((row) => row.values.length > 0);
+}
+
+/** One name in the chart. `share` is its strength next to the strongest of all, 0 to 1. */
+export type TasteMark = { name: string; share: number };
+export type TasteBand = { label: string; likes: TasteMark[]; dislikes: TasteMark[] };
+
+/**
+ * The same groups as bars around one line: what counts for a film on one side,
+ * what counts against it on the other. Both sides are measured against the one
+ * strongest signal, so two bars of the same length always weigh the same.
+ */
+export function chartTaste(
+  likes: readonly TasteFeature[],
+  dislikes: readonly TasteFeature[],
+): TasteBand[] {
+  const strengths = [...likes, ...dislikes].map((f) => Math.abs(f.weight) || 0);
+  const strongest = Math.max(0, ...strengths);
+  const marks = (features: readonly TasteFeature[], group: Group): TasteMark[] =>
+    [...named(features, group)]
+      .map(([name, weight]) => ({ name, share: strongest > 0 ? weight / strongest : 0 }))
+      .sort((a, b) => b.share - a.share);
+  return GROUPS.map((group) => ({
+    label: group.label,
+    likes: marks(likes, group),
+    dislikes: marks(dislikes, group),
+  })).filter((band) => band.likes.length > 0 || band.dislikes.length > 0);
 }
 
 type Described = {

@@ -21,7 +21,9 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#181715" />
+    <!-- Dark until the script below says otherwise: no white flash before the first paint. -->
+    <meta name="color-scheme" content="dark light" />
     <meta property="og:site_name" content="CineTaste" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="What are we watching tonight?" />
@@ -34,7 +36,7 @@
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="A dark cinema screen with the subtitle: What are we watching tonight? CineTaste."
+      content="What are we watching tonight? Set large across two dark frames with a yellow line between them. CineTaste."
     />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="%VITE_SITE_URL%/og-image.jpg" />
@@ -60,8 +62,10 @@
           var tv = localStorage.getItem(tk);
           var theme = "dark";
           if (tv === "light") theme = "light";
-          else if (tv === "dark") theme = "dark";
-          else if (window.matchMedia("(prefers-color-scheme: light)").matches) {
+          else if (
+            tv === "system" &&
+            window.matchMedia("(prefers-color-scheme: light)").matches
+          ) {
             theme = "light";
           }
           document.documentElement.setAttribute("data-theme", theme);
