@@ -36,12 +36,34 @@ async function expectInPlainSight(page: Page, locator: Locator) {
   expect(page.isClosed()).toBe(false);
 }
 
+/**
+ * Against the width of the device, not window.innerWidth: a phone zooms out to
+ * fit content that is too wide, and innerWidth grows with it.
+ */
 async function expectNoSidewaysScroll(page: Page) {
-  const widths = await page.evaluate(() => ({
-    layout: window.innerWidth,
-    content: document.documentElement.scrollWidth,
-  }));
-  expect(widths.content, JSON.stringify(widths)).toBeLessThanOrEqual(widths.layout);
+  const content = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(content).toBeLessThanOrEqual(page.viewportSize()!.width);
+}
+
+/** On how many lines these words of the element are; 0 when it doesn't have them. */
+function linesTaken(element: Element, words: string): number {
+  const texts = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  while (texts.nextNode()) {
+    const text = texts.currentNode as Text;
+    const at = text.data.indexOf(words);
+    if (at < 0) continue;
+    const range = document.createRange();
+    range.setStart(text, at);
+    range.setEnd(text, at + words.length);
+    return new Set([...range.getClientRects()].map((box) => Math.round(box.top))).size;
+  }
+  return 0;
+}
+
+/** The browser's own text size at 150 %, which every rem follows. */
+async function useLargeText(page: Page) {
+  const browser = await page.context().newCDPSession(page);
+  await browser.send("Page.setFontSizes", { fontSizes: { standard: 24, fixed: 20 } });
 }
 
 test.describe("on a phone", () => {
@@ -71,6 +93,41 @@ test.describe("on a phone", () => {
       await expectInPlainSight(page, pick.getByRole("button", { name: new RegExp(`^${name}`) }));
     }
     await expectNoSidewaysScroll(page);
+  });
+
+  test("the last pick comes to rest where the first one did", async ({ page }) => {
+    await installApiMock(page, { onboardingComplete: true });
+    await page.goto("/");
+    const picks = page.locator(".pick");
+    const first = await picks.first().boundingBox();
+    await page.getByRole("button", { name: /next/i }).first().click();
+    await expect
+      .poll(async () => Math.round((await picks.last().boundingBox())!.x))
+      .toBe(Math.round(first!.x));
+    // Its buttons keep clear of the edge of the screen.
+    const pass = page.getByRole("button", { name: `Not for me — ${mockSecondPick.name}` });
+    const box = await pass.boundingBox();
+    expect(box!.x + box!.width).toBeLessThan(PHONE.width - 16);
+  });
+
+  test("a loved film without a poster keeps its name clear of the new one's", async ({ page }) => {
+    await installApiMock(page, { signedOut: true });
+    await page.goto("/");
+    await chooseThreeFilms(page);
+    // None of these films has a picture, so the card says its name.
+    const name = await page
+      .locator(".pick .cut-was .poster-fallback")
+      .first()
+      .evaluate((card) => {
+        const style = getComputedStyle(card, "::before");
+        return card.getBoundingClientRect().top + parseFloat(style.height);
+      });
+    const title = await page.locator(".pick .stage-title > *").first().boundingBox();
+    expect(name).toBeLessThan(title!.y);
+    await expect(page.locator(".pick .cut-was .poster-fallback").first()).toHaveCSS(
+      "align-items",
+      "start",
+    );
   });
 
   test("so does a signed-in pick, above the bar at the bottom", async ({ page }) => {
@@ -112,14 +169,44 @@ test.describe("on a phone", () => {
     await expectInPlainSight(page, page.getByRole("link", { name: "Terms" }));
   });
 
-  for (const path of ["/", "/search?q=mock", "/watchlist", "/history", "/account", `/titles/${mockTitle.id}`]) {
-    test(`${path} never scrolls sideways`, async ({ page }) => {
+  for (const size of ["usual", "large"]) {
+    test(`a long surname stays under its own portrait, with ${size} text`, async ({ page }) => {
+      if (size === "large") await useLargeText(page);
       await installApiMock(page, { onboardingComplete: true });
-      await page.goto(path);
-      await page.getByRole("heading", { level: 1 }).waitFor();
-      await page.waitForLoadState("networkidle");
-      await expectNoSidewaysScroll(page);
+      const cast = ["Arnold Schwarzenegger", "Mary Elizabeth Mastrantonio", "Michael Biehn"];
+      const credits = cast.map((name, i) => ({
+        name,
+        credit_type: "cast",
+        job: null,
+        character: null,
+        billing_order: i,
+        profile_url: null,
+      }));
+      await page.route(`**/api/v1/titles/${mockTitle.id}`, (route) =>
+        route.fulfill({ json: { ...mockTitle, credits, keywords: [], my_state: null, my_rating: null } }),
+      );
+      await page.goto(`/titles/${mockTitle.id}`);
+      const names = page.locator(".cast-name");
+      await expect(names).toHaveText(cast);
+      await page.evaluate(() => document.fonts.ready);
+      const tooWide = await names.evaluateAll((all) =>
+        all.filter((name) => name.scrollWidth > name.clientWidth).map((name) => name.textContent),
+      );
+      expect(tooWide).toEqual([]);
     });
+  }
+
+  for (const path of ["/", "/search?q=mock", "/watchlist", "/history", "/account", `/titles/${mockTitle.id}`]) {
+    for (const size of ["usual", "large"]) {
+      test(`${path} never scrolls sideways, with ${size} text`, async ({ page }) => {
+        if (size === "large") await useLargeText(page);
+        await installApiMock(page, { onboardingComplete: true });
+        await page.goto(path);
+        await page.getByRole("heading", { level: 1 }).waitFor();
+        await page.waitForLoadState("networkidle");
+        await expectNoSidewaysScroll(page);
+      });
+    }
   }
 });
 
@@ -135,6 +222,24 @@ test.describe("on a laptop", () => {
     await expectInPlainSight(page, pick.locator(".frame-line"));
     await expectInPlainSight(page, pick.getByRole("button", { name: /^Not for me/ }));
     await expectInPlainSight(page, page.getByRole("button", { name: "Next pick" }));
+  });
+
+  test("no line of a reason ends in the middle of a film's name", async ({ page }) => {
+    await installApiMock(page, { onboardingComplete: true });
+    await page.route("**/api/v1/recommendations/for-you*", (route) =>
+      route.fulfill({
+        json: {
+          items: [
+            { title: mockTitle, score: 0.9, subtitle: "Tense, like Get Out and Parasite.", reasons: [] },
+          ],
+        },
+      }),
+    );
+    await page.goto("/");
+    const reason = page.locator(".frame-line");
+    await expect(reason).toHaveText("Tense, like Get Out and Parasite.");
+    await page.evaluate(() => document.fonts.ready);
+    expect(await reason.evaluate(linesTaken, "Get Out")).toBe(1);
   });
 });
 
@@ -187,6 +292,45 @@ test.describe("where to watch", () => {
 
       await where.getByRole("button", { name: "Try again" }).click();
       await expect(where.getByText("Netflix")).toBeVisible();
+    });
+
+    test.describe("on a phone", () => {
+      test.use({ viewport: PHONE, isMobile: true, hasTouch: true });
+
+      test("two services next to a saved film wrap, with large text", async ({ page }) => {
+        await useLargeText(page);
+        await installApiMock(page, { onboardingComplete: true });
+        await page.route("**/api/v1/where-to-watch?*", (route) => {
+          const ids = new URL(route.request().url()).searchParams.getAll("ids");
+          const stream = ["MUBI", "Crunchyroll"].map((name) => ({ name, logo_url: null }));
+          const items = Object.fromEntries(ids.map((id) => [id, { stream, paid: [], link: null }]));
+          return route.fulfill({ json: { region: "AL", items, attribution: "" } });
+        });
+        await page.goto("/watchlist");
+        await expect(page.getByText("On MUBI and Crunchyroll")).toBeVisible();
+        await expectNoSidewaysScroll(page);
+      });
+    });
+  });
+
+  test.describe("in London, on a phone", () => {
+    test.use({ ...asPersonIn("Europe/London", "en-GB"), viewport: PHONE, isMobile: true, hasTouch: true });
+
+    test("services with long names take one row too, so no button moves", async ({ page }) => {
+      await installApiMock(page, { onboardingComplete: true });
+      await page.route("**/api/v1/where-to-watch?*", (route) => {
+        const ids = new URL(route.request().url()).searchParams.getAll("ids");
+        const names = ["Sony Pictures Core Amazon Channel", "MGM Plus Amazon Channel", "HBO Max Amazon Channel"];
+        const stream = names.map((name) => ({ name, logo_url: null }));
+        const items = Object.fromEntries(ids.map((id) => [id, { stream, paid: [], link: null }]));
+        return route.fulfill({ json: { region: "GB", items, attribution: "" } });
+      });
+      await page.goto("/");
+      const services = page.getByRole("listitem", { name: /1 of 2/ }).getByText(/^On Sony Pictures Core/);
+      await expectInPlainSight(page, services);
+      await page.evaluate(() => document.fonts.ready);
+      // 1.75rem, the height kept for the line while it loads.
+      expect((await services.locator("..").boundingBox())!.height).toBe(28);
     });
   });
 
@@ -322,4 +466,64 @@ test("a pick opens its film with the still and the reason already there", async 
   await expect(page.getByRole("heading", { name: mockTitle.name, level: 1 })).toBeVisible();
   await expect(page.locator(".frame-line")).toHaveText("Fits the drama side of your taste.");
   await expect(page).toHaveTitle("Mock Classic (2010) | CineTaste");
+});
+
+/** Holds the answers to these requests back until the test lets them go. */
+async function hold(page: Page, url: string): Promise<() => void> {
+  let release = () => {};
+  const released = new Promise<void>((resolve) => (release = resolve));
+  await page.route(url, async (route) => {
+    await released;
+    await route.fallback();
+  });
+  return release;
+}
+
+test.describe("while something is still loading", () => {
+  for (const [device, viewport] of [
+    ["a phone", PHONE],
+    ["a laptop", { width: 1280, height: 720 }],
+  ] as const) {
+    test(`the films to rate take the places kept for them, on ${device}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await installApiMock(page, { onboardingComplete: false });
+      const release = await hold(page, "**/api/v1/onboarding/cards**");
+      await page.goto("/onboarding");
+      const poster = page.locator(".deck-grid .poster").first();
+      await expect(page.getByText("Loading films")).toBeAttached();
+      const before = await poster.boundingBox();
+      expect(before!.height).toBeGreaterThan(before!.width);
+
+      release();
+      await expect(page.getByRole("list", { name: "Films to rate" })).toBeVisible();
+      expect(await poster.boundingBox()).toEqual(before);
+    });
+
+    test(`the loved films on You arrive without moving the page, on ${device}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await installApiMock(page, { onboardingComplete: true });
+      const films = Array.from({ length: 7 }, (_, i) => ({
+        title: { ...mockTitle, name: i === 0 ? "E.T." : `Mock Film ${i}` },
+        state: "like",
+        label: "Liked",
+        rating: "rate_4",
+        updated_at: "2026-01-15T12:00:00.000Z",
+      }));
+      await page.route("**/api/v1/me/history**", (route) =>
+        route.fulfill({ json: { items: films, next_cursor: null, has_more: false } }),
+      );
+      const release = await hold(page, "**/api/v1/me/history**");
+      await page.goto("/account");
+      const taste = page.getByRole("region", { name: "Your taste" });
+      await expect(taste.getByText("Ava Voss")).toBeVisible();
+      const before = await taste.boundingBox();
+
+      release();
+      const latest = page.locator('.strip [data-name="E.T."]');
+      await expect(latest).toBeVisible();
+      expect(Math.abs((await taste.boundingBox())!.y - before!.y)).toBeLessThanOrEqual(1);
+      // The row runs backwards, the names in it don't: "E.T.", not ".E.T".
+      await expect(latest).toHaveCSS("direction", "ltr");
+    });
+  }
 });

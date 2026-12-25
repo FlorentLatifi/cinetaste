@@ -3,6 +3,7 @@ import {
   clearGuestDraft,
   hasGuestDraft,
   likedFilmNames,
+  likedFilms,
   loadGuestDraft,
   saveGuestDraft,
 } from "./guestDraft";
@@ -175,6 +176,29 @@ describe("the films behind the answers", () => {
     );
     // No label for d: an answer from an older version of the page.
     expect(likedFilmNames(loadGuestDraft(2_000))).toEqual(["Parasite", "Whiplash"]);
+  });
+
+  it("gives the films that were liked with their posters, in the order they were chosen", () => {
+    saveGuestDraft(
+      {
+        reactions: [
+          { title_id: "b", action: "rate_4" },
+          { title_id: "a", action: "rate_1" },
+          { title_id: "c", action: "rate_2" },
+        ],
+        saved: [],
+        films: {
+          a: { name: "Oldboy", poster_path: "/oldboy.jpg" },
+          b: { name: "Parasite", poster_path: "/parasite.jpg" },
+          c: { name: "Whiplash", poster_path: null },
+        },
+      },
+      1_000,
+    );
+    expect(likedFilms(loadGuestDraft(2_000))).toEqual([
+      { name: "Parasite", poster_path: "/parasite.jpg" },
+      { name: "Whiplash", poster_path: null },
+    ]);
   });
 
   it("reads a draft saved before films were kept", () => {

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { RecommendationItem } from "../api/titles";
 import { POST_WATCH_RATINGS } from "../features/taste/ratingScale";
+import { typeset } from "../lib/typeset";
 import type { FeedbackAction } from "./ActionToast";
 import { RatingIcon } from "./RatingIcon";
 
@@ -62,7 +63,7 @@ export function PickActions({
               onClick={() => onAct(item, option.event)}
             >
               <RatingIcon event={option.event} />
-              <span>{option.label}</span>
+              <span>{typeset(option.label)}</span>
             </button>
           ))}
         </div>
@@ -74,7 +75,7 @@ export function PickActions({
     <div className="choice" role="group" aria-label={`Actions for ${name}`}>
       <button
         type="button"
-        className="btn primary choice-want"
+        className="btn primary"
         aria-label={`Want to watch — ${name}`}
         aria-keyshortcuts={shortcuts ? "w" : undefined}
         onClick={() => onAct(item, "watchlist")}

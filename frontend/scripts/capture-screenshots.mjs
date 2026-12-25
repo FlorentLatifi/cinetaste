@@ -17,8 +17,11 @@ import { chromium } from "@playwright/test";
 const here = dirname(fileURLToPath(import.meta.url));
 const outDir = resolve(here, "../../docs/screenshots");
 const baseURL = process.argv[2] ?? "http://127.0.0.1:5173";
-const laptop = { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 };
+// A country the lists of services cover well, so the picks say where to watch.
+const london = { locale: "en-GB", timezoneId: "Europe/London" };
+const laptop = { ...london, viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 };
 const phone = {
+  ...london,
   viewport: { width: 390, height: 664 },
   deviceScaleFactor: 2,
   isMobile: true,
@@ -30,6 +33,15 @@ const password = "demo-password-123";
 async function shot(page, name) {
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(800); // let the pictures arrive
+  // A picture that has just arrived is still being uncovered.
+  await page.evaluate(() =>
+    Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((motion) => motion.effect.getComputedTiming().iterations !== Infinity)
+        .map((motion) => motion.finished),
+    ).then(() => null),
+  );
   await page.screenshot({ path: `${outDir}/${name}.png` });
   console.log(`captured ${name}.png`);
 }
@@ -37,12 +49,20 @@ async function shot(page, name) {
 /** Answer films on the account's four-step scale until there are enough. */
 async function rateSixFilms(page) {
   await page.getByRole("list", { name: "Films to rate" }).getByRole("listitem").first().waitFor();
-  const answers = ["Loved it", "Really liked it", "Loved it", "Didn't like it", "Really liked it", "It was ok"];
+  const answers = ["Loved it", "Really liked it", "Didn't like it", "Loved it", "It was ok", "Loved it"];
   for (const [i, answer] of answers.entries()) {
     const go = page.getByRole("button", { name: "Show my picks" });
     if (await go.isVisible()) break;
     await page.getByRole("button", { name: new RegExp(`^${answer} — `) }).nth(i).click();
   }
+}
+
+/** Bring a later pick into view, as a swipe would. The first one is in 02 already. */
+async function swipeTo(page, index) {
+  await page.locator(".pick").nth(index).evaluate((pick) => {
+    const row = pick.parentElement;
+    row.scrollTo({ left: pick.offsetLeft - row.firstElementChild.offsetLeft, behavior: "instant" });
+  });
 }
 
 const run = async () => {
@@ -54,7 +74,7 @@ const run = async () => {
   await page.goto(baseURL, { waitUntil: "networkidle" });
   await shot(page, "01-front-page");
   const films = page.getByRole("list", { name: "Films to rate" }).getByRole("button");
-  for (const i of [3, 6, 13]) await films.nth(i).click();
+  for (const i of [3, 5, 9]) await films.nth(i).click();
 
   // 2. Picks without an account, each with its reason
   await page.getByRole("button", { name: "Show my picks" }).click();
@@ -75,25 +95,28 @@ const run = async () => {
   await page.getByRole("heading", { name: "Picks for tonight" }).waitFor({ timeout: 30_000 });
 
   // 4. One film, opened from its pick
-  await page.locator("a.pick-frame").first().click();
+  await swipeTo(page, 11);
+  await page.locator("a.pick-frame").nth(11).click();
   await page.waitForURL(/\/titles\//, { timeout: 20_000 });
   await page.waitForLoadState("networkidle");
   await shot(page, "04-film");
 
-  // 5. What the answers add up to
+  // 5. What the answers add up to, from the row of loved films down
   await page.goto(`${baseURL}/account`, { waitUntil: "networkidle" });
-  await page.getByRole("heading", { name: "You keep liking" }).waitFor({ timeout: 20_000 });
+  await page.locator(".taste-chart").waitFor({ timeout: 20_000 });
+  await page.locator(".strip").first().evaluate((films) => films.scrollIntoView());
   await shot(page, "05-taste");
 
-  // 6. The same evening on a phone, in the dark
-  const context = await browser.newContext({ ...phone, colorScheme: "dark" });
-  const dark = await context.newPage();
-  await dark.goto(`${baseURL}/login`, { waitUntil: "networkidle" });
-  await dark.getByLabel("Email").fill(email);
-  await dark.locator('input[type="password"]').fill(password);
-  await dark.getByRole("button", { name: "Sign in" }).click();
-  await dark.getByRole("heading", { name: "Picks for tonight" }).waitFor({ timeout: 30_000 });
-  await shot(dark, "06-phone-dark");
+  // 6. The same evening on a phone
+  const context = await browser.newContext(phone);
+  const hand = await context.newPage();
+  await hand.goto(`${baseURL}/login`, { waitUntil: "networkidle" });
+  await hand.getByLabel("Email").fill(email);
+  await hand.locator('input[type="password"]').fill(password);
+  await hand.getByRole("button", { name: "Sign in" }).click();
+  await hand.getByRole("heading", { name: "Picks for tonight" }).waitFor({ timeout: 30_000 });
+  await swipeTo(hand, 6);
+  await shot(hand, "06-phone");
 
   await browser.close();
   console.log(`\nScreenshots written to ${outDir}`);

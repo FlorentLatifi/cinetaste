@@ -4,9 +4,12 @@ import {
   chosenFilms,
   installApiMock,
   MOCK_SIGNUP_PASSWORD,
+  mockDeck,
+  mockReason,
   mockSecondPick,
   mockTitle,
 } from "./helpers/mockApi";
+import { servePictures } from "./helpers/pictures";
 
 const FRONT_PAGE = "What are we watching tonight?";
 
@@ -53,6 +56,21 @@ test("Landing: the films to tap are on the front page, no account asked for", as
   await dock.getByRole("button", { name: `Remove ${mockTitle.name}` }).click();
   await expect(film).toHaveAttribute("aria-pressed", "false");
   await expect(dock).toHaveCount(0);
+});
+
+test("Landing: the example pick has its pictures by the time you scroll to it", async ({ page }) => {
+  await installApiMock(page, { signedOut: true });
+  await servePictures(page);
+  await page.goto("/");
+  const example = page.getByRole("region", { name: "Every pick comes with its reason" });
+  await example.getByRole("heading").scrollIntoViewIfNeeded();
+  // The film you loved, and the film it leads to.
+  await expect(async () => {
+    const loaded = await example
+      .locator("img")
+      .evaluateAll((images) => images.map((image) => (image as HTMLImageElement).naturalWidth > 0));
+    expect(loaded).toEqual([true, true]);
+  }).toPass({ timeout: 5_000 });
 });
 
 test("The old address of the films, /try, leads to the front page", async ({ page }) => {
@@ -269,7 +287,7 @@ test("Picks: empty slate shows recovery CTAs", async ({ page }) => {
 test("Picks: load error offers Try again", async ({ page }) => {
   await installApiMock(page, { onboardingComplete: true, forYouError: true });
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Tonight's picks didn’t load" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tonight’s picks didn’t load" })).toBeVisible();
   await expect(page.getByRole("button", { name: /Try again/i })).toBeVisible();
 });
 
@@ -298,10 +316,40 @@ test("History: a rated title shows its rating, an unrated one its state", async 
   // The words of the button, then the day, in English whatever the browser speaks.
   const answers = page.getByRole("list", { name: "Film history" }).locator(".film-answer");
   await expect(answers.first()).toHaveText("Loved it, 15 Jan 2026");
-  // Page 2 (no rating) arrives by scrolling or with the button.
+  // Page 2 (no rating) arrives by scrolling or with the button, which can be gone
+  // by the time it is clicked.
   const more = page.getByRole("button", { name: "Show more" });
-  if (await more.isVisible()) await more.click();
+  await expect(async () => {
+    if (await more.isVisible()) await more.click({ timeout: 500 });
+    await expect(answers).toHaveCount(2, { timeout: 500 });
+  }).toPass();
   await expect(answers).toHaveText(["Loved it, 15 Jan 2026", "Liked it, 10 Jan 2026"]);
+});
+
+test("History: an answered film is black and white, one still to watch keeps its colour", async ({
+  page,
+}) => {
+  await installApiMock(page, { onboardingComplete: true });
+  await servePictures(page);
+  const items = [
+    { ...mockDeck[0], state: "like" },
+    { ...mockDeck[1], state: "watchlist" },
+  ].map(({ state, ...film }) => ({
+    title: { ...film, poster_path: "/poster.jpg" },
+    state,
+    label: state,
+    rating: null,
+    updated_at: "2026-01-15T12:00:00.000Z",
+  }));
+  await page.route("**/api/v1/me/history*", (route) =>
+    route.fulfill({ json: { items, next_cursor: null, has_more: false } }),
+  );
+  await page.goto("/history");
+
+  const posterOf = (name: string) =>
+    page.getByRole("article").filter({ hasText: name }).locator("img");
+  await expect(posterOf(mockDeck[0].name)).toHaveCSS("filter", /grayscale\(1\)/);
+  await expect(posterOf(mockDeck[1].name)).toHaveCSS("filter", "none");
 });
 
 test("History: filter chips update URL and list", async ({ page }) => {
@@ -367,6 +415,20 @@ test("Account: taste in words, display settings and the way out, on one page", a
     "href",
     "/history",
   );
+});
+
+test("Account: the taste chart says in words what counts for a film and what against", async ({
+  page,
+}) => {
+  await installApiMock(page, { onboardingComplete: true });
+  await page.goto("/account");
+  const genres = page
+    .getByRole("region", { name: "Your taste" })
+    .locator("dl > div")
+    .filter({ has: page.getByRole("term").getByText("Genres") });
+  const [against, inFavour] = [0, 1].map((side) => genres.getByRole("definition").nth(side));
+  await expect(against).toHaveText("You usually don’t likehorror");
+  await expect(inFavour).toHaveText("You keep likingdrama");
 });
 
 test("Account: a downloaded taste can be opened, added and removed again", async ({ page }) => {
@@ -470,6 +532,68 @@ test("Picks: malformed item with null poster does not crash", async ({
     page.getByRole("button", { name: /Want to watch —/i }).first(),
   ).toBeVisible();
 });
+
+test("Picks: new picks can stand next to a film rated since the last ones", async ({ page }) => {
+  await installApiMock(page, { onboardingComplete: true });
+  await servePictures(page);
+  const rated = { ...mockTitle, poster_path: "/rated.jpg" };
+  let asked = 0;
+  await page.route("**/api/v1/recommendations/for-you**", (route) => {
+    asked += 1;
+    const [title, subtitle] =
+      asked === 1
+        ? [rated, "Fits the drama side of your taste."]
+        : [mockSecondPick, `Because you loved ${rated.name}.`];
+    return route.fulfill({ json: { items: [{ title, score: 0.9, subtitle, reasons: [] }] } });
+  });
+  let answered = false;
+  await page.route("**/api/v1/titles/*/interactions", (route) => {
+    answered = true;
+    return route.fulfill({ status: 204, body: "" });
+  });
+  await page.route("**/api/v1/me/history**", (route) =>
+    route.fulfill({
+      json: {
+        items: answered
+          ? [{ title: rated, state: "like", label: "Liked", rating: "rate_4", updated_at: "2026-01-15T12:00:00.000Z" }]
+          : [],
+        next_cursor: null,
+        has_more: false,
+      },
+    }),
+  );
+  await page.goto("/");
+  await page.getByRole("button", { name: `Seen it — rate ${rated.name}` }).click();
+  await page.getByRole("button", { name: `Loved it — ${rated.name}` }).click();
+  await page.getByRole("button", { name: "New picks" }).click();
+
+  const pick = page.getByRole("listitem", { name: `1 of 1: ${mockSecondPick.name}` });
+  await expect(pick.locator('.cut-was img[src*="/rated.jpg"]')).toBeInViewport();
+});
+
+for (const { votes, facts } of [
+  { votes: 6.1, facts: "Rated 6.1 out of 10 on TMDB." },
+  { votes: 0, facts: null },
+]) {
+  test(`Title detail: little known about a film, ${votes ? "but a rating" : "not even a rating"}`, async ({
+    page,
+  }) => {
+    await installApiMock(page, { onboardingComplete: true });
+    const bare = { release_date: null, runtime: null, genres: [], credits: [], keywords: [] };
+    await page.route(`**/api/v1/titles/${mockTitle.id}`, (route) =>
+      route.fulfill({
+        json: { ...mockTitle, ...bare, vote_average: votes, my_state: null, my_rating: null },
+      }),
+    );
+    await page.goto(`/titles/${mockTitle.id}`);
+    await expect(page.getByRole("heading", { name: mockTitle.name })).toBeVisible();
+    if (facts) await expect(page.locator(".stage-facts")).toHaveText(facts);
+    else await expect(page.locator(".stage-facts")).toHaveCount(0);
+    // No heading over nothing.
+    await expect(page.getByRole("region", { name: "Where to watch" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Who made it" })).toHaveCount(0);
+  });
+}
 
 test("Title detail: shows what you did and lets you change or undo it", async ({ page }) => {
   const mock = await installApiMock(page, { onboardingComplete: true });
@@ -652,6 +776,69 @@ test("Guest: tap three, get picks with their reasons, and all of it follows you 
   await expect(
     page.getByText("Mock Classic, Mock Sequel and Mock Thriller, plus 1 saved pick come with you."),
   ).toBeVisible();
+});
+
+test("Guest: a pick stands next to the film it comes from", async ({ page }) => {
+  await installApiMock(page, { signedOut: true });
+  await servePictures(page);
+  // The same films as everywhere else in these tests, this time with pictures.
+  await page.route("**/api/v1/guest/cards*", (route) =>
+    route.fulfill({
+      json: { items: mockDeck.map((film, i) => ({ ...film, poster_path: `/loved-${i}.jpg` })) },
+    }),
+  );
+  await page.route("**/api/v1/guest/recommendations", (route) =>
+    route.fulfill({
+      json: {
+        items: [
+          {
+            title: { ...mockSecondPick, backdrop_path: "/next.jpg" },
+            score: 0.8,
+            subtitle: mockReason,
+            reasons: [],
+          },
+        ],
+        slate_id: null,
+      },
+    }),
+  );
+  await page.goto("/");
+  await chooseThreeFilms(page);
+
+  const pick = page.getByRole("listitem", { name: `1 of 1: ${mockSecondPick.name}` });
+  const [loved, next] = [pick.locator('img[src*="/loved-0.jpg"]'), pick.locator('img[src*="/next.jpg"]')];
+  await expect(loved).toBeInViewport();
+  await expect(next).toBeInViewport();
+  // Only the one the reason names, and before the new film, not after it.
+  await expect(pick.locator("img")).toHaveCount(2);
+  const [left, right] = [await loved.boundingBox(), await next.boundingBox()];
+  expect(left!.x + left!.width).toBeLessThanOrEqual(right!.x);
+});
+
+test("Guest: more picks can stand next to a film rated a moment ago", async ({ page }) => {
+  await installApiMock(page, { signedOut: true });
+  await servePictures(page);
+  const rated = { ...mockSecondPick, poster_path: "/rated.jpg" };
+  const next = { ...mockSecondPick, id: "99999999-9999-4999-8999-999999999999", name: "Mock Gem" };
+  let asked = 0;
+  await page.route("**/api/v1/guest/recommendations", (route) => {
+    asked += 1;
+    const [title, subtitle] =
+      asked === 1 ? [rated, mockReason] : [next, `Because you loved ${rated.name}.`];
+    return route.fulfill({
+      json: { items: [{ title, score: 0.8, subtitle, reasons: [] }], slate_id: null },
+    });
+  });
+  await page.goto("/");
+  await chooseThreeFilms(page);
+  await page.getByRole("button", { name: `Seen it — rate ${rated.name}` }).click();
+  await page.getByRole("button", { name: `Loved it — ${rated.name}` }).click();
+  await page.getByRole("button", { name: "More picks" }).click();
+
+  const pick = page.getByRole("listitem", { name: `1 of 1: ${next.name}` });
+  await expect(pick.locator('.cut-was img[src*="/rated.jpg"]')).toBeInViewport();
+  // The line above still says which films the evening started from.
+  await expect(page.getByText("From Mock Classic, Mock Sequel and Mock Thriller.")).toBeVisible();
 });
 
 test("Guest: an answer tapped by mistake can be taken back", async ({ page }) => {

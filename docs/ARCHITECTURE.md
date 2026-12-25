@@ -196,18 +196,25 @@ once per computed slate, not per cache hit.
 - **The front page is the films** (`pages/LandingPage`, `features/onboarding/Deck`):
   tap three, get picks at `/picks` without an account. The answers stay in the
   browser (`features/guest/guestDraft`) and go into the account at sign-up.
-- **One pick is one film frame** (`components/FilmFrame`): its still, with the
-  reason as a subtitle on the black bar under it. The line comes from the API
-  (`reasons[].subtitle`, `app/recommendation/subtitles.py`), at most two
-  sentences, and the film's own page repeats it. The bar speaks for the app
-  everywhere else too: the question on the front page, waiting, errors.
+- **One pick is one stage** (`components/Stage`): the loved film its reason names
+  in black and white, a yellow line, the new film's still in colour
+  (`components/Cut`), and the reason under them (`components/Reason`). The film's
+  own page, opened from the pick, is the same stage.
+- **A reason is words, and the picture is read from them.** The API sends at most
+  two sentences (`subtitle`, `app/recommendation/subtitles.py`) and no film
+  ids, so `lib/citation.ts` finds the loved films in the first sentence. Their
+  posters come from what a guest tapped, or from the account's liked history
+  (`features/for-you/useLovedFilms`, one extra request that nothing waits for). A
+  new wording in `subtitles.py` needs its pattern in `citation.ts`, or the still
+  stands alone.
 - **Where to watch** is one request for a whole row of picks (`GET /where-to-watch`),
   for the country the browser's time zone and languages suggest
   (`features/watch/region`). When they don't settle it, the page asks. A failed
   lookup is shown as unknown, never as "on no service", and so is an empty answer
   for the few countries the source barely covers (`isThinlyCovered`).
 - Styles are plain CSS, one file per area under `src/styles`, with every colour
-  and size a token in `tokens.css` for light, dark and high contrast.
+  and size a token in `tokens.css` for dark (the default), light and high contrast.
+  What each is for, and the rules for a new screen: [DESIGN.md](../DESIGN.md).
 - `AuthContext` keeps the access token in memory only; session restore and 401
   retries share one single-flight refresh, so two tabs can't trip reuse detection.
 - The rating scale is defined once (`features/taste/ratingScale.ts`). Wherever

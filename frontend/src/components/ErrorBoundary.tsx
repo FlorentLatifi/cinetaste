@@ -1,7 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { CONTACT_EMAIL, ISSUES_URL } from "../lib/contact";
 import { captureFrontendError } from "../observability";
-import { FilmFrame } from "./FilmFrame";
+import { EmptyFrame } from "./EmptyFrame";
 
 type Props = {
   children: ReactNode;
@@ -37,9 +37,8 @@ export class ErrorBoundary extends Component<Props, State> {
     // The error itself goes to the error reports. Shown here it would be a
     // sentence about our code to someone who wanted a film.
     return (
-      <div className="boot" role="alert">
-        <FilmFrame as="h1">This page stopped working.</FilmFrame>
-        <div className="boot-more">
+      <div className="boot cinema" role="alert">
+        <EmptyFrame as="h1" line="This page stopped working.">
           <p>
             Nothing you saved is lost. If it happens again,{" "}
             <a href={CONTACT_EMAIL ? `mailto:${CONTACT_EMAIL}` : ISSUES_URL}>tell us</a>.
@@ -52,7 +51,7 @@ export class ErrorBoundary extends Component<Props, State> {
               Go to the front page
             </a>
           </div>
-        </div>
+        </EmptyFrame>
       </div>
     );
   }

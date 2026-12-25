@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { describeTitle, filmList, runtimeText, serviceName, spokenLanguage } from "./describe";
+import {
+  describeTitle,
+  distinctServices,
+  filmList,
+  runtimeText,
+  serviceList,
+  serviceName,
+  spokenLanguage,
+} from "./describe";
 
 const genre = (name: string) => ({ id: name, name });
 const film = {
@@ -97,7 +105,73 @@ describe("serviceName", () => {
     expect(serviceName("Disney Plus")).toBe("Disney+");
   });
 
+  it("says a plan or an add-on of it the same way", () => {
+    expect(serviceName("Paramount Plus Premium")).toBe("Paramount+ Premium");
+    expect(serviceName("MGM Plus Amazon Channel")).toBe("MGM+ Amazon Channel");
+  });
+
   it("leaves a service it doesn't know alone", () => {
     expect(serviceName("Artmotion")).toBe("Artmotion");
+  });
+});
+
+describe("distinctServices", () => {
+  const names = (...services: string[]) =>
+    distinctServices(services.map((name) => ({ name }))).map((service) => service.name);
+
+  it("counts a cheaper plan with adverts as the same service", () => {
+    expect(names("Netflix", "Netflix Standard with Ads")).toEqual(["Netflix"]);
+    expect(names("Paramount Plus Basic with Ads", "MUBI")).toEqual(["Paramount+", "MUBI"]);
+  });
+
+  it("counts a dearer plan only where the service has no other", () => {
+    expect(names("ITVX Premium", "ITVX")).toEqual(["ITVX"]);
+    expect(names("Paramount Plus Premium", "Paramount Plus Essential")).toEqual(["Paramount+"]);
+    expect(names("ITVX Premium", "Netflix")).toEqual(["ITVX Premium", "Netflix"]);
+  });
+
+  it("keeps the first of a service's logos, and the order they came in", () => {
+    const found = distinctServices([
+      { name: "MUBI", logo_url: "mubi" },
+      { name: "Amazon Prime Video", logo_url: "prime" },
+      { name: "Amazon Prime Video with Ads", logo_url: "prime-ads" },
+    ]);
+    expect(found).toEqual([
+      { name: "MUBI", logo_url: "mubi" },
+      { name: "Prime Video", logo_url: "prime" },
+    ]);
+  });
+
+  it("names an add-on last, and not at all next to the service itself", () => {
+    expect(names("HBO Max Amazon Channel", "Sky Go", "Now TV")).toEqual([
+      "Sky Go",
+      "Now TV",
+      "HBO Max Amazon Channel",
+    ]);
+    expect(names("MUBI Amazon Channel", "MUBI", "Paramount+ Amazon Channel", "Paramount Plus")).toEqual(
+      ["MUBI", "Paramount+"],
+    );
+    // Real names: one the other way round, one with a space at its end.
+    expect(names("Amazon Arthaus Channel", "Cine+ OCS Amazon Channel ", "Netflix")).toEqual([
+      "Netflix",
+      "Amazon Arthaus Channel",
+      "Cine+ OCS Amazon Channel",
+    ]);
+    expect(names("Criterion Channel", "Hulu")).toEqual(["Criterion Channel", "Hulu"]);
+  });
+
+  it("keeps services apart that only share a word", () => {
+    expect(names("YouTube TV", "YouTube Premium")).toEqual(["YouTube TV", "YouTube Premium"]);
+  });
+});
+
+describe("serviceList", () => {
+  it.each([
+    [["Netflix"], "Netflix"],
+    [["Netflix", "Prime Video"], "Netflix and Prime Video"],
+    [["Prime Video", "Sony Pictures Core Amazon Channel"], "Prime Video and 1 more"],
+    [["Netflix", "MUBI", "Sky Go"], "Netflix and 2 more"],
+  ])("%j reads as %j", (services, text) => {
+    expect(serviceList(services)).toBe(text);
   });
 });

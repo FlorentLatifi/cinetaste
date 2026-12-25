@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { FilmFrame } from "../components/FilmFrame";
+import { EmptyFrame } from "../components/EmptyFrame";
 import { PageTitle } from "../components/PageTitle";
 import { PublicHeader } from "../components/PublicHeader";
 import { SiteFooter } from "../components/SiteFooter";
@@ -16,9 +16,8 @@ export function NotFoundPage() {
         Skip to main content
       </a>
       <PublicHeader />
-      <main id="main-content" className="boot" tabIndex={-1}>
-        <FilmFrame as="h1">There is no page at this address.</FilmFrame>
-        <div className="boot-more">
+      <main id="main-content" className="boot cinema" tabIndex={-1}>
+        <EmptyFrame as="h1" line="There is no page at this address.">
           <p>The link may be old, or a letter is missing.</p>
           <div className="boot-actions">
             <Link className="btn primary" to="/">
@@ -28,7 +27,7 @@ export function NotFoundPage() {
               {user ? "Search" : "Sign in"}
             </Link>
           </div>
-        </div>
+        </EmptyFrame>
       </main>
       <SiteFooter />
     </div>

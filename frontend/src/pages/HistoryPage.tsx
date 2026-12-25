@@ -5,11 +5,13 @@ import * as titlesApi from "../api/titles";
 import type { HistoryItem } from "../api/titles";
 import { CatalogSkeleton } from "../components/CatalogSkeleton";
 import { FilmTile } from "../components/FilmTile";
+import { Headline } from "../components/Headline";
 import { LoadFailed } from "../components/LoadFailed";
 import { PageTitle } from "../components/PageTitle";
 import { useAuth } from "../features/auth/AuthContext";
 import { prefersReducedMotion } from "../features/taste/snapshot";
 import { historyBadgeLabel } from "../features/taste/titleStatus";
+import { typeset } from "../lib/typeset";
 
 const PAGE_SIZE = 20;
 
@@ -146,13 +148,17 @@ export function HistoryPage() {
   }
 
   return (
-    <section className="browse" aria-labelledby="history-heading">
+    <section className="browse wrap" aria-labelledby="history-heading">
       <PageTitle>History</PageTitle>
-      <h1 id="history-heading">History</h1>
-      <p className="browse-intro">
-        Every film you&rsquo;ve given an answer to. Remove one and it no longer counts towards your
-        picks.
-      </p>
+      <header className="browse-head">
+        <h1 id="history-heading">
+          <Headline>History</Headline>
+        </h1>
+        <p>
+          Every film you&rsquo;ve given an answer to. Remove one and it no longer counts towards
+          your picks.
+        </p>
+      </header>
 
       <div className="filters" role="group" aria-label="Show">
         {FILTERS.map((f) => (
@@ -199,10 +205,13 @@ export function HistoryPage() {
               const name = item.title.name;
               const busy = busyId === item.title.id;
               return (
-                <li key={item.title.id}>
+                <li
+                  key={item.title.id}
+                  className={item.state === "watchlist" ? undefined : "is-past"}
+                >
                   <FilmTile title={item.title}>
                     <p className="film-answer">
-                      <strong>{historyBadgeLabel(item)}</strong>,{" "}
+                      <strong>{typeset(historyBadgeLabel(item))}</strong>,{" "}
                       <span className="nowrap">{formatWhen(item.updated_at)}</span>
                     </p>
                     <button

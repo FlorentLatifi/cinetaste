@@ -1,21 +1,19 @@
-/* Windows High Contrast and the like: the system picks every colour, so what
-   was said with a background has to be said with a border. */
+/* Windows High Contrast and the like: the system picks every colour and drops
+   the backgrounds, so what was said with one has to be said with a line. */
 
 @media (forced-colors: active) {
   .btn,
-  .filter,
   .rate-btn,
   .tile-rate,
+  .picks-arrow,
   .picks-thumb,
   .toast,
-  .dock,
   .topbar,
   .tabs {
     border: 1px solid ButtonText;
   }
 
   .btn.primary,
-  .filter[aria-pressed="true"],
   .rate-btn[aria-pressed="true"],
   .tile-rate[aria-pressed="true"],
   .picks-thumb.is-current {
@@ -24,17 +22,26 @@
     outline-offset: -4px;
   }
 
-  .tab[aria-current="page"],
-  .topbar-link[aria-current="page"] {
-    border-bottom: 3px solid Highlight;
+  /* The yellow line, wherever it marks something. */
+  .tab[aria-current="page"]::before,
+  .topbar-nav .topbar-link::after,
+  .filter::after,
+  .cut-line,
+  .dock-cut,
+  .toast::before,
+  .film-link .poster::before,
+  .saved-frame::after,
+  .picks-thumb::after,
+  .strength-bar > span {
+    forced-color-adjust: none;
+    background: Highlight;
   }
 
-  .tile.is-chosen .tile-poster {
-    outline-color: Highlight;
+  .tile.is-chosen .poster::after {
+    border-color: Highlight;
   }
 
   .tile-mark {
-    border: 1px solid Highlight;
     background: Canvas;
     color: Highlight;
   }
@@ -43,14 +50,22 @@
     border: 1px solid CanvasText;
   }
 
-  .strength-bar > span {
-    forced-color-adjust: none;
-    background: Highlight;
-  }
-
-  .btn.is-on::before {
+  .btn.is-on::before,
+  .search input::-webkit-search-cancel-button {
     forced-color-adjust: none;
     background: ButtonText;
+  }
+
+  /* Letters over a picture need something behind them. */
+  .stage-title > .headline,
+  .saved-name .headline,
+  .opening-question .headline {
+    background: Canvas;
+  }
+
+  :is(.poster, .portrait, .saved-frame, .cut-was, .cut-now),
+  .empty::before {
+    border: 1px solid GrayText;
   }
 
   .brand-mark-line,

@@ -5,31 +5,42 @@
   align-items: center;
   justify-content: center;
   min-height: 3rem;
-  padding: 0.375rem 1.125rem;
+  padding: 0.375rem 1.25rem;
   border: 1px solid var(--edge);
   border-radius: var(--radius);
-  background: var(--surface);
+  background: transparent;
   color: var(--ink);
-  font-weight: 620;
+  font-weight: var(--medium);
   line-height: 1.2;
   text-align: center;
   text-decoration: none;
   cursor: pointer;
+  transition:
+    background-color var(--quick),
+    border-color var(--quick),
+    transform var(--quick) var(--ease);
 }
 
 .btn:hover {
+  border-color: var(--ink);
   background: var(--sunk);
 }
 
+.btn:active {
+  transform: scale(0.975);
+}
+
+/* One of these on a screen: it is the thing to do next. */
 .btn.primary {
-  border-color: var(--blue);
-  background: var(--blue);
-  color: var(--on-blue);
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 640;
 }
 
 .btn.primary:hover {
-  border-color: var(--blue-deep);
-  background: var(--blue-deep);
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
 }
 
 .btn.danger {
@@ -41,12 +52,13 @@
 .btn:disabled {
   opacity: 0.55;
   cursor: default;
+  transform: none;
 }
 
 /* An answer already given: ticked, so colour is not the only sign of it. */
 .btn.is-on {
   border-color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--ink);
+  background: var(--surface);
 }
 
 .btn.is-on::before {
@@ -55,25 +67,30 @@
   width: 1.125rem;
   height: 1.125rem;
   margin-right: 0.5rem;
-  background: currentColor;
+  background: var(--voice);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3'%3E%3Cpath d='M4 12.5l5.5 5.5L20 6.5'/%3E%3C/svg%3E")
     center / contain no-repeat;
 }
 
 .btn-small {
   min-height: 2.75rem;
-  padding-inline: 0.75rem;
+  padding-inline: 0.875rem;
   font-size: var(--small);
 }
 
+/* 44 px for a thumb, of which the layout only counts the part around the words. */
 .text-button {
-  padding: 0.25rem 0;
+  min-width: 2.75rem;
+  margin-block: -0.375rem;
+  padding: 0.625rem 0;
   border: 0;
   background: none;
-  color: var(--link);
+  color: inherit;
+  text-align: start;
   text-decoration: underline;
+  text-decoration-color: var(--link-line);
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
+  text-underline-offset: 0.22em;
   cursor: pointer;
 }
 
@@ -81,25 +98,34 @@
   text-decoration-thickness: 2px;
 }
 
+/* Switched on: the thick line, as under the page you are on. */
+.text-button[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: var(--medium);
+  text-decoration-color: var(--voice);
+  text-decoration-thickness: var(--cut-width);
+}
+
 /* The one line a button sits in keeps its height. */
 p > .text-button {
-  margin-block: -0.25rem;
+  margin-block: -0.625rem;
 }
 
 .form {
   display: grid;
-  gap: 1.125rem;
+  gap: var(--space-5);
 }
 
 .form label,
 .fields label,
 .password label {
   display: grid;
-  gap: 0.375rem;
-  font-weight: 620;
+  gap: var(--space-2);
+  font-weight: var(--medium);
 }
 
 .optional {
+  color: var(--soft);
   font-weight: 400;
 }
 
@@ -112,41 +138,45 @@ p > .text-button {
 }
 
 .form input,
-.fields select,
-.search input {
+.fields select {
   width: 100%;
-  min-height: 3rem;
+  min-height: 3.25rem;
   padding: 0.5rem 0.875rem;
   border: 1px solid var(--edge);
   border-radius: var(--radius);
   background: var(--surface);
   font-weight: 400;
+  transition: border-color var(--quick);
+}
+
+.form input:hover,
+.fields select:hover {
+  border-color: var(--ink);
 }
 
 .fields select {
   padding-right: 2.5rem;
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a81a0' stroke-width='3'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b8478' stroke-width='2.5'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E");
   background-position: right 0.75rem center;
   background-repeat: no-repeat;
   background-size: 1.125rem;
 }
 
 .form input:focus-visible,
-.fields select:focus-visible,
-.search input:focus-visible {
+.fields select:focus-visible {
   outline-offset: 0;
   border-color: var(--focus);
 }
 
 .fields {
   display: grid;
-  gap: 1.125rem;
+  gap: var(--space-5);
 }
 
 .password {
   display: grid;
-  gap: 0.375rem;
+  gap: var(--space-2);
 }
 
 .password-box {
@@ -154,7 +184,7 @@ p > .text-button {
 }
 
 .form .password-box input {
-  padding-right: 4.5rem;
+  padding-right: 4.75rem;
 }
 
 .password-show {
@@ -164,28 +194,33 @@ p > .text-button {
   border: 0;
   border-radius: var(--radius);
   background: none;
-  color: var(--link);
-  font-weight: 620;
+  font-weight: var(--medium);
   cursor: pointer;
+}
+
+.password-show:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--link-line);
+  text-underline-offset: 0.22em;
 }
 
 .strength {
   display: grid;
-  gap: 0.375rem;
-  font-size: var(--small);
+  gap: var(--space-2);
   color: var(--soft);
+  font-size: var(--small);
 }
 
 .strength-bar {
-  height: 4px;
-  background: var(--line);
+  height: var(--cut-width);
+  background: var(--sunk);
 }
 
 .strength-bar > span {
   display: block;
   height: 100%;
   background: var(--bad);
-  transition: width 0.2s;
+  transition: width var(--quick);
 }
 
 .strength-bar[data-score="3"] > span,
@@ -195,16 +230,16 @@ p > .text-button {
 
 .form-error {
   color: var(--bad);
-  font-weight: 560;
+  font-weight: var(--medium);
 }
 
 .form-error a {
-  color: inherit;
+  text-decoration-color: currentColor;
 }
 
 .good {
   color: var(--good);
-  font-weight: 560;
+  font-weight: var(--medium);
 }
 
 .note {
@@ -215,18 +250,19 @@ p > .text-button {
 .region-select {
   position: relative;
   display: inline-block;
+  border-bottom: 1px solid var(--link-line);
+  color: var(--ink);
 }
 
 .region-select select {
   field-sizing: content;
   max-width: 14rem;
-  padding: 0.25rem 1.375rem 0.25rem 0;
+  margin-block: -0.375rem;
+  padding: 0.625rem 1.375rem 0.625rem 0;
   border: 0;
-  border-bottom: 1px solid currentColor;
   border-radius: 0;
   appearance: none;
   background: none;
-  color: var(--link);
   font-size: 1rem;
   text-overflow: ellipsis;
   cursor: pointer;
@@ -241,11 +277,11 @@ p > .text-button {
 .region-select::after {
   content: "";
   position: absolute;
-  right: 0.25rem;
   top: 50%;
+  right: 0.25rem;
   width: 0.5rem;
   height: 0.5rem;
-  border: solid var(--link);
+  border: solid currentColor;
   border-width: 0 2px 2px 0;
   transform: translateY(-75%) rotate(45deg);
   pointer-events: none;
@@ -254,7 +290,6 @@ p > .text-button {
 /* On a phone it takes the place of the top bar: at the bottom it would sit on
    the buttons of the next pick for as long as it stays. */
 .toast {
-  --focus: #a7b0ff;
   position: fixed;
   z-index: 25;
   top: 0;
@@ -264,10 +299,18 @@ p > .text-button {
   align-items: center;
   min-height: var(--bar);
   padding: env(safe-area-inset-top) 0 0 var(--gutter);
-  border-bottom: 1px solid var(--film-line);
-  background: var(--film);
-  color: var(--film-ink);
-  animation: toast-in 0.18s ease-out;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  animation: toast-in var(--quick) ease-out;
+}
+
+/* The message comes from CineTaste, so it opens with the yellow line. */
+.toast::before {
+  content: "";
+  align-self: stretch;
+  width: var(--cut-width);
+  margin: 0.625rem 0.75rem 0.625rem 0;
+  background: var(--cut);
 }
 
 .toast p {
@@ -287,8 +330,13 @@ p > .text-button {
 }
 
 .toast-undo {
-  color: #a7b0ff;
-  font-weight: 620;
+  color: var(--voice);
+  font-weight: 640;
+}
+
+.toast-undo:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
 }
 
 .toast-close svg {
@@ -296,34 +344,53 @@ p > .text-button {
   height: 1.25rem;
   margin-inline: auto;
   fill: none;
-  stroke: var(--film-soft);
+  stroke: var(--soft);
   stroke-width: 2;
+}
+
+.toast-close:hover svg {
+  stroke: var(--ink);
+}
+
+.toast button:focus-visible {
+  outline-offset: -3px;
 }
 
 @keyframes toast-in {
   from {
-    opacity: 0;
-    transform: translateY(-0.5rem);
+    transform: translateY(-100%);
   }
 }
 
 @media (min-width: 48rem) {
   .toast {
     top: auto;
-    right: 1rem;
-    bottom: 1rem;
-    left: 1rem;
+    right: var(--gutter);
+    bottom: 1.5rem;
+    left: var(--gutter);
     max-width: 32rem;
-    min-height: 3.25rem;
+    min-height: 3.5rem;
     margin-inline: auto;
-    padding: 0 0.25rem 0 1rem;
-    border: 1px solid var(--film-line);
-    border-radius: var(--radius);
+    padding: 0 0.25rem 0 0;
+    border: 1px solid var(--line);
+    border-left: 0;
+    animation-name: toast-up;
+  }
+
+  .toast::before {
+    margin-block: 0;
+    margin-right: 1rem;
+  }
+
+  @keyframes toast-up {
+    from {
+      transform: translateY(100%);
+    }
   }
 }
 
 .dialog {
-  width: min(28rem, calc(100vw - 2rem));
+  width: min(30rem, calc(100vw - 2rem));
   padding: 0;
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -332,13 +399,13 @@ p > .text-button {
 }
 
 .dialog::backdrop {
-  background: rgb(0 0 0 / 0.65);
+  background: rgb(var(--shade, 24 23 21) / 0.8);
 }
 
 .dialog-body {
   display: grid;
-  gap: 0.75rem;
-  padding: 1.5rem;
+  gap: var(--space-3);
+  padding: var(--space-5);
 }
 
 .dialog-body h2 {
@@ -348,6 +415,6 @@ p > .text-button {
 .dialog-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 0.75rem;
-  margin-top: 0.75rem;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
 }
