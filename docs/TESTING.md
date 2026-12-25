@@ -99,6 +99,7 @@ uses; a re-implementation would measure the re-implementation.
 | Profile building, ranking, diversity, explanations | `test_recommender_invariants.py`, `test_recommendation_pipeline.py`, `test_explanations.py` |
 | What a person notices: franchise order, children's films, loved films, honest reasons | `test_better_picks.py`, `test_story_cache.py`, `integration/test_franchise_order.py` |
 | The reason as a subtitle, and what the taste page may claim | `test_subtitles.py`, `test_taste_summary.py` |
+| Which shared theme or place a reason names, in which words, and that ranking never reads them | `test_themes.py`, `test_theme_cache.py`, `integration/test_theme_counts.py` |
 | Where to watch: one title, a whole slate, unknown is not "nowhere", nor is a country the source barely covers | `test_watch_providers.py`, `integration/test_availability.py`, `frontend/src/features/watch/region.test.ts`, `frontend/e2e/layout.spec.ts` |
 | What a phone shows without scrolling, and what may never cover what, also with large text | `frontend/e2e/layout.spec.ts` |
 | Which loved films a reason names, how wide a name is set, where a line may break, how services are named | `frontend/src/features/guest/starterPicks.test.ts`, `frontend/src/lib/headlineShape.test.ts`, `names.test.ts`, `describe.test.ts` |

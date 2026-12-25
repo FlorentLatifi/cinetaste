@@ -84,6 +84,12 @@ def _themes(themes: Sequence[str]) -> str:
     return f"same theme{'s' if len(themes) > 1 else ''}: {_and(themes)}"
 
 
+def _with_themes(first: str, themes: Sequence[str]) -> str:
+    """Two themes where they fit, else the one that comes first, else none."""
+    both = _lines(first, _themes(themes))
+    return both if "\n" in both else _lines(first, _themes(themes[:1]))
+
+
 def because(verb: str, films: Sequence[str]) -> str:
     return f"because you {verb} {_and(films)}"
 
@@ -131,7 +137,7 @@ def shared_with(
     feel = feels_like(tones)
     first = _in_the_mood_of(feel, films, use) if feel else because(verb, films)
     if themes:
-        return _lines(first, _themes(themes))
+        return _with_themes(first, themes)
     if actor:
         return _lines(first, f"{actor} is in this one too")
     if writer:
@@ -162,10 +168,15 @@ def with_actor(actor: str, films: Sequence[str]) -> str:
     )
 
 
-def theme(themes: Sequence[str], films: Sequence[str]) -> str:
-    if films:
-        return _lines(because("liked", films), _themes(themes))
-    return _lines(f"a theme you tend to like: {themes[0]}") if themes else ""
+def theme(verb: str, themes: Sequence[str], films: Sequence[str]) -> str:
+    if not films:
+        return _lines(f"a theme you tend to like: {themes[0]}") if themes else ""
+    return _with_themes(because(verb, films), themes)
+
+
+def set_in(place: str, films: Sequence[str]) -> str:
+    """Where both films are set: "Set in Paris, like Amélie."."""
+    return _lines(f"set in {place}, like {_and(films)}")
 
 
 OTHERS_LIKED = "other films you've liked"
