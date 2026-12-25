@@ -4,6 +4,51 @@ Lightweight ADR-style log. Newest first.
 
 ---
 
+## 2026-12-25 — A pick is drawn as a cut between two films, in the dark
+
+### Decision
+* **The cut.** When a reason names a film someone loved, that film's poster stands
+  next to the new film's still: the old one in black and white, the new one in
+  colour, one yellow line between them, and the reason under the film it comes
+  from. A pick, a film's own page and the example on the front page are one
+  component (`components/Stage`).
+* **One meaning everywhere.** Black and white is a film you have answered, colour is
+  what comes next, and the yellow line is where you are. The rules for a new screen
+  are in [DESIGN.md](../DESIGN.md).
+* **Dark by default.** Light and high contrast have a switch in every footer, and
+  *You* also offers the device's own setting. A choice someone made before is kept.
+* **The films are read out of the sentence.** The API sends a reason as words, so
+  `lib/citation.ts` finds the names in it. The posters come from what a guest tapped
+  or, with an account, from one request for its liked films that nothing waits for.
+
+### Rationale
+The reason is what this product adds to a list of films, but as a caption under one
+picture it was easy to read past. Two films with a line between them say "because of
+this one" before a word is read. The owner asked for a dark, cinematic look with the
+yellow as its only accent, and for the reason to be the part people remember.
+
+### Rejected alternatives
+* **Film ids in the API's reasons.** Sturdier than finding names in a sentence, but
+  this work was not to touch the backend. When `subtitles.py` changes next, sending
+  the ids is the better way, and the patterns in `citation.ts` can go.
+* **Uncovering the new still with `clip-path`.** Chrome never loads a lazy picture
+  that is clipped to nothing, so films further down the row stayed empty. A cover
+  slides off the picture instead.
+* **A component or animation library.** A bigger download for screens that plain CSS
+  already draws.
+
+### Limits
+* A reason that names no film ("A theme you tend to like") shows the still alone.
+* A new wording in `subtitles.py` needs its pattern in `citation.ts`, or the loved
+  film is missing from the picture. The words are still right.
+
+### Status
+Built, active once deployed. It replaces the black bar of
+[2026-12-24](#2026-12-24--the-reason-is-the-films-subtitle-and-the-front-page-is-the-films);
+the rest of that entry stands.
+
+---
+
 ## 2026-12-24 — A misspelled title has to come close to the best match
 
 ### Decision
