@@ -233,9 +233,7 @@ class TasteService:
         write the same next one, so the second rating's slate could be served
         from the first one's cache entry.
         """
-        stmt = pg_insert(TasteProfile).values(
-            user_id=user_id, version=1, features={}, vector=None
-        )
+        stmt = pg_insert(TasteProfile).values(user_id=user_id, version=1, features={}, vector=None)
         stmt = stmt.on_conflict_do_update(
             index_elements=[TasteProfile.user_id],
             set_={"version": TasteProfile.version + 1, "updated_at": func.now()},
@@ -296,9 +294,7 @@ class TasteService:
         stmt = stmt.on_conflict_do_update(
             index_elements=[TasteProfile.user_id], set_=updates
         ).returning(TasteProfile)
-        result = await self._session.execute(
-            stmt, execution_options={"populate_existing": True}
-        )
+        result = await self._session.execute(stmt, execution_options={"populate_existing": True})
         return result.scalar_one()
 
     async def recompute_profile(self, user_id: UUID) -> TasteProfile:
@@ -347,9 +343,7 @@ class TasteService:
                 "updated_at": func.now(),
             },
         ).returning(TasteProfile)
-        result = await self._session.execute(
-            stmt, execution_options={"populate_existing": True}
-        )
+        result = await self._session.execute(stmt, execution_options={"populate_existing": True})
         return result.scalar_one()
 
     async def merge_taste_snapshot(
@@ -404,7 +398,9 @@ class TasteService:
     async def get_profile(self, user_id: UUID) -> TasteProfile | None:
         return await self._session.get(TasteProfile, user_id)
 
-    def top_positive_features(self, features: dict[str, Any], limit: int = 12) -> list[tuple[str, float]]:
+    def top_positive_features(
+        self, features: dict[str, Any], limit: int = 12
+    ) -> list[tuple[str, float]]:
         positives: list[tuple[str, float]] = []
         for k, v in features.items():
             if str(k).startswith("__"):

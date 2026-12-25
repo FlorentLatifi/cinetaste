@@ -219,7 +219,9 @@ async def test_brevo_refusal_raises_and_logs_why(caplog) -> None:
     import logging
 
     def handler(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(400, json={"code": "invalid_parameter", "message": "sender not valid"})
+        return httpx.Response(
+            400, json={"code": "invalid_parameter", "message": "sender not valid"}
+        )
 
     sender = BrevoEmailSender(
         _settings(brevo_api_key="xkeysib-secret"), transport=httpx.MockTransport(handler)

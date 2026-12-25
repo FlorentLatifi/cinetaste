@@ -329,9 +329,7 @@ SIGNAL_POLICIES: dict[str, SignalPolicy] = {
 # Derived maps used by services (always built from SIGNAL_POLICIES)
 # ---------------------------------------------------------------------------
 
-SIGNAL_WEIGHTS: dict[str, float] = {
-    name: policy.weight for name, policy in SIGNAL_POLICIES.items()
-}
+SIGNAL_WEIGHTS: dict[str, float] = {name: policy.weight for name, policy in SIGNAL_POLICIES.items()}
 
 STATE_FROM_EVENT: dict[str, str] = {
     name: policy.user_title_state

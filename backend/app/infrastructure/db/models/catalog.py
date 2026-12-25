@@ -117,9 +117,7 @@ class Person(Base):
 class Credit(Base):
     __tablename__ = "credits"
     __table_args__ = (
-        UniqueConstraint(
-            "title_id", "person_id", "credit_type", "job", name="uq_credit_identity"
-        ),
+        UniqueConstraint("title_id", "person_id", "credit_type", "job", name="uq_credit_identity"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)

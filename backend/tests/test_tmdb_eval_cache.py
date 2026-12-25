@@ -113,7 +113,9 @@ def _movie_payload() -> dict[str, Any]:
 
 
 def _signals(media_type: str, payload: dict[str, Any]) -> tuple[list[float], dict[str, Any]]:
-    embedding, _features, meta = build_title_signals(**signal_inputs_from_payload(media_type, payload))
+    embedding, _features, meta = build_title_signals(
+        **signal_inputs_from_payload(media_type, payload)
+    )
     return embedding, meta
 
 

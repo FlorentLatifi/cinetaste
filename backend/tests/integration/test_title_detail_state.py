@@ -26,7 +26,9 @@ async def _signed_in(client: AsyncClient, api: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {res.json()['access_token']}"}
 
 
-async def _status(client: AsyncClient, api: str, headers, title_id) -> tuple[str | None, str | None]:
+async def _status(
+    client: AsyncClient, api: str, headers, title_id
+) -> tuple[str | None, str | None]:
     body = (await client.get(f"{api}/titles/{title_id}", headers=headers)).json()
     return body["my_state"], body["my_rating"]
 
@@ -203,9 +205,7 @@ async def test_history_rating_ignores_a_stale_stored_state(
     title_id = titles[0].id
     await _act(client, api_prefix, headers, title_id, "rate_4")
     await db_session.execute(
-        update(UserTitleState)
-        .where(UserTitleState.title_id == title_id)
-        .values(state="watchlist")
+        update(UserTitleState).where(UserTitleState.title_id == title_id).values(state="watchlist")
     )
     await db_session.commit()
 

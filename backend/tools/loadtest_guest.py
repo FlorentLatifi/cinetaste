@@ -42,7 +42,10 @@ from locust import HttpUser, between, events, task  # noqa: E402
 API = os.environ.get("LOADTEST_API_PREFIX", "/api/v1")
 # Seconds a simulated visitor pauses between actions. Real people take a few seconds per
 # card; for a stress run set LOADTEST_THINK_MIN=0 LOADTEST_THINK_MAX=0.05 (closed loop).
-THINK = (float(os.environ.get("LOADTEST_THINK_MIN", "0.5")), float(os.environ.get("LOADTEST_THINK_MAX", "2")))
+THINK = (
+    float(os.environ.get("LOADTEST_THINK_MIN", "0.5")),
+    float(os.environ.get("LOADTEST_THINK_MAX", "2")),
+)
 RATINGS = ["rate_4", "rate_4", "rate_3", "rate_1", "rate_2", "haven't_seen"]
 
 

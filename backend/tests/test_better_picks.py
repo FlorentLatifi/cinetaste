@@ -38,22 +38,29 @@ def _profile(loved: list[FakeTitle]) -> BuiltProfile:
     weight = SIGNAL_POLICIES["rate_4"].weight
     now = datetime.now(UTC)
     signals = [
-        EffectiveSignal(title_id=t.id, event_type="rate_4", weight=weight, raw_weight=weight, created_at=now)
+        EffectiveSignal(
+            title_id=t.id, event_type="rate_4", weight=weight, raw_weight=weight, created_at=now
+        )
         for t in loved
     ]
     return build_profile(
         signals,
         {
             t.id: ProfileTitle(
-                id=t.id, name=t.name, year=t.release_year,
-                feature_snapshot=t.extra["feature_snapshot"], embedding=t.embedding,
+                id=t.id,
+                name=t.name,
+                year=t.release_year,
+                feature_snapshot=t.extra["feature_snapshot"],
+                embedding=t.embedding,
             )
             for t in loved
         },
     )
 
 
-def _rank(catalog: list[FakeTitle], loved: list[FakeTitle], *, slate: int = 20, **kw) -> list[RankedItem]:  # noqa: ANN003
+def _rank(
+    catalog: list[FakeTitle], loved: list[FakeTitle], *, slate: int = 20, **kw
+) -> list[RankedItem]:  # noqa: ANN003
     built = _profile(loved)
     return rank_titles(
         user_vector=built.vector,
@@ -89,7 +96,9 @@ def test_a_childrens_film_is_a_family_cartoon_or_family_first() -> None:
     assert made_for_kids(FakeTitle(name="Paddington", genres=["Family", "Comedy"]))
     assert made_for_kids(FakeTitle(name="Bluey", genres=["Kids"], media_type="tv"))
     # TMDb tags these Family too, but nobody would call them children's films.
-    assert not made_for_kids(FakeTitle(name="It's a Wonderful Life", genres=["Drama", "Family", "Fantasy"]))
+    assert not made_for_kids(
+        FakeTitle(name="It's a Wonderful Life", genres=["Drama", "Family", "Fantasy"])
+    )
     assert not made_for_kids(FakeTitle(name="Akira", genres=["Animation", "Science Fiction"]))
 
 
@@ -118,7 +127,10 @@ def test_no_childrens_film_for_someone_who_never_liked_one() -> None:
 
 def test_one_liked_family_film_brings_childrens_films_back() -> None:
     catalog = _catalog_with_cartoons()
-    loved = [*_thrillers(3, start=500), FakeTitle(name="Loved Cartoon", genres=["Animation", "Family"], keywords=["toys"])]
+    loved = [
+        *_thrillers(3, start=500),
+        FakeTitle(name="Loved Cartoon", genres=["Animation", "Family"], keywords=["toys"]),
+    ]
     by_id = {t.id: t for t in catalog}
     assert any(made_for_kids(by_id[r.title_id]) for r in _rank(catalog, loved))
 
@@ -182,7 +194,11 @@ def test_loose_series_and_single_films_have_no_order() -> None:
 
 def test_parts_released_in_one_year_go_by_date_and_in_one_day_by_arrival() -> None:
     first, second, third = sorted((uuid4() for _ in range(3)), reverse=True)  # ids must not decide
-    rows = [(1, date(2003, 11, 5), third), (1, date(1999, 3, 31), first), (1, date(2003, 5, 15), second)]
+    rows = [
+        (1, date(2003, 11, 5), third),
+        (1, date(1999, 3, 31), first),
+        (1, date(2003, 5, 15), second),
+    ]
     assert story_order(rows) == {1: (first, second, third)}
     same_day = [(1, date(2003, 5, 15), i) for i in (first, second, third)]
     assert story_order(same_day) == {1: (first, second, third)}
@@ -222,7 +238,9 @@ def _outvoted_taste() -> tuple[list[FakeTitle], list[FakeTitle]]:
 def test_every_loved_film_is_named_on_a_card() -> None:
     catalog, loved = _outvoted_taste()
     ranked = _rank(catalog, loved, exploration_slots=0)
-    named = {n for r in ranked for reason in r.reasons for n in reason.evidence.get("liked_titles") or []}
+    named = {
+        n for r in ranked for reason in r.reasons for n in reason.evidence.get("liked_titles") or []
+    }
     assert "Whiplash" in named
     assert len(ranked) == len({r.title_id for r in ranked}) == 20
 
@@ -319,14 +337,25 @@ def test_a_second_reason_never_repeats_the_first() -> None:
 
 
 def test_reasons_leave_out_what_is_true_of_most_films() -> None:
-    title = {"genre:crime": 1.0, "kw:heist": 1.0, "country:US": 0.8, "lang:en": 0.8, "decade:1990": 0.9}
+    title = {
+        "genre:crime": 1.0,
+        "kw:heist": 1.0,
+        "country:US": 0.8,
+        "lang:en": 0.8,
+        "decade:1990": 0.9,
+    }
     text = " ".join(r.message for r in _reasons(title, title, [_anchor("Heat", kw__heist=1.0)]))
     for filler in ("American", "English", "1990", "center of your taste", "vein"):
         assert filler not in text
 
 
 def test_a_mood_tag_or_a_format_is_not_a_shared_theme() -> None:
-    tags = {"kw:appreciative": 1.0, "kw:black and white": 1.0, "kw:based on comic": 1.0, "kw:frightened": 1.0}
+    tags = {
+        "kw:appreciative": 1.0,
+        "kw:black and white": 1.0,
+        "kw:based on comic": 1.0,
+        "kw:frightened": 1.0,
+    }
     title = {"genre:crime": 1.0, **tags}
     anchor = build_anchor_from_title(
         title_id=uuid4(), name="Heat", event_type="rate_4", weight=1.55, feature_snapshot=title

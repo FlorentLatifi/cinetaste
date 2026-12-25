@@ -66,7 +66,9 @@ async def test_for_you_moves_to_the_sequel_once_part_one_is_rated(
 
     async def act(title: Title, event: str) -> None:
         res = await client.post(
-            f"{api_prefix}/titles/{title.id}/interactions", headers=headers, json={"event_type": event}
+            f"{api_prefix}/titles/{title.id}/interactions",
+            headers=headers,
+            json={"event_type": event},
         )
         assert res.status_code == 204, res.text
 

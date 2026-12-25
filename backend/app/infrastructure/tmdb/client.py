@@ -85,7 +85,9 @@ class TmdbClient:
                 await asyncio.sleep(delay)
                 continue
             if response.status_code == 429:
-                raise AppError("TMDB rate limit exceeded", status_code=503, code="tmdb_rate_limited")
+                raise AppError(
+                    "TMDB rate limit exceeded", status_code=503, code="tmdb_rate_limited"
+                )
             response.raise_for_status()
             return response.json()
         raise AssertionError("unreachable")  # pragma: no cover

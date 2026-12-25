@@ -278,7 +278,9 @@ def _date(value: str) -> datetime:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Accounts, onboarding and engagement with picks")
-    parser.add_argument("--since", type=_date, help=f"Start date (default: {DEFAULT_PERIOD_DAYS} days ago)")
+    parser.add_argument(
+        "--since", type=_date, help=f"Start date (default: {DEFAULT_PERIOD_DAYS} days ago)"
+    )
     parser.add_argument("--until", type=_date, help="End date, exclusive (default: now)")
     parser.add_argument("--window-days", type=int, default=DEFAULT_WINDOW_DAYS)
     parser.add_argument("--json", action="store_true", help="Print JSON instead of Markdown")

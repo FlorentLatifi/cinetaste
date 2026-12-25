@@ -527,7 +527,11 @@ class CatalogIngestService:
             )
             .order_by(fetched_on.asc().nulls_first(), Title.external_tmdb_id)
         )
-        return [ident for media_type, tmdb_id in rows.all() if (ident := (media_type, tmdb_id)) not in exclude]
+        return [
+            ident
+            for media_type, tmdb_id in rows.all()
+            if (ident := (media_type, tmdb_id)) not in exclude
+        ]
 
     async def upsert_movie(self, tmdb_id: int) -> str:
         await self._ensure_genres()
@@ -656,7 +660,9 @@ class CatalogIngestService:
                 details.append(_Detail.parse(media_type, payload))
             except Exception:
                 failed += 1
-                logger.exception("title_upsert_failed media_type=%s tmdb_id=%s", media_type, tmdb_id)
+                logger.exception(
+                    "title_upsert_failed media_type=%s tmdb_id=%s", media_type, tmdb_id
+                )
                 continue
             items.append((media_type, tmdb_id, payload))
 
@@ -706,7 +712,9 @@ class CatalogIngestService:
                 # Objects created in the rolled-back savepoint are gone; drop
                 # cached references so later titles look them up again.
                 self._forget_cached_rows()
-                logger.exception("title_upsert_failed media_type=%s tmdb_id=%s", media_type, tmdb_id)
+                logger.exception(
+                    "title_upsert_failed media_type=%s tmdb_id=%s", media_type, tmdb_id
+                )
                 continue
             created += status == "created"
             updated += status == "updated"
@@ -941,9 +949,7 @@ class CatalogIngestService:
             logger.debug("%s title tmdb_id=%s", status, row.tmdb_id)
         return outcomes
 
-    def _stage(
-        self, detail: _Detail, existing: Title | None
-    ) -> tuple[_Staged, dict[str, Any]]:
+    def _stage(self, detail: _Detail, existing: Title | None) -> tuple[_Staged, dict[str, Any]]:
         """Resolve one title's rows in memory and compute its columns; no statements."""
         genres = [self._genre(tmdb_id, name) for tmdb_id, name in detail.genres]
         keywords = [self._keyword(tmdb_id, name) for tmdb_id, name in detail.keywords]

@@ -50,7 +50,9 @@ async def test_followers_do_not_need_the_cache_to_work() -> None:
     flight, cache = SingleFlight[str](), Cache()
     results = await asyncio.gather(
         *(
-            flight.do("k", lookup=cache.lookup, compute=_compute(cache, store=False), wait_seconds=5)
+            flight.do(
+                "k", lookup=cache.lookup, compute=_compute(cache, store=False), wait_seconds=5
+            )
             for _ in range(10)
         )
     )
@@ -76,7 +78,9 @@ async def test_different_keys_are_independent() -> None:
     flight, cache_a, cache_b = SingleFlight[str](), Cache(), Cache()
     await asyncio.gather(
         flight.do("a", lookup=cache_a.lookup, compute=_compute(cache_a), wait_seconds=5),
-        flight.do("b", lookup=cache_b.lookup, compute=_compute(cache_b, result="other"), wait_seconds=5),
+        flight.do(
+            "b", lookup=cache_b.lookup, compute=_compute(cache_b, result="other"), wait_seconds=5
+        ),
     )
     assert (cache_a.computes, cache_b.computes) == (1, 1)
 
@@ -98,7 +102,9 @@ async def test_a_failing_leader_fails_alone_and_followers_do_the_work_themselves
         return_exceptions=True,
     )
     errors = [r for r in results if isinstance(r, Exception)]
-    assert len(errors) == 1 and isinstance(errors[0], RuntimeError), "only the leader sees its error"
+    assert len(errors) == 1 and isinstance(errors[0], RuntimeError), (
+        "only the leader sees its error"
+    )
     followers = [r for r in results if not isinstance(r, Exception)]
     assert [value for value, _ in followers] == ["deck"] * 4
     assert {how for _v, how in followers} == {"fallback"}
@@ -193,7 +199,10 @@ def test_works_across_event_loops() -> None:
     async def burst() -> None:
         cache.value = None
         results = await asyncio.gather(
-            *(flight.do("k", lookup=cache.lookup, compute=_compute(cache), wait_seconds=5) for _ in range(5))
+            *(
+                flight.do("k", lookup=cache.lookup, compute=_compute(cache), wait_seconds=5)
+                for _ in range(5)
+            )
         )
         assert {v for v, _ in results} == {"deck"}
 

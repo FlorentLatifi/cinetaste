@@ -277,7 +277,9 @@ async def test_a_password_reset_proves_the_mailbox() -> None:
     session.scalar = AsyncMock(return_value=row)
     session.get = AsyncMock(return_value=user)
 
-    await AuthService(session, _settings()).reset_password(token=raw, new_password="new-password-99")
+    await AuthService(session, _settings()).reset_password(
+        token=raw, new_password="new-password-99"
+    )
 
     assert user.email_verified_at is not None
 
@@ -297,7 +299,9 @@ async def test_a_reset_keeps_the_original_verification_time() -> None:
     session.scalar = AsyncMock(return_value=row)
     session.get = AsyncMock(return_value=user)
 
-    await AuthService(session, _settings()).reset_password(token=raw, new_password="new-password-99")
+    await AuthService(session, _settings()).reset_password(
+        token=raw, new_password="new-password-99"
+    )
 
     assert user.email_verified_at == first
 

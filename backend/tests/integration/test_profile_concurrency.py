@@ -39,7 +39,9 @@ async def _user(session: AsyncSession) -> User:
 async def _rate(user_id, title_id, event_type: str = "rate_4", weight: float = 1.55) -> None:
     async with async_session_factory() as session:
         session.add(
-            InteractionEvent(user_id=user_id, title_id=title_id, event_type=event_type, weight=weight)
+            InteractionEvent(
+                user_id=user_id, title_id=title_id, event_type=event_type, weight=weight
+            )
         )
         await session.commit()
 

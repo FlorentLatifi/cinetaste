@@ -163,10 +163,21 @@ from app.recommendation.explanations import _genre_phrase, person_label  # noqa:
 
 # Strings seen live that must never be produced again.
 BANNED = [
-    "mysterys", "science fictions", "crimes", "Dicaprio", "Gordon-levitt", "Mcconaughey",
-    "US cinema", "(en)", "language lane", "1950s threads", "action heavy action",
+    "mysterys",
+    "science fictions",
+    "crimes",
+    "Dicaprio",
+    "Gordon-levitt",
+    "Mcconaughey",
+    "US cinema",
+    "(en)",
+    "language lane",
+    "1950s threads",
+    "action heavy action",
     # Seen live after the first copy pass (22 Nov 2026).
-    "same director +", "a shared italy theme", "(same director —",
+    "same director +",
+    "a shared italy theme",
+    "(same director —",
 ]
 
 
@@ -202,7 +213,10 @@ def test_title_signals_carry_display_names() -> None:
         overview=None,
         genres=["Science Fiction"],
         keywords=[],
-        people=[PersonSignal("Leonardo DiCaprio", "cast", 0), PersonSignal("Christopher Nolan", "director")],
+        people=[
+            PersonSignal("Leonardo DiCaprio", "cast", 0),
+            PersonSignal("Christopher Nolan", "director"),
+        ],
         media_type="movie",
         release_year=2010,
         runtime=148,
@@ -222,9 +236,7 @@ def test_display_names_from_title_and_anchor_are_used() -> None:
         display_names={"person:director:jj abrams": "J.J. Abrams", "person:cast:unused": "X"},
     )
     assert anchor["display_names"] == {"person:director:jj abrams": "J.J. Abrams"}
-    text = _all_text(
-        _reasons({"person:director:jj abrams": 2.0}, cand, anchors=[anchor])
-    )
+    text = _all_text(_reasons({"person:director:jj abrams": 2.0}, cand, anchors=[anchor]))
     assert "J.J. Abrams" in text
     # Title-level names cover people the anchors do not mention.
     text = _all_text(
@@ -272,7 +284,9 @@ def test_origin_and_language_use_names_not_codes() -> None:
     assert "American" not in text  # true of most of the catalog, so not a reason
     assert "US cinema" not in text and "(ko)" not in text and "(en)" not in text
     # English is nearly every title, and an unmapped code has no name: neither is cited.
-    text = _all_text(_reasons({"lang:en": 1.5, "country:ZZ": 1.5}, {"lang:en": 0.85, "country:ZZ": 0.8}))
+    text = _all_text(
+        _reasons({"lang:en": 1.5, "country:ZZ": 1.5}, {"lang:en": 0.85, "country:ZZ": 0.8})
+    )
     assert "English" not in text and "ZZ" not in text
 
 
@@ -341,11 +355,14 @@ def test_lead_wording_varies_but_keeps_the_evidence() -> None:
         leads.add(re.split(r"[ ,:(]", msg, maxsplit=1)[0])
     assert len(leads) >= 2, f"every card opens the same way: {leads}"
     # Same card, same wording on every call.
-    assert _reasons({"person:director:christopher nolan": 2.0}, cand, anchors=[anchor], name="Film 3")[
-        0
-    ].message == _reasons(
-        {"person:director:christopher nolan": 2.0}, cand, anchors=[anchor], name="Film 3"
-    )[0].message
+    assert (
+        _reasons({"person:director:christopher nolan": 2.0}, cand, anchors=[anchor], name="Film 3")[
+            0
+        ].message
+        == _reasons(
+            {"person:director:christopher nolan": 2.0}, cand, anchors=[anchor], name="Film 3"
+        )[0].message
+    )
 
 
 def test_discovery_copy_keeps_its_facts() -> None:
@@ -373,14 +390,22 @@ def test_no_banned_string_across_a_wide_sweep() -> None:
         for t in tones:
             for ccode, lcode in (("US", "en"), ("KR", "ko"), ("GB", "en")):
                 cand = {
-                    f"genre:{g}": 1.0, f"tone:{t}": 1.0, f"country:{ccode}": 0.8,
-                    f"lang:{lcode}": 0.85, "decade:1950": 0.9, "kw:1950s": 0.9, "kw:heist": 0.9,
+                    f"genre:{g}": 1.0,
+                    f"tone:{t}": 1.0,
+                    f"country:{ccode}": 0.8,
+                    f"lang:{lcode}": 0.85,
+                    "decade:1950": 0.9,
+                    "kw:1950s": 0.9,
+                    "kw:heist": 0.9,
                 }
                 for role_name, role in people:
                     cand[f"person:{role}:{role_name}"] = 1.5
                 user = {k: 1.5 for k in cand}
                 anchor = build_anchor_from_title(
-                    title_id=uuid4(), name="Fav", event_type="rate_4", weight=1.55,
+                    title_id=uuid4(),
+                    name="Fav",
+                    event_type="rate_4",
+                    weight=1.55,
                     feature_snapshot=cand,
                 )
                 for r in _reasons(user, cand, anchors=[anchor], genres=(g,)):

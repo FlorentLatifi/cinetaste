@@ -191,7 +191,9 @@ def language_caps_for(
     if not mix.languages:
         return None
     floor = language_cap_for(slate_size) if base is None else base
-    return {lang: max(floor, _share_cap(share, slate_size)) for lang, share in mix.languages.items()}
+    return {
+        lang: max(floor, _share_cap(share, slate_size)) for lang, share in mix.languages.items()
+    }
 
 
 def tv_cap_for_user(mix: TasteMix, slate_size: int) -> int:
@@ -348,7 +350,9 @@ def catalog_percentiles(titles: Sequence[Any]) -> tuple[np.ndarray, np.ndarray]:
     popularity = percent_rank([float(t.popularity or 0.0) for t in titles])
     votes = np.full(n, np.nan, dtype=np.float64)
     known = [
-        (i, float(v)) for i, t in enumerate(titles) if (v := getattr(t, "vote_count", None)) is not None
+        (i, float(v))
+        for i, t in enumerate(titles)
+        if (v := getattr(t, "vote_count", None)) is not None
     ]
     if known:
         votes[[i for i, _ in known]] = percent_rank([v for _, v in known])
@@ -405,10 +409,7 @@ def annotate_discovery_reasons(
         extra.append(
             Reason(
                 code="hidden_gem",
-                message=(
-                    f"A hidden gem: rated ★{vote_average:.1f}, "
-                    "yet still under the radar"
-                ),
+                message=(f"A hidden gem: rated ★{vote_average:.1f}, yet still under the radar"),
                 evidence={
                     "vote_average": round(float(vote_average), 2),
                     "popularity": round(float(popularity), 2),
@@ -830,7 +831,9 @@ def _cover_loved_films(
                 if i not in taken
                 and channels.low_rated[i] == 0
                 and quotas.allows(i)
-                and not links.isdisjoint((channels.pool[i].extra or {}).get("feature_snapshot") or {})
+                and not links.isdisjoint(
+                    (channels.pool[i].extra or {}).get("feature_snapshot") or {}
+                )
                 and loved in covered_by(i)
                 and matches[i][0][0] >= LOVED_MIN_MATCH
             ),
@@ -1006,7 +1009,9 @@ def candidate_channels(
     )
 
 
-def blend_scores(channels: CandidateChannels, weights: RankingWeights = DEFAULT_WEIGHTS) -> np.ndarray:
+def blend_scores(
+    channels: CandidateChannels, weights: RankingWeights = DEFAULT_WEIGHTS
+) -> np.ndarray:
     """Score = weighted dense similarity + sparse overlap − sparse penalty
     + hidden-gem bonus + popularity prior (cold start, or warm when enabled)
     − low-rating penalty + quality prior (both off by default)."""

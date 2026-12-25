@@ -72,9 +72,7 @@ def test_repeated_implicit_events_count_once() -> None:
 
 def test_clear_removes_everything_before_it() -> None:
     t = uuid4()
-    signals = effective_title_signals(
-        [_event(t, "rate_4", 0), _event(t, "clear", 1)]
-    )
+    signals = effective_title_signals([_event(t, "rate_4", 0), _event(t, "clear", 1)])
     assert t not in signals
     signals = effective_title_signals(
         [_event(t, "rate_4", 0), _event(t, "clear", 1), _event(t, "rate_1", 2)]
@@ -101,14 +99,13 @@ def test_detail_page_watchlist_removal_cannot_erase_a_rating() -> None:
     t = uuid4()
     ui_path = ["rate_4", "watchlist"]
     assert resolve_title_state(ui_path).state == "like"
-    assert effective_title_signals([_event(t, e, i) for i, e in enumerate(ui_path)])[
-        t
-    ].event_type == "rate_4"
+    assert (
+        effective_title_signals([_event(t, e, i) for i, e in enumerate(ui_path)])[t].event_type
+        == "rate_4"
+    )
     explicit_reset = [*ui_path, "clear"]
     assert resolve_title_state(explicit_reset).state == "none"
-    assert t not in effective_title_signals(
-        [_event(t, e, i) for i, e in enumerate(explicit_reset)]
-    )
+    assert t not in effective_title_signals([_event(t, e, i) for i, e in enumerate(explicit_reset)])
 
 
 def test_rated_title_marked_watched_keeps_its_rating() -> None:
@@ -120,9 +117,10 @@ def test_rated_title_stays_out_of_for_you_after_havent_seen() -> None:
     seq = ["rate_3", "haven't_seen"]
     assert resolve_title_state(seq).state in FEED_EXCLUDE_STATES
     # Still an explain anchor, so it must not be recommended back.
-    assert effective_title_signals([_event(t, e, i) for i, e in enumerate(seq)])[
-        t
-    ].event_type == "rate_3"
+    assert (
+        effective_title_signals([_event(t, e, i) for i, e in enumerate(seq)])[t].event_type
+        == "rate_3"
+    )
 
 
 def test_rating_after_watchlist_or_clear_takes_over() -> None:
@@ -185,9 +183,7 @@ def test_vector_is_built_from_positive_signals_only() -> None:
 def test_anchors_come_from_strong_positive_opinions() -> None:
     fav = FakeTitle(name="Fav", genres=["Drama"])
     meh = FakeTitle(name="Meh", genres=["Drama"])
-    signals = effective_title_signals(
-        [_event(fav.id, "rate_4", 0), _event(meh.id, "rate_2", 1)]
-    )
+    signals = effective_title_signals([_event(fav.id, "rate_4", 0), _event(meh.id, "rate_2", 1)])
     built = build_profile(
         signals.values(), {fav.id: _profile_title(fav), meh.id: _profile_title(meh)}
     )
@@ -457,7 +453,9 @@ def test_synopsis_filler_words_do_not_create_similarity() -> None:
         runtime=100,
     )
     a = build_title_embedding(name="A", overview="the story of a young man and his life", **common)
-    b = build_title_embedding(name="B", overview="the story of a young woman and her world", **common)
+    b = build_title_embedding(
+        name="B", overview="the story of a young woman and her world", **common
+    )
     # Only genre/decade/runtime/format remain in common; synopsis filler adds nothing.
     assert cosine(a, b) == pytest.approx(1.0)
     # Real synopsis words do separate titles that share only coarse metadata.
@@ -573,7 +571,7 @@ def test_co_directed_film_counts_for_each_director() -> None:
         people=[PersonSignal("Ethan Coen", "director")],
     )
     others = [
-        FakeTitle(name=f"O{i}", genres=["Drama", "Comedy", "Horror"][i % 3:][:1], vote_average=7.0)
+        FakeTitle(name=f"O{i}", genres=["Drama", "Comedy", "Horror"][i % 3 :][:1], vote_average=7.0)
         for i in range(30)
     ]
     catalog = [*coens, solo_ethan, *others]
