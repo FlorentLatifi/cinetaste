@@ -165,8 +165,10 @@ once per computed slate, not per cache hit.
 
 ## Request path: `POST /guest/search`
 
-A visitor without an account looks for a film we didn't offer
-(`application/guest_search.py`). It runs the same query as `/titles/search` over
+A visitor without an account looks for a film we didn't offer, in the field under
+the films on the front page (`features/guest/searchAsYouType.ts`: one request per
+300 ms pause, the one before it cancelled). On the server
+(`application/guest_search.py`) it runs the same query as `/titles/search` over
 our own catalog, never TMDb, and writes nothing. The answer is cached for five
 minutes under a hash of the text (case and extra spaces ignored), and only the
 ids are kept, so many different searches cannot fill the small in-process store
