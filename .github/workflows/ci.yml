@@ -199,6 +199,13 @@ jobs:
       - name: Install
         run: npm ci
 
+      - name: Lint
+        run: npm run lint
+
+      # The app, then e2e/ and the config files, which the build does not check.
+      - name: Typecheck
+        run: npm run typecheck
+
       # Before the build: a broken pure function should fail in two seconds,
       # not after Playwright has downloaded a browser.
       - name: Unit tests + coverage gate

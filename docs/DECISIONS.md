@@ -4,6 +4,20 @@ Lightweight ADR-style log. Newest first.
 
 ---
 
+## 2026-12-25 — The frontend is linted with oxlint, and the tests are typechecked
+
+**Decision:** `npm run lint` (oxlint, with its React and jsx-a11y rules; any
+warning fails) and `npm run typecheck` (the app, then `e2e/` and the config files
+with Node's types) run in CI.
+**Why not ESLint:** `typescript-eslint` does not support TypeScript 7 and
+`eslint-plugin-jsx-a11y` does not support ESLint 10, so it would have meant
+going back a major version of one of them.
+**Off:** `jsx-a11y/prefer-tag-over-role` (mostly style) and
+`react/set-state-in-effect` (14 effects to rewrite, each a change of behaviour).
+**Revisit when:** those effects are rewritten.
+
+---
+
 ## 2026-12-25 — A pick is drawn as a cut between two films, in the dark
 
 ### Decision

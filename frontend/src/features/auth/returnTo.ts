@@ -18,6 +18,8 @@ export function returnPath(state: unknown): string | null {
   if (typeof from !== "string" || from.length === 0 || from.length > 2048) return null;
   // Same-app paths only: "/x" yes; "//host", "/\\host" and absolute URLs no.
   if (!from.startsWith("/") || from.startsWith("//") || from.startsWith("/\\")) return null;
+  // Control characters are what this line is here to refuse.
+  // oxlint-disable-next-line no-control-regex
   if (/[\u0000-\u001f]/.test(from)) return null;
   const path = from.split(/[?#]/, 1)[0];
   // Going back to a sign-in page after signing in would loop.
