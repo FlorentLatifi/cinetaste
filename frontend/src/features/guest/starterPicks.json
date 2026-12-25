@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T14:41:29.526Z",
+  "generated_at": "2026-12-25T18:09:38.531Z",
   "titles": {
     "e017f884-3eb3-4c93-a4ea-02af2ea58b84": {
       "media_type": "movie",
@@ -7760,6 +7760,168 @@
       ]
     }
   },
+  "films": {
+    "5d36ada4-4c20-4640-8565-52b78895fb4b": {
+      "name": "The Shawshank Redemption",
+      "poster_path": "/9cqNxx0GxF0bflZmeSMuL5tnGzr.jpg"
+    },
+    "bcfc9e21-a54e-4941-821d-47129ceb204c": {
+      "name": "Spirited Away",
+      "poster_path": "/jUo8cNmU400WtZiJss45HNXlQ2e.jpg"
+    },
+    "5348c174-1eba-4676-ad9c-31f1c3f170ff": {
+      "name": "The Dark Knight",
+      "poster_path": "/qJ2tW6WMUDux911r6m7haRef0WH.jpg"
+    },
+    "03231555-2ae5-4873-8f2d-00f99b5a5667": {
+      "name": "Parasite",
+      "poster_path": "/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg"
+    },
+    "fc2aa17e-d7ab-470d-b073-5113a48c8b94": {
+      "name": "Pulp Fiction",
+      "poster_path": "/vQWk5YBFWF4bZaofAbv0tShwBvQ.jpg"
+    },
+    "6626b108-1423-4720-b131-9a109340fedc": {
+      "name": "Amélie",
+      "poster_path": "/nSxDa3M9aMvGVLoItzWTepQ5h5d.jpg"
+    },
+    "047b26cc-014e-4eea-a865-0a076a61aec9": {
+      "name": "Get Out",
+      "poster_path": "/tFXcEccSQMf3lfhfXKSU9iRBpa3.jpg"
+    },
+    "d214ab84-3f1b-4d83-8b92-a688cd5573f0": {
+      "name": "Mad Max: Fury Road",
+      "poster_path": "/ulcAi4dKpAjHwYGS08vNyx9H6I9.jpg"
+    },
+    "5f18590c-84eb-4d06-8445-47dd7fed784f": {
+      "name": "The Godfather",
+      "poster_path": "/3bhkrj58Vtu7enYsRolD1fZdja1.jpg"
+    },
+    "f3cf60d1-29b4-4b8a-accb-a5cb947bcb86": {
+      "name": "La La Land",
+      "poster_path": "/uDO8zWDhfWwoFdKS4fzkUJt0Rf0.jpg"
+    },
+    "e9dc1a1f-368a-4759-8a40-d223c22f5c37": {
+      "name": "Inception",
+      "poster_path": "/ljsZTbVsrQSqZgWeep2B1QiDKuh.jpg"
+    },
+    "4ec28229-7dd8-4598-8abe-7970d773f14c": {
+      "name": "City of God",
+      "poster_path": "/k7eYdWvhYQyRQoU2TB2A2Xu2TfD.jpg"
+    },
+    "6f7e0737-2cb7-41e8-9297-cd90933b8475": {
+      "name": "The Grand Budapest Hotel",
+      "poster_path": "/eWdyYQreja6JGCzqHWXpWHDrrPo.jpg"
+    },
+    "6779df77-ff95-41f9-8461-8b87e2a3d3c0": {
+      "name": "Whiplash",
+      "poster_path": "/7fn624j5lj3xTme2SgiLCeuedmO.jpg"
+    },
+    "3d40d0c1-4f86-48cf-9c45-78cf2c58bc42": {
+      "name": "2001: A Space Odyssey",
+      "poster_path": "/ve72VxNqjGM69Uky4WTo2bK6rfq.jpg"
+    },
+    "af25497e-125e-443b-acc3-30dfaa253846": {
+      "name": "Fight Club",
+      "poster_path": "/jSziioSwPVrOy9Yow3XhWIBDjq1.jpg"
+    },
+    "7e06cc67-2cf3-4198-aa5c-cbf3d61fb956": {
+      "name": "Her",
+      "poster_path": "/eCOtqtfvn7mxGl6nfmq4b1exJRc.jpg"
+    },
+    "5563433c-0ea7-48ad-b7c6-296ba0042779": {
+      "name": "The Matrix",
+      "poster_path": "/dXNAPwY7VrqMAo51EKhhCJfaGb5.jpg"
+    },
+    "2183c87f-dda4-44b1-997f-5ef2e1a05a38": {
+      "name": "Pan's Labyrinth",
+      "poster_path": "/khBQ6nN5FLfg9XgPXIZDkABJjqo.jpg"
+    },
+    "69537bca-873f-45fb-a239-4b728393b0fc": {
+      "name": "Eternal Sunshine of the Spotless Mind",
+      "poster_path": "/5MwkWH9tYHv3mV9OdYTMR5qreIz.jpg"
+    },
+    "91ab3160-dd43-4f9a-9f0b-e33245e86275": {
+      "name": "Portrait of a Lady on Fire",
+      "poster_path": "/2LquGwEhbg3soxSCs9VNyh5VJd9.jpg"
+    },
+    "e163b964-fc47-4150-8f68-f9a5bb7d0621": {
+      "name": "Everything Everywhere All at Once",
+      "poster_path": "/u68AjlvlutfEIcpmbYpKcdi09ut.jpg"
+    },
+    "8a76bba8-1a7e-4847-a77a-e37d29f288ff": {
+      "name": "The Silence of the Lambs",
+      "poster_path": "/uS9m8OBk1A8eM9I042bx8XXpqAq.jpg"
+    },
+    "16bd5d06-0748-4977-aaf9-e65e66e762a6": {
+      "name": "Arrival",
+      "poster_path": "/pEzNVQfdzYDzVK0XqxERIw2x2se.jpg"
+    },
+    "99e6da27-6e76-4357-915f-975bd6d17c65": {
+      "name": "Moonlight",
+      "poster_path": "/qLnfEmPrDjJfPyyddLJPkXmshkp.jpg"
+    },
+    "3c6ca285-9efc-4204-92ec-e81cde4d171d": {
+      "name": "Superbad",
+      "poster_path": "/ek8e8txUyUwd2BNqj6lFEerJfbq.jpg"
+    },
+    "d616eee8-6ccf-4b74-b96e-1b10ae278ecc": {
+      "name": "The Thing",
+      "poster_path": "/tzGY49kseSE9QAKk47uuDGwnSCu.jpg"
+    },
+    "c2d751d1-e397-4f38-a19d-851cfa400991": {
+      "name": "Casablanca",
+      "poster_path": "/lGCEKlJo2CnWydQj7aamY7s1S7Q.jpg"
+    },
+    "78151583-442f-429d-8d89-74b0642ee603": {
+      "name": "Seven Samurai",
+      "poster_path": "/lOMGc8bnSwQhS4XyE1S99uH8NXf.jpg"
+    },
+    "3e1f0b18-6127-4c3a-8fe3-ab2495e92c33": {
+      "name": "Oldboy",
+      "poster_path": "/pWDtjs568ZfOTMbURQBYuT4Qxka.jpg"
+    },
+    "af33d2da-656f-482a-9d40-16971e537f73": {
+      "name": "The Big Lebowski",
+      "poster_path": "/3bv6WAp6BSxxYvB5ozKFUYuRA8C.jpg"
+    },
+    "133d95b1-373d-470d-b19f-314c3f66831e": {
+      "name": "There Will Be Blood",
+      "poster_path": "/fa0RDkAlCec0STeMNAhPaF89q6U.jpg"
+    },
+    "d308f220-4e0c-4ec9-9851-a1c89ed0b65d": {
+      "name": "Ratatouille",
+      "poster_path": "/t3vaWRPSf6WjDSamIkKDs1iQWna.jpg"
+    },
+    "9256a4bf-a50c-4f48-930c-ba29cfcbeb06": {
+      "name": "Interstellar",
+      "poster_path": "/yQvGrMoipbRoddT0ZR8tPoR7NfX.jpg"
+    },
+    "c5a32938-c495-4329-b261-e60ab188b56f": {
+      "name": "Green Book",
+      "poster_path": "/7BsvSuDQuoqhWmU2fL7W2GOcZHU.jpg"
+    },
+    "9f620818-a430-4b47-b9d4-a045e4fe8622": {
+      "name": "Princess Mononoke",
+      "poster_path": "/cMYCDADoLKLbB83g4WnJegaZimC.jpg"
+    },
+    "ff16bc45-9981-46a5-8737-10f5244ce97a": {
+      "name": "Dune",
+      "poster_path": "/v1tRXZ4JtD2Iv6fjkPvT4GiwslV.jpg"
+    },
+    "2befc1a2-6ac4-429b-80a0-ec1cf00c54bb": {
+      "name": "The Social Network",
+      "poster_path": "/n0ybibhJtQ5icDqTp8eRytcIHJx.jpg"
+    },
+    "072c947a-5b14-40dc-bf39-cfa468c0b1e5": {
+      "name": "No Country for Old Men",
+      "poster_path": "/6d5XOczc226jECq0LIX0siKtgHR.jpg"
+    },
+    "3db69607-d7ff-455c-92c9-5e3055e5d696": {
+      "name": "The Prestige",
+      "poster_path": "/Ag2B2KHKQPukjH7WutmgnnSNurZ.jpg"
+    }
+  },
   "picks": {
     "5d36ada4-4c20-4640-8565-52b78895fb4b": [
       {
@@ -7767,6 +7929,9 @@
         "subtitle": "Because you loved The Shawshank Redemption.\nSame director, Frank Darabont.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "5d36ada4-4c20-4640-8565-52b78895fb4b"
         ],
         "director": "Frank Darabont"
       },
@@ -7776,6 +7941,9 @@
         "codes": [
           "shared_genre",
           "hidden_gem"
+        ],
+        "cited": [
+          "5d36ada4-4c20-4640-8565-52b78895fb4b"
         ]
       },
       {
@@ -7784,6 +7952,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "5d36ada4-4c20-4640-8565-52b78895fb4b"
         ]
       },
       {
@@ -7792,6 +7963,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "5d36ada4-4c20-4640-8565-52b78895fb4b"
         ]
       },
       {
@@ -7800,6 +7974,9 @@
         "codes": [
           "because_you_liked",
           "hidden_gem"
+        ],
+        "cited": [
+          "5d36ada4-4c20-4640-8565-52b78895fb4b"
         ]
       },
       {
@@ -7808,6 +7985,9 @@
         "codes": [
           "because_you_liked",
           "hidden_gem"
+        ],
+        "cited": [
+          "5d36ada4-4c20-4640-8565-52b78895fb4b"
         ]
       },
       {
@@ -7816,13 +7996,17 @@
         "codes": [
           "similar_themes",
           "discovery"
-        ]
+        ],
+        "cited": []
       },
       {
         "id": "2b991ccf-4aeb-41b9-9c0c-0e672cae2cf1",
         "subtitle": "In the same drama vein as The Shawshank Redemption.",
         "codes": [
           "shared_genre"
+        ],
+        "cited": [
+          "5d36ada4-4c20-4640-8565-52b78895fb4b"
         ]
       },
       {
@@ -7831,6 +8015,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "5d36ada4-4c20-4640-8565-52b78895fb4b"
         ]
       },
       {
@@ -7838,6 +8025,9 @@
         "subtitle": "Because you loved The Shawshank Redemption.\nSame theme: corruption.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "5d36ada4-4c20-4640-8565-52b78895fb4b"
         ]
       }
     ],
@@ -7850,6 +8040,9 @@
           "similar_themes",
           "similar_language"
         ],
+        "cited": [
+          "bcfc9e21-a54e-4941-821d-47129ceb204c"
+        ],
         "director": "Hayao Miyazaki"
       },
       {
@@ -7859,6 +8052,9 @@
           "because_you_liked",
           "taste_blend",
           "similar_themes"
+        ],
+        "cited": [
+          "bcfc9e21-a54e-4941-821d-47129ceb204c"
         ],
         "director": "Hayao Miyazaki"
       },
@@ -7870,6 +8066,9 @@
           "taste_blend",
           "similar_cast"
         ],
+        "cited": [
+          "bcfc9e21-a54e-4941-821d-47129ceb204c"
+        ],
         "director": "Hayao Miyazaki"
       },
       {
@@ -7879,6 +8078,9 @@
           "because_you_liked",
           "similar_themes",
           "similar_language"
+        ],
+        "cited": [
+          "bcfc9e21-a54e-4941-821d-47129ceb204c"
         ]
       },
       {
@@ -7888,6 +8090,9 @@
           "because_you_liked",
           "similar_themes",
           "similar_language"
+        ],
+        "cited": [
+          "bcfc9e21-a54e-4941-821d-47129ceb204c"
         ]
       },
       {
@@ -7897,6 +8102,9 @@
           "because_you_liked",
           "similar_themes",
           "similar_language"
+        ],
+        "cited": [
+          "bcfc9e21-a54e-4941-821d-47129ceb204c"
         ]
       },
       {
@@ -7906,6 +8114,9 @@
           "because_you_liked",
           "similar_themes",
           "similar_language"
+        ],
+        "cited": [
+          "bcfc9e21-a54e-4941-821d-47129ceb204c"
         ]
       },
       {
@@ -7915,6 +8126,9 @@
           "because_you_liked",
           "similar_themes",
           "similar_language"
+        ],
+        "cited": [
+          "bcfc9e21-a54e-4941-821d-47129ceb204c"
         ]
       },
       {
@@ -7924,6 +8138,9 @@
           "because_you_liked",
           "similar_themes",
           "similar_language"
+        ],
+        "cited": [
+          "bcfc9e21-a54e-4941-821d-47129ceb204c"
         ]
       },
       {
@@ -7933,6 +8150,9 @@
           "because_you_liked",
           "similar_themes",
           "similar_language"
+        ],
+        "cited": [
+          "bcfc9e21-a54e-4941-821d-47129ceb204c"
         ]
       }
     ],
@@ -7945,6 +8165,9 @@
           "similar_cast",
           "similar_themes"
         ],
+        "cited": [
+          "5348c174-1eba-4676-ad9c-31f1c3f170ff"
+        ],
         "director": "Christopher Nolan"
       },
       {
@@ -7953,6 +8176,9 @@
         "codes": [
           "because_you_liked",
           "similar_cast"
+        ],
+        "cited": [
+          "5348c174-1eba-4676-ad9c-31f1c3f170ff"
         ],
         "director": "Christopher Nolan"
       },
@@ -7963,6 +8189,9 @@
           "because_you_liked",
           "similar_cast"
         ],
+        "cited": [
+          "5348c174-1eba-4676-ad9c-31f1c3f170ff"
+        ],
         "director": "Christopher Nolan"
       },
       {
@@ -7971,6 +8200,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "5348c174-1eba-4676-ad9c-31f1c3f170ff"
         ]
       },
       {
@@ -7980,6 +8212,9 @@
           "because_you_liked",
           "same_director",
           "similar_cast"
+        ],
+        "cited": [
+          "5348c174-1eba-4676-ad9c-31f1c3f170ff"
         ]
       },
       {
@@ -7988,6 +8223,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "5348c174-1eba-4676-ad9c-31f1c3f170ff"
         ]
       },
       {
@@ -7996,6 +8234,9 @@
         "codes": [
           "because_you_liked",
           "discovery"
+        ],
+        "cited": [
+          "5348c174-1eba-4676-ad9c-31f1c3f170ff"
         ]
       },
       {
@@ -8004,6 +8245,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "5348c174-1eba-4676-ad9c-31f1c3f170ff"
         ]
       },
       {
@@ -8011,6 +8255,9 @@
         "subtitle": "If you liked how dark The Dark Knight was, try this.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "5348c174-1eba-4676-ad9c-31f1c3f170ff"
         ]
       },
       {
@@ -8019,6 +8266,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "5348c174-1eba-4676-ad9c-31f1c3f170ff"
         ]
       }
     ],
@@ -8031,6 +8281,9 @@
           "similar_cast",
           "similar_themes"
         ],
+        "cited": [
+          "03231555-2ae5-4873-8f2d-00f99b5a5667"
+        ],
         "director": "Bong Joon Ho"
       },
       {
@@ -8041,6 +8294,9 @@
           "similar_cast",
           "similar_language"
         ],
+        "cited": [
+          "03231555-2ae5-4873-8f2d-00f99b5a5667"
+        ],
         "director": "Bong Joon Ho"
       },
       {
@@ -8050,6 +8306,9 @@
           "because_you_liked",
           "similar_themes",
           "similar_language"
+        ],
+        "cited": [
+          "03231555-2ae5-4873-8f2d-00f99b5a5667"
         ]
       },
       {
@@ -8059,6 +8318,9 @@
           "because_you_liked",
           "hidden_gem",
           "similar_themes"
+        ],
+        "cited": [
+          "03231555-2ae5-4873-8f2d-00f99b5a5667"
         ]
       },
       {
@@ -8067,6 +8329,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "03231555-2ae5-4873-8f2d-00f99b5a5667"
         ]
       },
       {
@@ -8075,6 +8340,9 @@
         "codes": [
           "shared_genre",
           "discovery"
+        ],
+        "cited": [
+          "03231555-2ae5-4873-8f2d-00f99b5a5667"
         ]
       },
       {
@@ -8084,6 +8352,9 @@
           "because_you_liked",
           "similar_cast",
           "similar_themes"
+        ],
+        "cited": [
+          "03231555-2ae5-4873-8f2d-00f99b5a5667"
         ]
       },
       {
@@ -8091,6 +8362,9 @@
         "subtitle": "In Korean, like Parasite.",
         "codes": [
           "similar_language"
+        ],
+        "cited": [
+          "03231555-2ae5-4873-8f2d-00f99b5a5667"
         ]
       },
       {
@@ -8099,6 +8373,9 @@
         "codes": [
           "because_you_liked",
           "similar_language"
+        ],
+        "cited": [
+          "03231555-2ae5-4873-8f2d-00f99b5a5667"
         ]
       },
       {
@@ -8107,6 +8384,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "03231555-2ae5-4873-8f2d-00f99b5a5667"
         ]
       }
     ],
@@ -8119,6 +8399,9 @@
           "similar_cast",
           "similar_themes"
         ],
+        "cited": [
+          "fc2aa17e-d7ab-470d-b073-5113a48c8b94"
+        ],
         "director": "Quentin Tarantino"
       },
       {
@@ -8129,6 +8412,9 @@
           "similar_cast",
           "similar_themes"
         ],
+        "cited": [
+          "fc2aa17e-d7ab-470d-b073-5113a48c8b94"
+        ],
         "director": "Quentin Tarantino"
       },
       {
@@ -8138,6 +8424,9 @@
           "because_you_liked",
           "similar_themes"
         ],
+        "cited": [
+          "fc2aa17e-d7ab-470d-b073-5113a48c8b94"
+        ],
         "director": "Quentin Tarantino"
       },
       {
@@ -8146,6 +8435,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "fc2aa17e-d7ab-470d-b073-5113a48c8b94"
         ]
       },
       {
@@ -8154,6 +8446,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "fc2aa17e-d7ab-470d-b073-5113a48c8b94"
         ]
       },
       {
@@ -8162,6 +8457,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "fc2aa17e-d7ab-470d-b073-5113a48c8b94"
         ]
       },
       {
@@ -8171,6 +8469,9 @@
           "because_you_liked",
           "hidden_gem",
           "discovery"
+        ],
+        "cited": [
+          "fc2aa17e-d7ab-470d-b073-5113a48c8b94"
         ]
       },
       {
@@ -8179,6 +8480,9 @@
         "codes": [
           "because_you_liked",
           "similar_cast"
+        ],
+        "cited": [
+          "fc2aa17e-d7ab-470d-b073-5113a48c8b94"
         ]
       },
       {
@@ -8187,6 +8491,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "fc2aa17e-d7ab-470d-b073-5113a48c8b94"
         ]
       },
       {
@@ -8194,6 +8501,9 @@
         "subtitle": "Dark, like Pulp Fiction.\nSame theme: neo-noir.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "fc2aa17e-d7ab-470d-b073-5113a48c8b94"
         ]
       }
     ],
@@ -8204,7 +8514,8 @@
         "codes": [
           "similar_themes",
           "similar_language"
-        ]
+        ],
+        "cited": []
       },
       {
         "id": "2edd3bb4-fd94-4e23-ae67-05893a2ae30c",
@@ -8212,7 +8523,8 @@
         "codes": [
           "similar_themes",
           "similar_language"
-        ]
+        ],
+        "cited": []
       },
       {
         "id": "4c6382c1-3398-4505-a86a-d87b8a561bf6",
@@ -8220,13 +8532,17 @@
         "codes": [
           "similar_themes",
           "similar_language"
-        ]
+        ],
+        "cited": []
       },
       {
         "id": "6db29f3c-2c84-4b60-be29-8b59405db943",
         "subtitle": "Because you loved Amélie.\nSame theme: romcom.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "6626b108-1423-4720-b131-9a109340fedc"
         ]
       },
       {
@@ -8234,6 +8550,9 @@
         "subtitle": "In French, like Amélie.",
         "codes": [
           "similar_language"
+        ],
+        "cited": [
+          "6626b108-1423-4720-b131-9a109340fedc"
         ]
       },
       {
@@ -8241,7 +8560,8 @@
         "subtitle": "A theme you tend to like: neighbor neighbor relationship.",
         "codes": [
           "similar_themes"
-        ]
+        ],
+        "cited": []
       },
       {
         "id": "7cf93f91-b3c4-42a9-89cf-392a224b879c",
@@ -8250,13 +8570,17 @@
           "similar_themes",
           "discovery",
           "similar_language"
-        ]
+        ],
+        "cited": []
       },
       {
         "id": "971ad4a7-34cf-4fbe-a069-be9adb4f6631",
         "subtitle": "A comedy, like Amélie.",
         "codes": [
           "shared_genre"
+        ],
+        "cited": [
+          "6626b108-1423-4720-b131-9a109340fedc"
         ]
       },
       {
@@ -8265,13 +8589,17 @@
         "codes": [
           "similar_themes",
           "similar_language"
-        ]
+        ],
+        "cited": []
       },
       {
         "id": "baa5bd66-e8df-4457-8b98-73db3dcb23c6",
         "subtitle": "In the same comedy vein as Amélie.",
         "codes": [
           "shared_genre"
+        ],
+        "cited": [
+          "6626b108-1423-4720-b131-9a109340fedc"
         ]
       }
     ],
@@ -8282,6 +8610,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "047b26cc-014e-4eea-a865-0a076a61aec9"
         ]
       },
       {
@@ -8290,6 +8621,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "047b26cc-014e-4eea-a865-0a076a61aec9"
         ]
       },
       {
@@ -8299,6 +8633,9 @@
           "because_you_liked",
           "similar_cast",
           "similar_themes"
+        ],
+        "cited": [
+          "047b26cc-014e-4eea-a865-0a076a61aec9"
         ]
       },
       {
@@ -8308,6 +8645,9 @@
           "because_you_liked",
           "hidden_gem",
           "similar_themes"
+        ],
+        "cited": [
+          "047b26cc-014e-4eea-a865-0a076a61aec9"
         ]
       },
       {
@@ -8316,6 +8656,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "047b26cc-014e-4eea-a865-0a076a61aec9"
         ]
       },
       {
@@ -8324,6 +8667,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "047b26cc-014e-4eea-a865-0a076a61aec9"
         ]
       },
       {
@@ -8332,6 +8678,9 @@
         "codes": [
           "because_you_liked",
           "discovery"
+        ],
+        "cited": [
+          "047b26cc-014e-4eea-a865-0a076a61aec9"
         ]
       },
       {
@@ -8340,6 +8689,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "047b26cc-014e-4eea-a865-0a076a61aec9"
         ]
       },
       {
@@ -8348,6 +8700,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "047b26cc-014e-4eea-a865-0a076a61aec9"
         ]
       },
       {
@@ -8356,6 +8711,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "047b26cc-014e-4eea-a865-0a076a61aec9"
         ]
       }
     ],
@@ -8368,6 +8726,9 @@
           "similar_cast",
           "similar_themes"
         ],
+        "cited": [
+          "d214ab84-3f1b-4d83-8b92-a688cd5573f0"
+        ],
         "director": "George Miller"
       },
       {
@@ -8376,6 +8737,9 @@
         "codes": [
           "because_you_liked",
           "same_director"
+        ],
+        "cited": [
+          "d214ab84-3f1b-4d83-8b92-a688cd5573f0"
         ]
       },
       {
@@ -8384,6 +8748,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "d214ab84-3f1b-4d83-8b92-a688cd5573f0"
         ]
       },
       {
@@ -8391,6 +8758,9 @@
         "subtitle": "In the same bleak mood as Mad Max: Fury Road.\nSame theme: dystopia.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "d214ab84-3f1b-4d83-8b92-a688cd5573f0"
         ]
       },
       {
@@ -8398,6 +8768,9 @@
         "subtitle": "Because you loved Mad Max: Fury Road.\nTom Hardy is in this one too.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "d214ab84-3f1b-4d83-8b92-a688cd5573f0"
         ]
       },
       {
@@ -8405,6 +8778,9 @@
         "subtitle": "Bleak, like Mad Max: Fury Road.\nSame theme: dystopia.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "d214ab84-3f1b-4d83-8b92-a688cd5573f0"
         ]
       },
       {
@@ -8413,6 +8789,9 @@
         "codes": [
           "because_you_liked",
           "discovery"
+        ],
+        "cited": [
+          "d214ab84-3f1b-4d83-8b92-a688cd5573f0"
         ]
       },
       {
@@ -8421,6 +8800,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "d214ab84-3f1b-4d83-8b92-a688cd5573f0"
         ]
       },
       {
@@ -8428,6 +8810,9 @@
         "subtitle": "Bleak, like Mad Max: Fury Road.\nSame theme: dystopia.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "d214ab84-3f1b-4d83-8b92-a688cd5573f0"
         ]
       },
       {
@@ -8436,6 +8821,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "d214ab84-3f1b-4d83-8b92-a688cd5573f0"
         ]
       }
     ],
@@ -8448,6 +8836,9 @@
           "similar_cast",
           "similar_themes"
         ],
+        "cited": [
+          "5f18590c-84eb-4d06-8445-47dd7fed784f"
+        ],
         "director": "Francis Ford Coppola"
       },
       {
@@ -8457,6 +8848,9 @@
           "because_you_liked",
           "similar_cast"
         ],
+        "cited": [
+          "5f18590c-84eb-4d06-8445-47dd7fed784f"
+        ],
         "director": "Francis Ford Coppola"
       },
       {
@@ -8465,6 +8859,9 @@
         "codes": [
           "because_you_liked"
         ],
+        "cited": [
+          "5f18590c-84eb-4d06-8445-47dd7fed784f"
+        ],
         "director": "Francis Ford Coppola"
       },
       {
@@ -8472,6 +8869,9 @@
         "subtitle": "Because you loved The Godfather.\nAl Pacino is in this one too.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "5f18590c-84eb-4d06-8445-47dd7fed784f"
         ]
       },
       {
@@ -8480,6 +8880,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "5f18590c-84eb-4d06-8445-47dd7fed784f"
         ]
       },
       {
@@ -8488,6 +8891,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "5f18590c-84eb-4d06-8445-47dd7fed784f"
         ]
       },
       {
@@ -8496,6 +8902,9 @@
         "codes": [
           "shared_genre",
           "discovery"
+        ],
+        "cited": [
+          "5f18590c-84eb-4d06-8445-47dd7fed784f"
         ]
       },
       {
@@ -8504,6 +8913,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "5f18590c-84eb-4d06-8445-47dd7fed784f"
         ]
       },
       {
@@ -8512,6 +8924,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "5f18590c-84eb-4d06-8445-47dd7fed784f"
         ]
       },
       {
@@ -8519,6 +8934,9 @@
         "subtitle": "A drama, like The Godfather.",
         "codes": [
           "shared_genre"
+        ],
+        "cited": [
+          "5f18590c-84eb-4d06-8445-47dd7fed784f"
         ]
       }
     ],
@@ -8529,6 +8947,9 @@
         "codes": [
           "because_you_liked"
         ],
+        "cited": [
+          "f3cf60d1-29b4-4b8a-accb-a5cb947bcb86"
+        ],
         "director": "Damien Chazelle"
       },
       {
@@ -8536,6 +8957,9 @@
         "subtitle": "A comedy, like La La Land.",
         "codes": [
           "shared_genre"
+        ],
+        "cited": [
+          "f3cf60d1-29b4-4b8a-accb-a5cb947bcb86"
         ]
       },
       {
@@ -8543,6 +8967,9 @@
         "subtitle": "Because you loved La La Land.\nEmma Stone is in this one too.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "f3cf60d1-29b4-4b8a-accb-a5cb947bcb86"
         ]
       },
       {
@@ -8550,13 +8977,17 @@
         "subtitle": "A theme you tend to like: pianist.",
         "codes": [
           "similar_themes"
-        ]
+        ],
+        "cited": []
       },
       {
         "id": "6db29f3c-2c84-4b60-be29-8b59405db943",
         "subtitle": "Because you loved La La Land.\nSame theme: romcom.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "f3cf60d1-29b4-4b8a-accb-a5cb947bcb86"
         ]
       },
       {
@@ -8565,6 +8996,9 @@
         "codes": [
           "shared_genre",
           "hidden_gem"
+        ],
+        "cited": [
+          "f3cf60d1-29b4-4b8a-accb-a5cb947bcb86"
         ]
       },
       {
@@ -8572,6 +9006,9 @@
         "subtitle": "If La La Land is your kind of comedy, try this.",
         "codes": [
           "shared_genre"
+        ],
+        "cited": [
+          "f3cf60d1-29b4-4b8a-accb-a5cb947bcb86"
         ]
       },
       {
@@ -8579,6 +9016,9 @@
         "subtitle": "A drama, like La La Land.",
         "codes": [
           "shared_genre"
+        ],
+        "cited": [
+          "f3cf60d1-29b4-4b8a-accb-a5cb947bcb86"
         ]
       },
       {
@@ -8586,6 +9026,9 @@
         "subtitle": "Because you loved La La Land.\nSame theme: dance.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "f3cf60d1-29b4-4b8a-accb-a5cb947bcb86"
         ]
       },
       {
@@ -8593,6 +9036,9 @@
         "subtitle": "A comedy, like La La Land.",
         "codes": [
           "shared_genre"
+        ],
+        "cited": [
+          "f3cf60d1-29b4-4b8a-accb-a5cb947bcb86"
         ]
       }
     ],
@@ -8604,6 +9050,9 @@
           "because_you_liked",
           "similar_cast"
         ],
+        "cited": [
+          "e9dc1a1f-368a-4759-8a40-d223c22f5c37"
+        ],
         "director": "Christopher Nolan"
       },
       {
@@ -8612,6 +9061,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "e9dc1a1f-368a-4759-8a40-d223c22f5c37"
         ],
         "director": "Christopher Nolan"
       },
@@ -8622,6 +9074,9 @@
           "because_you_liked",
           "similar_cast"
         ],
+        "cited": [
+          "e9dc1a1f-368a-4759-8a40-d223c22f5c37"
+        ],
         "director": "Christopher Nolan"
       },
       {
@@ -8629,6 +9084,9 @@
         "subtitle": "Stylish, like Inception.\nSame theme: heist.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "e9dc1a1f-368a-4759-8a40-d223c22f5c37"
         ]
       },
       {
@@ -8636,6 +9094,9 @@
         "subtitle": "Because you loved Inception.\nLeonardo DiCaprio is in this one too.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "e9dc1a1f-368a-4759-8a40-d223c22f5c37"
         ]
       },
       {
@@ -8643,6 +9104,9 @@
         "subtitle": "Because you loved Inception.\nSame theme: spy.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "e9dc1a1f-368a-4759-8a40-d223c22f5c37"
         ]
       },
       {
@@ -8652,6 +9116,9 @@
           "shared_genre",
           "hidden_gem",
           "discovery"
+        ],
+        "cited": [
+          "e9dc1a1f-368a-4759-8a40-d223c22f5c37"
         ]
       },
       {
@@ -8659,6 +9126,9 @@
         "subtitle": "If you liked how stylish Inception was, try this.\nSame theme: heist.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "e9dc1a1f-368a-4759-8a40-d223c22f5c37"
         ]
       },
       {
@@ -8667,6 +9137,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "e9dc1a1f-368a-4759-8a40-d223c22f5c37"
         ]
       },
       {
@@ -8674,6 +9147,9 @@
         "subtitle": "In the same stylish mood as Inception.\nSame theme: heist.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "e9dc1a1f-368a-4759-8a40-d223c22f5c37"
         ]
       }
     ],
@@ -8685,6 +9161,9 @@
           "because_you_liked",
           "similar_cast",
           "similar_themes"
+        ],
+        "cited": [
+          "4ec28229-7dd8-4598-8abe-7970d773f14c"
         ]
       },
       {
@@ -8693,6 +9172,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "4ec28229-7dd8-4598-8abe-7970d773f14c"
         ]
       },
       {
@@ -8702,6 +9184,9 @@
           "because_you_liked",
           "similar_themes",
           "similar_language"
+        ],
+        "cited": [
+          "4ec28229-7dd8-4598-8abe-7970d773f14c"
         ]
       },
       {
@@ -8710,6 +9195,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "4ec28229-7dd8-4598-8abe-7970d773f14c"
         ]
       },
       {
@@ -8719,7 +9207,8 @@
           "similar_themes",
           "hidden_gem",
           "similar_language"
-        ]
+        ],
+        "cited": []
       },
       {
         "id": "b4ab493e-6171-4eeb-934a-35186fcdf952",
@@ -8727,6 +9216,9 @@
         "codes": [
           "because_you_liked",
           "similar_language"
+        ],
+        "cited": [
+          "4ec28229-7dd8-4598-8abe-7970d773f14c"
         ]
       },
       {
@@ -8735,6 +9227,9 @@
         "codes": [
           "similar_language",
           "discovery"
+        ],
+        "cited": [
+          "4ec28229-7dd8-4598-8abe-7970d773f14c"
         ]
       },
       {
@@ -8742,6 +9237,9 @@
         "subtitle": "In Portuguese, like City of God.",
         "codes": [
           "similar_language"
+        ],
+        "cited": [
+          "4ec28229-7dd8-4598-8abe-7970d773f14c"
         ]
       },
       {
@@ -8751,6 +9249,9 @@
           "because_you_liked",
           "similar_themes",
           "similar_language"
+        ],
+        "cited": [
+          "4ec28229-7dd8-4598-8abe-7970d773f14c"
         ]
       },
       {
@@ -8759,6 +9260,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "4ec28229-7dd8-4598-8abe-7970d773f14c"
         ]
       }
     ],
@@ -8771,6 +9275,9 @@
           "taste_blend",
           "similar_cast"
         ],
+        "cited": [
+          "6f7e0737-2cb7-41e8-9297-cd90933b8475"
+        ],
         "director": "Wes Anderson"
       },
       {
@@ -8778,6 +9285,9 @@
         "subtitle": "Because you loved The Grand Budapest Hotel.\nSame theme: hotel.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "6f7e0737-2cb7-41e8-9297-cd90933b8475"
         ]
       },
       {
@@ -8785,6 +9295,9 @@
         "subtitle": "A comedy, like The Grand Budapest Hotel.",
         "codes": [
           "shared_genre"
+        ],
+        "cited": [
+          "6f7e0737-2cb7-41e8-9297-cd90933b8475"
         ]
       },
       {
@@ -8793,6 +9306,9 @@
         "codes": [
           "shared_genre",
           "hidden_gem"
+        ],
+        "cited": [
+          "6f7e0737-2cb7-41e8-9297-cd90933b8475"
         ]
       },
       {
@@ -8800,6 +9316,9 @@
         "subtitle": "In the same comedy vein as The Grand Budapest Hotel.",
         "codes": [
           "shared_genre"
+        ],
+        "cited": [
+          "6f7e0737-2cb7-41e8-9297-cd90933b8475"
         ]
       },
       {
@@ -8808,6 +9327,9 @@
         "codes": [
           "shared_genre",
           "hidden_gem"
+        ],
+        "cited": [
+          "6f7e0737-2cb7-41e8-9297-cd90933b8475"
         ]
       },
       {
@@ -8816,6 +9338,9 @@
         "codes": [
           "shared_genre",
           "discovery"
+        ],
+        "cited": [
+          "6f7e0737-2cb7-41e8-9297-cd90933b8475"
         ]
       },
       {
@@ -8823,6 +9348,9 @@
         "subtitle": "In the same comedy vein as The Grand Budapest Hotel.",
         "codes": [
           "shared_genre"
+        ],
+        "cited": [
+          "6f7e0737-2cb7-41e8-9297-cd90933b8475"
         ]
       },
       {
@@ -8830,7 +9358,8 @@
         "subtitle": "You tend to like coming-of-age comedies and dramas.",
         "codes": [
           "taste_blend"
-        ]
+        ],
+        "cited": []
       },
       {
         "id": "52d38766-7734-41ab-9892-327f9bb1b922",
@@ -8838,6 +9367,9 @@
         "codes": [
           "because_you_liked",
           "taste_blend"
+        ],
+        "cited": [
+          "6f7e0737-2cb7-41e8-9297-cd90933b8475"
         ]
       }
     ],
@@ -8848,6 +9380,9 @@
         "codes": [
           "because_you_liked"
         ],
+        "cited": [
+          "6779df77-ff95-41f9-8461-8b87e2a3d3c0"
+        ],
         "director": "Damien Chazelle"
       },
       {
@@ -8856,6 +9391,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "6779df77-ff95-41f9-8461-8b87e2a3d3c0"
         ]
       },
       {
@@ -8864,6 +9402,9 @@
         "codes": [
           "shared_genre",
           "hidden_gem"
+        ],
+        "cited": [
+          "6779df77-ff95-41f9-8461-8b87e2a3d3c0"
         ]
       },
       {
@@ -8871,20 +9412,25 @@
         "subtitle": "A theme you tend to like: New York City.",
         "codes": [
           "similar_themes"
-        ]
+        ],
+        "cited": []
       },
       {
         "id": "95c83bc4-afca-44b7-92e5-2b7e9bd13e0c",
         "subtitle": "A theme you tend to like: obsession.",
         "codes": [
           "similar_themes"
-        ]
+        ],
+        "cited": []
       },
       {
         "id": "02292fc5-f641-4bea-92f1-9f5055706a2c",
         "subtitle": "Because you loved Whiplash.\nJ.K. Simmons is in this one too.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "6779df77-ff95-41f9-8461-8b87e2a3d3c0"
         ]
       },
       {
@@ -8893,7 +9439,8 @@
         "codes": [
           "similar_themes",
           "discovery"
-        ]
+        ],
+        "cited": []
       },
       {
         "id": "4a27cbc7-7187-4ead-96ab-fe977a0562e9",
@@ -8901,6 +9448,9 @@
         "codes": [
           "shared_genre",
           "hidden_gem"
+        ],
+        "cited": [
+          "6779df77-ff95-41f9-8461-8b87e2a3d3c0"
         ]
       },
       {
@@ -8908,6 +9458,9 @@
         "subtitle": "Because you loved Whiplash.\nSame theme: musician.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "6779df77-ff95-41f9-8461-8b87e2a3d3c0"
         ]
       },
       {
@@ -8915,6 +9468,9 @@
         "subtitle": "If Whiplash is your kind of drama, try this.",
         "codes": [
           "shared_genre"
+        ],
+        "cited": [
+          "6779df77-ff95-41f9-8461-8b87e2a3d3c0"
         ]
       }
     ],
@@ -8925,6 +9481,9 @@
         "codes": [
           "because_you_liked"
         ],
+        "cited": [
+          "3d40d0c1-4f86-48cf-9c45-78cf2c58bc42"
+        ],
         "director": "Stanley Kubrick"
       },
       {
@@ -8932,6 +9491,9 @@
         "subtitle": "Because you loved 2001: A Space Odyssey.\nSame director, Stanley Kubrick.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "3d40d0c1-4f86-48cf-9c45-78cf2c58bc42"
         ],
         "director": "Stanley Kubrick"
       },
@@ -8941,6 +9503,9 @@
         "codes": [
           "because_you_liked"
         ],
+        "cited": [
+          "3d40d0c1-4f86-48cf-9c45-78cf2c58bc42"
+        ],
         "director": "Stanley Kubrick"
       },
       {
@@ -8949,6 +9514,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "3d40d0c1-4f86-48cf-9c45-78cf2c58bc42"
         ]
       },
       {
@@ -8957,6 +9525,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "3d40d0c1-4f86-48cf-9c45-78cf2c58bc42"
         ]
       },
       {
@@ -8964,6 +9535,9 @@
         "subtitle": "Because you loved 2001: A Space Odyssey.\nKeir Dullea is in this one too.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "3d40d0c1-4f86-48cf-9c45-78cf2c58bc42"
         ]
       },
       {
@@ -8972,7 +9546,8 @@
         "codes": [
           "similar_themes",
           "discovery"
-        ]
+        ],
+        "cited": []
       },
       {
         "id": "41648e95-4012-4ed9-be67-d35db2ccf1a2",
@@ -8980,6 +9555,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "3d40d0c1-4f86-48cf-9c45-78cf2c58bc42"
         ]
       },
       {
@@ -8987,6 +9565,9 @@
         "subtitle": "In the same cerebral mood as 2001: A Space Odyssey.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "3d40d0c1-4f86-48cf-9c45-78cf2c58bc42"
         ]
       },
       {
@@ -8996,6 +9577,9 @@
           "because_you_liked",
           "hidden_gem",
           "similar_themes"
+        ],
+        "cited": [
+          "3d40d0c1-4f86-48cf-9c45-78cf2c58bc42"
         ]
       }
     ],
@@ -9008,6 +9592,9 @@
           "similar_cast",
           "similar_themes"
         ],
+        "cited": [
+          "af25497e-125e-443b-acc3-30dfaa253846"
+        ],
         "director": "David Fincher"
       },
       {
@@ -9018,6 +9605,9 @@
           "similar_cast",
           "similar_themes"
         ],
+        "cited": [
+          "af25497e-125e-443b-acc3-30dfaa253846"
+        ],
         "director": "David Fincher"
       },
       {
@@ -9025,6 +9615,9 @@
         "subtitle": "Because you loved Fight Club.\nSame director, David Fincher.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "af25497e-125e-443b-acc3-30dfaa253846"
         ],
         "director": "David Fincher"
       },
@@ -9034,6 +9627,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "af25497e-125e-443b-acc3-30dfaa253846"
         ]
       },
       {
@@ -9041,6 +9637,9 @@
         "subtitle": "Bleak, like Fight Club.\nSame theme: dystopia.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "af25497e-125e-443b-acc3-30dfaa253846"
         ]
       },
       {
@@ -9049,6 +9648,9 @@
         "codes": [
           "because_you_liked",
           "similar_cast"
+        ],
+        "cited": [
+          "af25497e-125e-443b-acc3-30dfaa253846"
         ]
       },
       {
@@ -9057,6 +9659,9 @@
         "codes": [
           "because_you_liked",
           "discovery"
+        ],
+        "cited": [
+          "af25497e-125e-443b-acc3-30dfaa253846"
         ]
       },
       {
@@ -9064,6 +9669,9 @@
         "subtitle": "In the same bleak mood as Fight Club.\nSame theme: dystopia.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "af25497e-125e-443b-acc3-30dfaa253846"
         ]
       },
       {
@@ -9072,6 +9680,9 @@
         "codes": [
           "shared_genre",
           "hidden_gem"
+        ],
+        "cited": [
+          "af25497e-125e-443b-acc3-30dfaa253846"
         ]
       },
       {
@@ -9079,6 +9690,9 @@
         "subtitle": "In the same drama vein as Fight Club.",
         "codes": [
           "shared_genre"
+        ],
+        "cited": [
+          "af25497e-125e-443b-acc3-30dfaa253846"
         ]
       }
     ],
@@ -9089,6 +9703,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "7e06cc67-2cf3-4198-aa5c-cbf3d61fb956"
         ]
       },
       {
@@ -9097,6 +9714,9 @@
         "codes": [
           "because_you_liked",
           "hidden_gem"
+        ],
+        "cited": [
+          "7e06cc67-2cf3-4198-aa5c-cbf3d61fb956"
         ]
       },
       {
@@ -9105,6 +9725,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "7e06cc67-2cf3-4198-aa5c-cbf3d61fb956"
         ]
       },
       {
@@ -9112,6 +9735,9 @@
         "subtitle": "A romance, like Her.",
         "codes": [
           "shared_genre"
+        ],
+        "cited": [
+          "7e06cc67-2cf3-4198-aa5c-cbf3d61fb956"
         ]
       },
       {
@@ -9120,6 +9746,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "7e06cc67-2cf3-4198-aa5c-cbf3d61fb956"
         ]
       },
       {
@@ -9128,6 +9757,9 @@
         "codes": [
           "because_you_liked",
           "discovery"
+        ],
+        "cited": [
+          "7e06cc67-2cf3-4198-aa5c-cbf3d61fb956"
         ]
       },
       {
@@ -9135,6 +9767,9 @@
         "subtitle": "In the same romance vein as Her.",
         "codes": [
           "shared_genre"
+        ],
+        "cited": [
+          "7e06cc67-2cf3-4198-aa5c-cbf3d61fb956"
         ]
       },
       {
@@ -9142,7 +9777,8 @@
         "subtitle": "With Chris Pratt, who you tend to like.",
         "codes": [
           "similar_cast"
-        ]
+        ],
+        "cited": []
       },
       {
         "id": "a71d1f04-60c9-42d5-9b2d-ba98b402be80",
@@ -9150,6 +9786,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "7e06cc67-2cf3-4198-aa5c-cbf3d61fb956"
         ]
       },
       {
@@ -9157,6 +9796,9 @@
         "subtitle": "A drama, like Her.",
         "codes": [
           "shared_genre"
+        ],
+        "cited": [
+          "7e06cc67-2cf3-4198-aa5c-cbf3d61fb956"
         ]
       }
     ],
@@ -9169,6 +9811,9 @@
           "similar_cast",
           "similar_themes"
         ],
+        "cited": [
+          "5563433c-0ea7-48ad-b7c6-296ba0042779"
+        ],
         "director": "Lana Wachowski"
       },
       {
@@ -9177,6 +9822,9 @@
         "codes": [
           "because_you_liked",
           "similar_cast"
+        ],
+        "cited": [
+          "5563433c-0ea7-48ad-b7c6-296ba0042779"
         ]
       },
       {
@@ -9185,6 +9833,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "5563433c-0ea7-48ad-b7c6-296ba0042779"
         ]
       },
       {
@@ -9193,6 +9844,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "5563433c-0ea7-48ad-b7c6-296ba0042779"
         ]
       },
       {
@@ -9201,6 +9855,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "5563433c-0ea7-48ad-b7c6-296ba0042779"
         ]
       },
       {
@@ -9209,6 +9866,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "5563433c-0ea7-48ad-b7c6-296ba0042779"
         ]
       },
       {
@@ -9217,6 +9877,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "5563433c-0ea7-48ad-b7c6-296ba0042779"
         ]
       },
       {
@@ -9225,6 +9888,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "5563433c-0ea7-48ad-b7c6-296ba0042779"
         ]
       },
       {
@@ -9233,6 +9899,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "5563433c-0ea7-48ad-b7c6-296ba0042779"
         ]
       },
       {
@@ -9241,6 +9910,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "5563433c-0ea7-48ad-b7c6-296ba0042779"
         ]
       }
     ],
@@ -9252,6 +9924,9 @@
           "because_you_liked",
           "similar_themes"
         ],
+        "cited": [
+          "2183c87f-dda4-44b1-997f-5ef2e1a05a38"
+        ],
         "director": "Guillermo del Toro"
       },
       {
@@ -9260,7 +9935,8 @@
         "codes": [
           "similar_themes",
           "similar_language"
-        ]
+        ],
+        "cited": []
       },
       {
         "id": "e33143a6-2768-457d-aed5-f9e470a76ae5",
@@ -9268,6 +9944,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "2183c87f-dda4-44b1-997f-5ef2e1a05a38"
         ]
       },
       {
@@ -9275,6 +9954,9 @@
         "subtitle": "A war story, like Pan's Labyrinth.\nSame theme: cruelty.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "2183c87f-dda4-44b1-997f-5ef2e1a05a38"
         ]
       },
       {
@@ -9283,6 +9965,9 @@
         "codes": [
           "because_you_liked",
           "hidden_gem"
+        ],
+        "cited": [
+          "2183c87f-dda4-44b1-997f-5ef2e1a05a38"
         ]
       },
       {
@@ -9291,6 +9976,9 @@
         "codes": [
           "shared_genre",
           "discovery"
+        ],
+        "cited": [
+          "2183c87f-dda4-44b1-997f-5ef2e1a05a38"
         ]
       },
       {
@@ -9299,6 +9987,9 @@
         "codes": [
           "similar_language",
           "hidden_gem"
+        ],
+        "cited": [
+          "2183c87f-dda4-44b1-997f-5ef2e1a05a38"
         ]
       },
       {
@@ -9307,6 +9998,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "2183c87f-dda4-44b1-997f-5ef2e1a05a38"
         ]
       },
       {
@@ -9314,6 +10008,9 @@
         "subtitle": "In Spanish, like Pan's Labyrinth.",
         "codes": [
           "similar_language"
+        ],
+        "cited": [
+          "2183c87f-dda4-44b1-997f-5ef2e1a05a38"
         ]
       },
       {
@@ -9321,6 +10018,9 @@
         "subtitle": "In the same drama vein as Pan's Labyrinth.",
         "codes": [
           "shared_genre"
+        ],
+        "cited": [
+          "2183c87f-dda4-44b1-997f-5ef2e1a05a38"
         ]
       }
     ],
@@ -9332,6 +10032,9 @@
           "because_you_liked",
           "hidden_gem",
           "similar_themes"
+        ],
+        "cited": [
+          "69537bca-873f-45fb-a239-4b728393b0fc"
         ]
       },
       {
@@ -9340,6 +10043,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "69537bca-873f-45fb-a239-4b728393b0fc"
         ]
       },
       {
@@ -9349,6 +10055,9 @@
           "because_you_liked",
           "discovery",
           "similar_themes"
+        ],
+        "cited": [
+          "69537bca-873f-45fb-a239-4b728393b0fc"
         ]
       },
       {
@@ -9357,6 +10066,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "69537bca-873f-45fb-a239-4b728393b0fc"
         ]
       },
       {
@@ -9364,6 +10076,9 @@
         "subtitle": "A drama, like Eternal Sunshine of the Spotless Mind.",
         "codes": [
           "shared_genre"
+        ],
+        "cited": [
+          "69537bca-873f-45fb-a239-4b728393b0fc"
         ]
       },
       {
@@ -9371,6 +10086,9 @@
         "subtitle": "In the same drama vein as Eternal Sunshine of the Spotless Mind.",
         "codes": [
           "shared_genre"
+        ],
+        "cited": [
+          "69537bca-873f-45fb-a239-4b728393b0fc"
         ]
       },
       {
@@ -9378,6 +10096,9 @@
         "subtitle": "Because you loved Eternal Sunshine of the Spotless Mind.\nSame theme: dreams.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "69537bca-873f-45fb-a239-4b728393b0fc"
         ]
       },
       {
@@ -9385,13 +10106,17 @@
         "subtitle": "A theme you tend to like: psychological drama.",
         "codes": [
           "similar_themes"
-        ]
+        ],
+        "cited": []
       },
       {
         "id": "e9dc1a1f-368a-4759-8a40-d223c22f5c37",
         "subtitle": "Because you loved Eternal Sunshine of the Spotless Mind.\nSame themes: dreams and memory.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "69537bca-873f-45fb-a239-4b728393b0fc"
         ]
       },
       {
@@ -9399,7 +10124,8 @@
         "subtitle": "A theme you tend to like: New York City.",
         "codes": [
           "similar_themes"
-        ]
+        ],
+        "cited": []
       }
     ],
     "91ab3160-dd43-4f9a-9f0b-e33245e86275": [
@@ -9409,6 +10135,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "91ab3160-dd43-4f9a-9f0b-e33245e86275"
         ]
       },
       {
@@ -9416,6 +10145,9 @@
         "subtitle": "In French, like Portrait of a Lady on Fire.",
         "codes": [
           "similar_language"
+        ],
+        "cited": [
+          "91ab3160-dd43-4f9a-9f0b-e33245e86275"
         ]
       },
       {
@@ -9424,6 +10156,9 @@
         "codes": [
           "because_you_liked",
           "similar_language"
+        ],
+        "cited": [
+          "91ab3160-dd43-4f9a-9f0b-e33245e86275"
         ]
       },
       {
@@ -9432,6 +10167,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "91ab3160-dd43-4f9a-9f0b-e33245e86275"
         ]
       },
       {
@@ -9440,6 +10178,9 @@
         "codes": [
           "because_you_liked",
           "similar_language"
+        ],
+        "cited": [
+          "91ab3160-dd43-4f9a-9f0b-e33245e86275"
         ]
       },
       {
@@ -9447,6 +10188,9 @@
         "subtitle": "In French, like Portrait of a Lady on Fire.",
         "codes": [
           "similar_language"
+        ],
+        "cited": [
+          "91ab3160-dd43-4f9a-9f0b-e33245e86275"
         ]
       },
       {
@@ -9456,6 +10200,9 @@
           "because_you_liked",
           "discovery",
           "similar_themes"
+        ],
+        "cited": [
+          "91ab3160-dd43-4f9a-9f0b-e33245e86275"
         ]
       },
       {
@@ -9463,6 +10210,9 @@
         "subtitle": "In French, like Portrait of a Lady on Fire.",
         "codes": [
           "similar_language"
+        ],
+        "cited": [
+          "91ab3160-dd43-4f9a-9f0b-e33245e86275"
         ]
       },
       {
@@ -9470,6 +10220,9 @@
         "subtitle": "In French, like Portrait of a Lady on Fire.",
         "codes": [
           "similar_language"
+        ],
+        "cited": [
+          "91ab3160-dd43-4f9a-9f0b-e33245e86275"
         ]
       },
       {
@@ -9478,6 +10231,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "91ab3160-dd43-4f9a-9f0b-e33245e86275"
         ]
       }
     ],
@@ -9488,6 +10244,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "e163b964-fc47-4150-8f68-f9a5bb7d0621"
         ]
       },
       {
@@ -9496,6 +10255,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "e163b964-fc47-4150-8f68-f9a5bb7d0621"
         ]
       },
       {
@@ -9504,6 +10266,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "e163b964-fc47-4150-8f68-f9a5bb7d0621"
         ]
       },
       {
@@ -9512,6 +10277,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "e163b964-fc47-4150-8f68-f9a5bb7d0621"
         ]
       },
       {
@@ -9520,6 +10288,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "e163b964-fc47-4150-8f68-f9a5bb7d0621"
         ]
       },
       {
@@ -9528,6 +10299,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "e163b964-fc47-4150-8f68-f9a5bb7d0621"
         ]
       },
       {
@@ -9535,6 +10309,9 @@
         "subtitle": "An action film, like Everything Everywhere All at Once.",
         "codes": [
           "shared_genre"
+        ],
+        "cited": [
+          "e163b964-fc47-4150-8f68-f9a5bb7d0621"
         ]
       },
       {
@@ -9543,6 +10320,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "e163b964-fc47-4150-8f68-f9a5bb7d0621"
         ]
       },
       {
@@ -9550,6 +10330,9 @@
         "subtitle": "In the same action vein as Everything Everywhere All at Once.",
         "codes": [
           "shared_genre"
+        ],
+        "cited": [
+          "e163b964-fc47-4150-8f68-f9a5bb7d0621"
         ]
       },
       {
@@ -9557,6 +10340,9 @@
         "subtitle": "Sci-fi, like Everything Everywhere All at Once.",
         "codes": [
           "shared_genre"
+        ],
+        "cited": [
+          "e163b964-fc47-4150-8f68-f9a5bb7d0621"
         ]
       }
     ],
@@ -9567,6 +10353,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "8a76bba8-1a7e-4847-a77a-e37d29f288ff"
         ]
       },
       {
@@ -9575,6 +10364,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "8a76bba8-1a7e-4847-a77a-e37d29f288ff"
         ]
       },
       {
@@ -9583,6 +10375,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "8a76bba8-1a7e-4847-a77a-e37d29f288ff"
         ]
       },
       {
@@ -9591,6 +10386,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "8a76bba8-1a7e-4847-a77a-e37d29f288ff"
         ]
       },
       {
@@ -9599,6 +10397,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "8a76bba8-1a7e-4847-a77a-e37d29f288ff"
         ]
       },
       {
@@ -9606,6 +10407,9 @@
         "subtitle": "In the same dark mood as The Silence of the Lambs.\nSame theme: neo-noir.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "8a76bba8-1a7e-4847-a77a-e37d29f288ff"
         ]
       },
       {
@@ -9615,6 +10419,9 @@
           "because_you_liked",
           "discovery",
           "similar_themes"
+        ],
+        "cited": [
+          "8a76bba8-1a7e-4847-a77a-e37d29f288ff"
         ]
       },
       {
@@ -9623,6 +10430,9 @@
         "codes": [
           "because_you_liked",
           "hidden_gem"
+        ],
+        "cited": [
+          "8a76bba8-1a7e-4847-a77a-e37d29f288ff"
         ]
       },
       {
@@ -9631,6 +10441,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "8a76bba8-1a7e-4847-a77a-e37d29f288ff"
         ]
       },
       {
@@ -9639,6 +10452,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "8a76bba8-1a7e-4847-a77a-e37d29f288ff"
         ]
       }
     ],
@@ -9649,6 +10465,9 @@
         "codes": [
           "because_you_liked"
         ],
+        "cited": [
+          "16bd5d06-0748-4977-aaf9-e65e66e762a6"
+        ],
         "director": "Denis Villeneuve"
       },
       {
@@ -9657,6 +10476,9 @@
         "codes": [
           "because_you_liked",
           "hidden_gem"
+        ],
+        "cited": [
+          "16bd5d06-0748-4977-aaf9-e65e66e762a6"
         ]
       },
       {
@@ -9664,6 +10486,9 @@
         "subtitle": "A drama, like Arrival.",
         "codes": [
           "shared_genre"
+        ],
+        "cited": [
+          "16bd5d06-0748-4977-aaf9-e65e66e762a6"
         ]
       },
       {
@@ -9672,6 +10497,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "16bd5d06-0748-4977-aaf9-e65e66e762a6"
         ]
       },
       {
@@ -9680,6 +10508,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "16bd5d06-0748-4977-aaf9-e65e66e762a6"
         ]
       },
       {
@@ -9688,6 +10519,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "16bd5d06-0748-4977-aaf9-e65e66e762a6"
         ]
       },
       {
@@ -9695,7 +10529,8 @@
         "subtitle": "A theme you tend to like: time-manipulation.",
         "codes": [
           "similar_themes"
-        ]
+        ],
+        "cited": []
       },
       {
         "id": "d616eee8-6ccf-4b74-b96e-1b10ae278ecc",
@@ -9703,6 +10538,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "16bd5d06-0748-4977-aaf9-e65e66e762a6"
         ]
       },
       {
@@ -9710,6 +10548,9 @@
         "subtitle": "If Arrival is your kind of drama, try this.",
         "codes": [
           "shared_genre"
+        ],
+        "cited": [
+          "16bd5d06-0748-4977-aaf9-e65e66e762a6"
         ]
       },
       {
@@ -9717,6 +10558,9 @@
         "subtitle": "Because you loved Arrival.\nSame theme: loss.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "16bd5d06-0748-4977-aaf9-e65e66e762a6"
         ]
       }
     ],
@@ -9727,6 +10571,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "99e6da27-6e76-4357-915f-975bd6d17c65"
         ]
       },
       {
@@ -9735,6 +10582,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "99e6da27-6e76-4357-915f-975bd6d17c65"
         ]
       },
       {
@@ -9743,6 +10593,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "99e6da27-6e76-4357-915f-975bd6d17c65"
         ]
       },
       {
@@ -9751,6 +10604,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "99e6da27-6e76-4357-915f-975bd6d17c65"
         ]
       },
       {
@@ -9759,6 +10615,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "99e6da27-6e76-4357-915f-975bd6d17c65"
         ]
       },
       {
@@ -9767,6 +10626,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "99e6da27-6e76-4357-915f-975bd6d17c65"
         ]
       },
       {
@@ -9775,6 +10637,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "99e6da27-6e76-4357-915f-975bd6d17c65"
         ]
       },
       {
@@ -9784,6 +10649,9 @@
           "because_you_liked",
           "hidden_gem",
           "similar_themes"
+        ],
+        "cited": [
+          "99e6da27-6e76-4357-915f-975bd6d17c65"
         ]
       },
       {
@@ -9792,6 +10660,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "99e6da27-6e76-4357-915f-975bd6d17c65"
         ]
       },
       {
@@ -9800,6 +10671,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "99e6da27-6e76-4357-915f-975bd6d17c65"
         ]
       }
     ],
@@ -9810,6 +10684,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "3c6ca285-9efc-4204-92ec-e81cde4d171d"
         ]
       },
       {
@@ -9819,6 +10696,9 @@
           "because_you_liked",
           "similar_cast",
           "similar_themes"
+        ],
+        "cited": [
+          "3c6ca285-9efc-4204-92ec-e81cde4d171d"
         ]
       },
       {
@@ -9827,6 +10707,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "3c6ca285-9efc-4204-92ec-e81cde4d171d"
         ]
       },
       {
@@ -9835,6 +10718,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "3c6ca285-9efc-4204-92ec-e81cde4d171d"
         ]
       },
       {
@@ -9843,6 +10729,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "3c6ca285-9efc-4204-92ec-e81cde4d171d"
         ]
       },
       {
@@ -9852,7 +10741,8 @@
           "genre_fit",
           "hidden_gem",
           "discovery"
-        ]
+        ],
+        "cited": []
       },
       {
         "id": "557f8199-9b68-44e6-a1f2-e4e5afb3e272",
@@ -9860,6 +10750,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "3c6ca285-9efc-4204-92ec-e81cde4d171d"
         ]
       },
       {
@@ -9868,6 +10761,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "3c6ca285-9efc-4204-92ec-e81cde4d171d"
         ]
       },
       {
@@ -9876,6 +10772,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "3c6ca285-9efc-4204-92ec-e81cde4d171d"
         ]
       },
       {
@@ -9884,6 +10783,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "3c6ca285-9efc-4204-92ec-e81cde4d171d"
         ]
       }
     ],
@@ -9895,6 +10797,9 @@
           "because_you_liked",
           "similar_cast"
         ],
+        "cited": [
+          "d616eee8-6ccf-4b74-b96e-1b10ae278ecc"
+        ],
         "director": "John Carpenter"
       },
       {
@@ -9902,6 +10807,9 @@
         "subtitle": "Because you loved The Thing.\nSame director, John Carpenter.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "d616eee8-6ccf-4b74-b96e-1b10ae278ecc"
         ],
         "director": "John Carpenter"
       },
@@ -9912,6 +10820,9 @@
           "because_you_liked",
           "similar_themes"
         ],
+        "cited": [
+          "d616eee8-6ccf-4b74-b96e-1b10ae278ecc"
+        ],
         "director": "John Carpenter"
       },
       {
@@ -9920,6 +10831,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "d616eee8-6ccf-4b74-b96e-1b10ae278ecc"
         ]
       },
       {
@@ -9928,6 +10842,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "d616eee8-6ccf-4b74-b96e-1b10ae278ecc"
         ]
       },
       {
@@ -9936,6 +10853,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "d616eee8-6ccf-4b74-b96e-1b10ae278ecc"
         ]
       },
       {
@@ -9944,6 +10864,9 @@
         "codes": [
           "because_you_liked",
           "discovery"
+        ],
+        "cited": [
+          "d616eee8-6ccf-4b74-b96e-1b10ae278ecc"
         ]
       },
       {
@@ -9952,6 +10875,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "d616eee8-6ccf-4b74-b96e-1b10ae278ecc"
         ]
       },
       {
@@ -9959,6 +10885,9 @@
         "subtitle": "Because you loved The Thing.\nKurt Russell is in this one too.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "d616eee8-6ccf-4b74-b96e-1b10ae278ecc"
         ]
       },
       {
@@ -9967,6 +10896,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "d616eee8-6ccf-4b74-b96e-1b10ae278ecc"
         ]
       }
     ],
@@ -9978,6 +10910,9 @@
           "because_you_liked",
           "similar_cast",
           "similar_themes"
+        ],
+        "cited": [
+          "c2d751d1-e397-4f38-a19d-851cfa400991"
         ]
       },
       {
@@ -9985,6 +10920,9 @@
         "subtitle": "Because you loved Casablanca.\nSame director, Michael Curtiz.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "c2d751d1-e397-4f38-a19d-851cfa400991"
         ],
         "director": "Michael Curtiz"
       },
@@ -9995,6 +10933,9 @@
           "because_you_liked",
           "similar_cast",
           "similar_themes"
+        ],
+        "cited": [
+          "c2d751d1-e397-4f38-a19d-851cfa400991"
         ]
       },
       {
@@ -10003,6 +10944,9 @@
         "codes": [
           "because_you_liked",
           "similar_cast"
+        ],
+        "cited": [
+          "c2d751d1-e397-4f38-a19d-851cfa400991"
         ]
       },
       {
@@ -10011,6 +10955,9 @@
         "codes": [
           "because_you_liked",
           "hidden_gem"
+        ],
+        "cited": [
+          "c2d751d1-e397-4f38-a19d-851cfa400991"
         ]
       },
       {
@@ -10019,6 +10966,9 @@
         "codes": [
           "because_you_liked",
           "similar_cast"
+        ],
+        "cited": [
+          "c2d751d1-e397-4f38-a19d-851cfa400991"
         ]
       },
       {
@@ -10027,6 +10977,9 @@
         "codes": [
           "because_you_liked",
           "similar_cast"
+        ],
+        "cited": [
+          "c2d751d1-e397-4f38-a19d-851cfa400991"
         ]
       },
       {
@@ -10035,6 +10988,9 @@
         "codes": [
           "because_you_liked",
           "similar_cast"
+        ],
+        "cited": [
+          "c2d751d1-e397-4f38-a19d-851cfa400991"
         ]
       },
       {
@@ -10042,6 +10998,9 @@
         "subtitle": "Dark, like Casablanca.\nSame theme: film noir.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "c2d751d1-e397-4f38-a19d-851cfa400991"
         ]
       },
       {
@@ -10049,6 +11008,9 @@
         "subtitle": "If you liked how dark Casablanca was, try this.\nSame theme: film noir.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "c2d751d1-e397-4f38-a19d-851cfa400991"
         ]
       }
     ],
@@ -10061,6 +11023,9 @@
           "similar_cast",
           "similar_themes"
         ],
+        "cited": [
+          "78151583-442f-429d-8d89-74b0642ee603"
+        ],
         "director": "Akira Kurosawa"
       },
       {
@@ -10070,6 +11035,9 @@
           "because_you_liked",
           "similar_cast",
           "similar_language"
+        ],
+        "cited": [
+          "78151583-442f-429d-8d89-74b0642ee603"
         ],
         "director": "Akira Kurosawa"
       },
@@ -10081,6 +11049,9 @@
           "similar_cast",
           "similar_language"
         ],
+        "cited": [
+          "78151583-442f-429d-8d89-74b0642ee603"
+        ],
         "director": "Akira Kurosawa"
       },
       {
@@ -10090,6 +11061,9 @@
           "because_you_liked",
           "hidden_gem",
           "similar_themes"
+        ],
+        "cited": [
+          "78151583-442f-429d-8d89-74b0642ee603"
         ]
       },
       {
@@ -10099,6 +11073,9 @@
           "because_you_liked",
           "hidden_gem",
           "similar_themes"
+        ],
+        "cited": [
+          "78151583-442f-429d-8d89-74b0642ee603"
         ]
       },
       {
@@ -10108,6 +11085,9 @@
           "because_you_liked",
           "taste_blend",
           "similar_themes"
+        ],
+        "cited": [
+          "78151583-442f-429d-8d89-74b0642ee603"
         ]
       },
       {
@@ -10117,6 +11097,9 @@
           "because_you_liked",
           "discovery",
           "similar_themes"
+        ],
+        "cited": [
+          "78151583-442f-429d-8d89-74b0642ee603"
         ]
       },
       {
@@ -10126,6 +11109,9 @@
           "because_you_liked",
           "similar_themes",
           "similar_language"
+        ],
+        "cited": [
+          "78151583-442f-429d-8d89-74b0642ee603"
         ]
       },
       {
@@ -10135,6 +11121,9 @@
           "because_you_liked",
           "similar_themes",
           "similar_language"
+        ],
+        "cited": [
+          "78151583-442f-429d-8d89-74b0642ee603"
         ]
       },
       {
@@ -10144,6 +11133,9 @@
           "because_you_liked",
           "similar_cast",
           "similar_language"
+        ],
+        "cited": [
+          "78151583-442f-429d-8d89-74b0642ee603"
         ]
       }
     ],
@@ -10156,6 +11148,9 @@
           "similar_cast",
           "similar_language"
         ],
+        "cited": [
+          "3e1f0b18-6127-4c3a-8fe3-ab2495e92c33"
+        ],
         "director": "Park Chan-wook"
       },
       {
@@ -10166,6 +11161,9 @@
           "similar_themes",
           "similar_language"
         ],
+        "cited": [
+          "3e1f0b18-6127-4c3a-8fe3-ab2495e92c33"
+        ],
         "director": "Park Chan-wook"
       },
       {
@@ -10175,6 +11173,9 @@
           "because_you_liked",
           "similar_language"
         ],
+        "cited": [
+          "3e1f0b18-6127-4c3a-8fe3-ab2495e92c33"
+        ],
         "director": "Park Chan-wook"
       },
       {
@@ -10183,6 +11184,9 @@
         "codes": [
           "because_you_liked",
           "similar_language"
+        ],
+        "cited": [
+          "3e1f0b18-6127-4c3a-8fe3-ab2495e92c33"
         ]
       },
       {
@@ -10192,6 +11196,9 @@
           "because_you_liked",
           "taste_blend",
           "similar_language"
+        ],
+        "cited": [
+          "3e1f0b18-6127-4c3a-8fe3-ab2495e92c33"
         ]
       },
       {
@@ -10201,6 +11208,9 @@
           "because_you_liked",
           "taste_blend",
           "similar_language"
+        ],
+        "cited": [
+          "3e1f0b18-6127-4c3a-8fe3-ab2495e92c33"
         ]
       },
       {
@@ -10209,6 +11219,9 @@
         "codes": [
           "shared_genre",
           "discovery"
+        ],
+        "cited": [
+          "3e1f0b18-6127-4c3a-8fe3-ab2495e92c33"
         ]
       },
       {
@@ -10217,6 +11230,9 @@
         "codes": [
           "because_you_liked",
           "similar_language"
+        ],
+        "cited": [
+          "3e1f0b18-6127-4c3a-8fe3-ab2495e92c33"
         ]
       },
       {
@@ -10226,6 +11242,9 @@
           "because_you_liked",
           "hidden_gem",
           "similar_language"
+        ],
+        "cited": [
+          "3e1f0b18-6127-4c3a-8fe3-ab2495e92c33"
         ]
       },
       {
@@ -10234,6 +11253,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "3e1f0b18-6127-4c3a-8fe3-ab2495e92c33"
         ]
       }
     ],
@@ -10246,6 +11268,9 @@
           "similar_cast",
           "similar_themes"
         ],
+        "cited": [
+          "af33d2da-656f-482a-9d40-16971e537f73"
+        ],
         "director": "Ethan Coen"
       },
       {
@@ -10254,6 +11279,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "af33d2da-656f-482a-9d40-16971e537f73"
         ],
         "director": "Ethan Coen"
       },
@@ -10265,6 +11293,9 @@
           "taste_blend",
           "similar_cast"
         ],
+        "cited": [
+          "af33d2da-656f-482a-9d40-16971e537f73"
+        ],
         "director": "Joel Coen"
       },
       {
@@ -10274,6 +11305,9 @@
           "because_you_liked",
           "taste_blend",
           "similar_themes"
+        ],
+        "cited": [
+          "af33d2da-656f-482a-9d40-16971e537f73"
         ]
       },
       {
@@ -10282,6 +11316,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "af33d2da-656f-482a-9d40-16971e537f73"
         ]
       },
       {
@@ -10289,6 +11326,9 @@
         "subtitle": "Because you loved The Big Lebowski.\nSteve Buscemi is in this one too.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "af33d2da-656f-482a-9d40-16971e537f73"
         ]
       },
       {
@@ -10297,6 +11337,9 @@
         "codes": [
           "because_you_liked",
           "discovery"
+        ],
+        "cited": [
+          "af33d2da-656f-482a-9d40-16971e537f73"
         ]
       },
       {
@@ -10305,6 +11348,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "af33d2da-656f-482a-9d40-16971e537f73"
         ]
       },
       {
@@ -10314,6 +11360,9 @@
           "because_you_liked",
           "similar_cast",
           "similar_themes"
+        ],
+        "cited": [
+          "af33d2da-656f-482a-9d40-16971e537f73"
         ]
       },
       {
@@ -10321,6 +11370,9 @@
         "subtitle": "If you liked how dark The Big Lebowski was, try this.\nSame theme: neo-noir.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "af33d2da-656f-482a-9d40-16971e537f73"
         ]
       }
     ],
@@ -10331,6 +11383,9 @@
         "codes": [
           "because_you_liked"
         ],
+        "cited": [
+          "133d95b1-373d-470d-b19f-314c3f66831e"
+        ],
         "director": "Paul Thomas Anderson"
       },
       {
@@ -10339,6 +11394,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "133d95b1-373d-470d-b19f-314c3f66831e"
         ]
       },
       {
@@ -10346,6 +11404,9 @@
         "subtitle": "A drama, like There Will Be Blood.",
         "codes": [
           "shared_genre"
+        ],
+        "cited": [
+          "133d95b1-373d-470d-b19f-314c3f66831e"
         ]
       },
       {
@@ -10353,13 +11414,17 @@
         "subtitle": "A theme you tend to like: religion.",
         "codes": [
           "similar_themes"
-        ]
+        ],
+        "cited": []
       },
       {
         "id": "3112d48d-03f3-49f4-bca4-64ebeb19708d",
         "subtitle": "If There Will Be Blood is your kind of drama, try this.",
         "codes": [
           "shared_genre"
+        ],
+        "cited": [
+          "133d95b1-373d-470d-b19f-314c3f66831e"
         ]
       },
       {
@@ -10368,13 +11433,17 @@
         "codes": [
           "similar_themes",
           "hidden_gem"
-        ]
+        ],
+        "cited": []
       },
       {
         "id": "0eeb074e-eff3-4f16-8ff5-2de449a24034",
         "subtitle": "A drama, like There Will Be Blood.",
         "codes": [
           "shared_genre"
+        ],
+        "cited": [
+          "133d95b1-373d-470d-b19f-314c3f66831e"
         ]
       },
       {
@@ -10382,14 +11451,16 @@
         "subtitle": "A theme you tend to like: religion.",
         "codes": [
           "similar_themes"
-        ]
+        ],
+        "cited": []
       },
       {
         "id": "3a248585-dc52-4743-894e-f6d756bc2f8e",
         "subtitle": "A theme you tend to like: California.",
         "codes": [
           "similar_themes"
-        ]
+        ],
+        "cited": []
       },
       {
         "id": "914c2dad-6294-43f1-85d0-795966268e6b",
@@ -10397,7 +11468,8 @@
         "codes": [
           "genre_fit",
           "hidden_gem"
-        ]
+        ],
+        "cited": []
       }
     ],
     "d308f220-4e0c-4ec9-9851-a1c89ed0b65d": [
@@ -10407,6 +11479,9 @@
         "codes": [
           "because_you_liked"
         ],
+        "cited": [
+          "d308f220-4e0c-4ec9-9851-a1c89ed0b65d"
+        ],
         "director": "Brad Bird"
       },
       {
@@ -10415,6 +11490,9 @@
         "codes": [
           "because_you_liked"
         ],
+        "cited": [
+          "d308f220-4e0c-4ec9-9851-a1c89ed0b65d"
+        ],
         "director": "Brad Bird"
       },
       {
@@ -10422,6 +11500,9 @@
         "subtitle": "Animation, like Ratatouille.",
         "codes": [
           "shared_genre"
+        ],
+        "cited": [
+          "d308f220-4e0c-4ec9-9851-a1c89ed0b65d"
         ]
       },
       {
@@ -10429,6 +11510,9 @@
         "subtitle": "A family film, like Ratatouille.",
         "codes": [
           "shared_genre"
+        ],
+        "cited": [
+          "d308f220-4e0c-4ec9-9851-a1c89ed0b65d"
         ]
       },
       {
@@ -10437,6 +11521,9 @@
         "codes": [
           "shared_genre",
           "hidden_gem"
+        ],
+        "cited": [
+          "d308f220-4e0c-4ec9-9851-a1c89ed0b65d"
         ]
       },
       {
@@ -10445,6 +11532,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "d308f220-4e0c-4ec9-9851-a1c89ed0b65d"
         ]
       },
       {
@@ -10453,6 +11543,9 @@
         "codes": [
           "shared_genre",
           "discovery"
+        ],
+        "cited": [
+          "d308f220-4e0c-4ec9-9851-a1c89ed0b65d"
         ]
       },
       {
@@ -10460,6 +11553,9 @@
         "subtitle": "Because you loved Ratatouille.\nPatton Oswalt is in this one too.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "d308f220-4e0c-4ec9-9851-a1c89ed0b65d"
         ]
       },
       {
@@ -10467,7 +11563,8 @@
         "subtitle": "A theme you tend to like: sibling relationship.",
         "codes": [
           "similar_themes"
-        ]
+        ],
+        "cited": []
       },
       {
         "id": "20d40b25-ce9f-43cc-a9e2-b0baf06a6f1f",
@@ -10475,6 +11572,9 @@
         "codes": [
           "because_you_liked",
           "similar_cast"
+        ],
+        "cited": [
+          "d308f220-4e0c-4ec9-9851-a1c89ed0b65d"
         ]
       }
     ],
@@ -10486,6 +11586,9 @@
           "because_you_liked",
           "similar_cast"
         ],
+        "cited": [
+          "9256a4bf-a50c-4f48-930c-ba29cfcbeb06"
+        ],
         "director": "Christopher Nolan"
       },
       {
@@ -10494,6 +11597,9 @@
         "codes": [
           "because_you_liked",
           "similar_cast"
+        ],
+        "cited": [
+          "9256a4bf-a50c-4f48-930c-ba29cfcbeb06"
         ],
         "director": "Christopher Nolan"
       },
@@ -10504,6 +11610,9 @@
           "because_you_liked",
           "similar_cast"
         ],
+        "cited": [
+          "9256a4bf-a50c-4f48-930c-ba29cfcbeb06"
+        ],
         "director": "Christopher Nolan"
       },
       {
@@ -10512,6 +11621,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "9256a4bf-a50c-4f48-930c-ba29cfcbeb06"
         ]
       },
       {
@@ -10520,6 +11632,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "9256a4bf-a50c-4f48-930c-ba29cfcbeb06"
         ]
       },
       {
@@ -10528,6 +11643,9 @@
         "codes": [
           "because_you_liked",
           "discovery"
+        ],
+        "cited": [
+          "9256a4bf-a50c-4f48-930c-ba29cfcbeb06"
         ]
       },
       {
@@ -10537,6 +11655,9 @@
           "because_you_liked",
           "taste_blend",
           "similar_themes"
+        ],
+        "cited": [
+          "9256a4bf-a50c-4f48-930c-ba29cfcbeb06"
         ]
       },
       {
@@ -10545,6 +11666,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "9256a4bf-a50c-4f48-930c-ba29cfcbeb06"
         ]
       },
       {
@@ -10553,6 +11677,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "9256a4bf-a50c-4f48-930c-ba29cfcbeb06"
         ]
       },
       {
@@ -10562,6 +11689,9 @@
           "because_you_liked",
           "similar_cast",
           "similar_themes"
+        ],
+        "cited": [
+          "9256a4bf-a50c-4f48-930c-ba29cfcbeb06"
         ]
       }
     ],
@@ -10573,6 +11703,9 @@
           "because_you_liked",
           "similar_cast"
         ],
+        "cited": [
+          "c5a32938-c495-4329-b261-e60ab188b56f"
+        ],
         "director": "Peter Farrelly"
       },
       {
@@ -10580,6 +11713,9 @@
         "subtitle": "Because you loved Green Book.\nSame theme: road trip.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "c5a32938-c495-4329-b261-e60ab188b56f"
         ]
       },
       {
@@ -10587,6 +11723,9 @@
         "subtitle": "Because you loved Green Book.\nSame theme: racism.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "c5a32938-c495-4329-b261-e60ab188b56f"
         ]
       },
       {
@@ -10594,6 +11733,9 @@
         "subtitle": "Because you loved Green Book.\nViggo Mortensen is in this one too.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "c5a32938-c495-4329-b261-e60ab188b56f"
         ]
       },
       {
@@ -10601,6 +11743,9 @@
         "subtitle": "Because you loved Green Book.\nSame themes: gay theme and LGBT.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "c5a32938-c495-4329-b261-e60ab188b56f"
         ]
       },
       {
@@ -10608,6 +11753,9 @@
         "subtitle": "Because you loved Green Book.\nSame themes: gay theme and LGBT.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "c5a32938-c495-4329-b261-e60ab188b56f"
         ]
       },
       {
@@ -10616,6 +11764,9 @@
         "codes": [
           "shared_genre",
           "discovery"
+        ],
+        "cited": [
+          "c5a32938-c495-4329-b261-e60ab188b56f"
         ]
       },
       {
@@ -10623,6 +11774,9 @@
         "subtitle": "Because you loved Green Book.\nSame themes: gay theme and LGBT.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "c5a32938-c495-4329-b261-e60ab188b56f"
         ]
       },
       {
@@ -10630,6 +11784,9 @@
         "subtitle": "Because you loved Green Book.\nSame theme: racism.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "c5a32938-c495-4329-b261-e60ab188b56f"
         ]
       },
       {
@@ -10637,6 +11794,9 @@
         "subtitle": "In the same drama vein as Green Book.",
         "codes": [
           "shared_genre"
+        ],
+        "cited": [
+          "c5a32938-c495-4329-b261-e60ab188b56f"
         ]
       }
     ],
@@ -10649,6 +11809,9 @@
           "similar_cast",
           "similar_themes"
         ],
+        "cited": [
+          "9f620818-a430-4b47-b9d4-a045e4fe8622"
+        ],
         "director": "Hayao Miyazaki"
       },
       {
@@ -10658,6 +11821,9 @@
           "because_you_liked",
           "similar_cast",
           "similar_themes"
+        ],
+        "cited": [
+          "9f620818-a430-4b47-b9d4-a045e4fe8622"
         ],
         "director": "Hayao Miyazaki"
       },
@@ -10669,6 +11835,9 @@
           "similar_cast",
           "similar_themes"
         ],
+        "cited": [
+          "9f620818-a430-4b47-b9d4-a045e4fe8622"
+        ],
         "director": "Hayao Miyazaki"
       },
       {
@@ -10678,6 +11847,9 @@
           "because_you_liked",
           "similar_themes",
           "similar_language"
+        ],
+        "cited": [
+          "9f620818-a430-4b47-b9d4-a045e4fe8622"
         ]
       },
       {
@@ -10687,6 +11859,9 @@
           "because_you_liked",
           "hidden_gem",
           "similar_themes"
+        ],
+        "cited": [
+          "9f620818-a430-4b47-b9d4-a045e4fe8622"
         ]
       },
       {
@@ -10696,6 +11871,9 @@
           "because_you_liked",
           "similar_themes",
           "similar_language"
+        ],
+        "cited": [
+          "9f620818-a430-4b47-b9d4-a045e4fe8622"
         ]
       },
       {
@@ -10704,6 +11882,9 @@
         "codes": [
           "because_you_liked",
           "discovery"
+        ],
+        "cited": [
+          "9f620818-a430-4b47-b9d4-a045e4fe8622"
         ]
       },
       {
@@ -10713,6 +11894,9 @@
           "because_you_liked",
           "similar_themes",
           "similar_language"
+        ],
+        "cited": [
+          "9f620818-a430-4b47-b9d4-a045e4fe8622"
         ]
       },
       {
@@ -10722,6 +11906,9 @@
           "because_you_liked",
           "similar_themes",
           "similar_language"
+        ],
+        "cited": [
+          "9f620818-a430-4b47-b9d4-a045e4fe8622"
         ]
       },
       {
@@ -10731,6 +11918,9 @@
           "because_you_liked",
           "similar_themes",
           "similar_language"
+        ],
+        "cited": [
+          "9f620818-a430-4b47-b9d4-a045e4fe8622"
         ]
       }
     ],
@@ -10743,6 +11933,9 @@
           "similar_cast",
           "similar_themes"
         ],
+        "cited": [
+          "ff16bc45-9981-46a5-8737-10f5244ce97a"
+        ],
         "director": "Denis Villeneuve"
       },
       {
@@ -10750,6 +11943,9 @@
         "subtitle": "Because you loved Dune.\nSame director, Denis Villeneuve.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "ff16bc45-9981-46a5-8737-10f5244ce97a"
         ],
         "director": "Denis Villeneuve"
       },
@@ -10759,6 +11955,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "ff16bc45-9981-46a5-8737-10f5244ce97a"
         ]
       },
       {
@@ -10767,6 +11966,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "ff16bc45-9981-46a5-8737-10f5244ce97a"
         ]
       },
       {
@@ -10776,6 +11978,9 @@
           "because_you_liked",
           "similar_cast",
           "similar_themes"
+        ],
+        "cited": [
+          "ff16bc45-9981-46a5-8737-10f5244ce97a"
         ]
       },
       {
@@ -10784,6 +11989,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "ff16bc45-9981-46a5-8737-10f5244ce97a"
         ]
       },
       {
@@ -10792,7 +12000,8 @@
         "codes": [
           "similar_themes",
           "discovery"
-        ]
+        ],
+        "cited": []
       },
       {
         "id": "7c1c517d-523b-444b-991a-ae72b39285bc",
@@ -10800,6 +12009,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "ff16bc45-9981-46a5-8737-10f5244ce97a"
         ]
       },
       {
@@ -10808,6 +12020,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "ff16bc45-9981-46a5-8737-10f5244ce97a"
         ]
       },
       {
@@ -10816,6 +12031,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "ff16bc45-9981-46a5-8737-10f5244ce97a"
         ]
       }
     ],
@@ -10827,6 +12045,9 @@
           "because_you_liked",
           "similar_themes"
         ],
+        "cited": [
+          "2befc1a2-6ac4-429b-80a0-ec1cf00c54bb"
+        ],
         "director": "David Fincher"
       },
       {
@@ -10834,6 +12055,9 @@
         "subtitle": "Because you loved The Social Network.\nSame director, David Fincher.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "2befc1a2-6ac4-429b-80a0-ec1cf00c54bb"
         ],
         "director": "David Fincher"
       },
@@ -10843,6 +12067,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "2befc1a2-6ac4-429b-80a0-ec1cf00c54bb"
         ]
       },
       {
@@ -10851,6 +12078,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "2befc1a2-6ac4-429b-80a0-ec1cf00c54bb"
         ]
       },
       {
@@ -10859,6 +12089,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "2befc1a2-6ac4-429b-80a0-ec1cf00c54bb"
         ]
       },
       {
@@ -10867,6 +12100,9 @@
         "codes": [
           "because_you_liked",
           "similar_cast"
+        ],
+        "cited": [
+          "2befc1a2-6ac4-429b-80a0-ec1cf00c54bb"
         ]
       },
       {
@@ -10875,6 +12111,9 @@
         "codes": [
           "shared_genre",
           "discovery"
+        ],
+        "cited": [
+          "2befc1a2-6ac4-429b-80a0-ec1cf00c54bb"
         ]
       },
       {
@@ -10883,6 +12122,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "2befc1a2-6ac4-429b-80a0-ec1cf00c54bb"
         ]
       },
       {
@@ -10891,6 +12133,9 @@
         "codes": [
           "because_you_liked",
           "similar_cast"
+        ],
+        "cited": [
+          "2befc1a2-6ac4-429b-80a0-ec1cf00c54bb"
         ]
       },
       {
@@ -10898,6 +12143,9 @@
         "subtitle": "Because you liked The Social Network.\nSame theme: legal drama.",
         "codes": [
           "similar_themes"
+        ],
+        "cited": [
+          "2befc1a2-6ac4-429b-80a0-ec1cf00c54bb"
         ]
       }
     ],
@@ -10910,6 +12158,9 @@
           "taste_blend",
           "similar_themes"
         ],
+        "cited": [
+          "072c947a-5b14-40dc-bf39-cfa468c0b1e5"
+        ],
         "director": "Joel Coen"
       },
       {
@@ -10918,6 +12169,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "072c947a-5b14-40dc-bf39-cfa468c0b1e5"
         ],
         "director": "Ethan Coen"
       },
@@ -10928,6 +12182,9 @@
           "because_you_liked",
           "taste_blend",
           "similar_themes"
+        ],
+        "cited": [
+          "072c947a-5b14-40dc-bf39-cfa468c0b1e5"
         ]
       },
       {
@@ -10935,6 +12192,9 @@
         "subtitle": "If you liked how dark No Country for Old Men was, try this.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "072c947a-5b14-40dc-bf39-cfa468c0b1e5"
         ]
       },
       {
@@ -10944,6 +12204,9 @@
           "because_you_liked",
           "taste_blend",
           "similar_themes"
+        ],
+        "cited": [
+          "072c947a-5b14-40dc-bf39-cfa468c0b1e5"
         ]
       },
       {
@@ -10952,6 +12215,9 @@
         "codes": [
           "because_you_liked",
           "discovery"
+        ],
+        "cited": [
+          "072c947a-5b14-40dc-bf39-cfa468c0b1e5"
         ]
       },
       {
@@ -10959,6 +12225,9 @@
         "subtitle": "In the same dark mood as No Country for Old Men.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "072c947a-5b14-40dc-bf39-cfa468c0b1e5"
         ]
       },
       {
@@ -10967,6 +12236,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "072c947a-5b14-40dc-bf39-cfa468c0b1e5"
         ]
       },
       {
@@ -10975,6 +12247,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "072c947a-5b14-40dc-bf39-cfa468c0b1e5"
         ]
       },
       {
@@ -10983,6 +12258,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "072c947a-5b14-40dc-bf39-cfa468c0b1e5"
         ]
       }
     ],
@@ -10994,6 +12272,9 @@
           "because_you_liked",
           "similar_cast"
         ],
+        "cited": [
+          "3db69607-d7ff-455c-92c9-5e3055e5d696"
+        ],
         "director": "Christopher Nolan"
       },
       {
@@ -11003,6 +12284,9 @@
           "because_you_liked",
           "similar_cast"
         ],
+        "cited": [
+          "3db69607-d7ff-455c-92c9-5e3055e5d696"
+        ],
         "director": "Christopher Nolan"
       },
       {
@@ -11010,6 +12294,9 @@
         "subtitle": "Because you loved The Prestige.\nSame director, Christopher Nolan.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "3db69607-d7ff-455c-92c9-5e3055e5d696"
         ],
         "director": "Christopher Nolan"
       },
@@ -11019,6 +12306,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "3db69607-d7ff-455c-92c9-5e3055e5d696"
         ]
       },
       {
@@ -11027,6 +12317,9 @@
         "codes": [
           "shared_genre",
           "hidden_gem"
+        ],
+        "cited": [
+          "3db69607-d7ff-455c-92c9-5e3055e5d696"
         ]
       },
       {
@@ -11035,6 +12328,9 @@
         "codes": [
           "because_you_liked",
           "similar_themes"
+        ],
+        "cited": [
+          "3db69607-d7ff-455c-92c9-5e3055e5d696"
         ]
       },
       {
@@ -11043,6 +12339,9 @@
         "codes": [
           "shared_genre",
           "discovery"
+        ],
+        "cited": [
+          "3db69607-d7ff-455c-92c9-5e3055e5d696"
         ]
       },
       {
@@ -11050,6 +12349,9 @@
         "subtitle": "Because you loved The Prestige.\nMichael Caine is in this one too.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "3db69607-d7ff-455c-92c9-5e3055e5d696"
         ]
       },
       {
@@ -11057,6 +12359,9 @@
         "subtitle": "Because you loved The Prestige.\nHugh Jackman is in this one too.",
         "codes": [
           "because_you_liked"
+        ],
+        "cited": [
+          "3db69607-d7ff-455c-92c9-5e3055e5d696"
         ]
       },
       {
@@ -11065,7 +12370,8 @@
         "codes": [
           "same_director",
           "similar_cast"
-        ]
+        ],
+        "cited": []
       }
     ]
   }

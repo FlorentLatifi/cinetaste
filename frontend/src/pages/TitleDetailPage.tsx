@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ApiError } from "../api/client";
 import * as titlesApi from "../api/titles";
-import type { Credit, Title, TitleDetail } from "../api/titles";
+import type { Credit, LovedFilm, Title, TitleDetail } from "../api/titles";
 import {
   ActionToast,
   ACTION_TOAST_MS,
@@ -34,7 +34,6 @@ import {
   type ViewerStatus,
 } from "../features/taste/titleStatus";
 import { WhereToWatch } from "../features/watch/WhereToWatch";
-import type { LovedFilm } from "../lib/citation";
 import { filmList } from "../lib/describe";
 import { columnStretch } from "../lib/headlineShape";
 import { yearOf } from "../lib/poster";

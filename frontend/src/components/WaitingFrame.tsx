@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { LovedFilm } from "../lib/citation";
+import type { LovedFilm } from "../api/titles";
 import { EmptyFrame } from "./EmptyFrame";
 
 const SLOW_AFTER_MS = 4_000;

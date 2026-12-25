@@ -4,6 +4,7 @@ import {
   chosenFilms,
   installApiMock,
   MOCK_SIGNUP_PASSWORD,
+  mockCited,
   mockDeck,
   mockReason,
   mockSecondPick,
@@ -540,28 +541,18 @@ test("Picks: new picks can stand next to a film rated since the last ones", asyn
   let asked = 0;
   await page.route("**/api/v1/recommendations/for-you**", (route) => {
     asked += 1;
-    const [title, subtitle] =
+    const [title, subtitle, cited] =
       asked === 1
-        ? [rated, "Fits the drama side of your taste."]
-        : [mockSecondPick, `Because you loved ${rated.name}.`];
-    return route.fulfill({ json: { items: [{ title, score: 0.9, subtitle, reasons: [] }] } });
+        ? [rated, "Fits the drama side of your taste.", []]
+        : [mockSecondPick, `Because you loved ${rated.name}.`, [rated]];
+    return route.fulfill({ json: { items: [{ title, score: 0.9, subtitle, cited, reasons: [] }] } });
   });
-  let answered = false;
-  await page.route("**/api/v1/titles/*/interactions", (route) => {
-    answered = true;
-    return route.fulfill({ status: 204, body: "" });
+  // The picks bring the film themselves: nothing else is asked for it.
+  let askedHistory = false;
+  await page.route("**/api/v1/me/history**", (route) => {
+    askedHistory = true;
+    return route.fallback();
   });
-  await page.route("**/api/v1/me/history**", (route) =>
-    route.fulfill({
-      json: {
-        items: answered
-          ? [{ title: rated, state: "like", label: "Liked", rating: "rate_4", updated_at: "2026-01-15T12:00:00.000Z" }]
-          : [],
-        next_cursor: null,
-        has_more: false,
-      },
-    }),
-  );
   await page.goto("/");
   await page.getByRole("button", { name: `Seen it — rate ${rated.name}` }).click();
   await page.getByRole("button", { name: `Loved it — ${rated.name}` }).click();
@@ -569,6 +560,7 @@ test("Picks: new picks can stand next to a film rated since the last ones", asyn
 
   const pick = page.getByRole("listitem", { name: `1 of 1: ${mockSecondPick.name}` });
   await expect(pick.locator('.cut-was img[src*="/rated.jpg"]')).toBeInViewport();
+  expect(askedHistory).toBe(false);
 });
 
 for (const { votes, facts } of [
@@ -781,12 +773,6 @@ test("Guest: tap three, get picks with their reasons, and all of it follows you 
 test("Guest: a pick stands next to the film it comes from", async ({ page }) => {
   await installApiMock(page, { signedOut: true });
   await servePictures(page);
-  // The same films as everywhere else in these tests, this time with pictures.
-  await page.route("**/api/v1/guest/cards*", (route) =>
-    route.fulfill({
-      json: { items: mockDeck.map((film, i) => ({ ...film, poster_path: `/loved-${i}.jpg` })) },
-    }),
-  );
   await page.route("**/api/v1/guest/recommendations", (route) =>
     route.fulfill({
       json: {
@@ -795,6 +781,7 @@ test("Guest: a pick stands next to the film it comes from", async ({ page }) => 
             title: { ...mockSecondPick, backdrop_path: "/next.jpg" },
             score: 0.8,
             subtitle: mockReason,
+            cited: [{ ...mockCited[0], poster_path: "/loved-0.jpg" }],
             reasons: [],
           },
         ],
@@ -823,10 +810,12 @@ test("Guest: more picks can stand next to a film rated a moment ago", async ({ p
   let asked = 0;
   await page.route("**/api/v1/guest/recommendations", (route) => {
     asked += 1;
-    const [title, subtitle] =
-      asked === 1 ? [rated, mockReason] : [next, `Because you loved ${rated.name}.`];
+    const [title, subtitle, cited] =
+      asked === 1
+        ? [rated, mockReason, mockCited]
+        : [next, `Because you loved ${rated.name}.`, [rated]];
     return route.fulfill({
-      json: { items: [{ title, score: 0.8, subtitle, reasons: [] }], slate_id: null },
+      json: { items: [{ title, score: 0.8, subtitle, cited, reasons: [] }], slate_id: null },
     });
   });
   await page.goto("/");
