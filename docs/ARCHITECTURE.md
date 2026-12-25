@@ -137,6 +137,10 @@ any scoring change. That is why Undo is a `clear` event rather than a delete.
    film they come from. A second film is named only for what both share, no fact
    is said twice on a card, and what is true of most films (American, English,
    the decade) is never a reason. The genre is used only when nothing better is.
+   The rarest theme in the catalog is named first: `application/theme_cache.py`
+   counts titles per keyword once an hour, and `recommendation/themes.py` holds
+   which keywords are worth saying, the words for them, and which are places
+   ("Set in Paris, like Amélie."). Both choose words only; ranking never reads them.
    Each card's answer also carries `cited`: id, name and poster of the loved
    films its `subtitle` names (at most two, in the sentence's order, empty when
    it names none). `Reason.cited` is filled from the same list as the names, the

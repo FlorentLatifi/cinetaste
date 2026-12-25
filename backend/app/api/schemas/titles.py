@@ -31,7 +31,7 @@ class ReasonOut(BaseModel):
     code: str = Field(
         description=(
             "Reason kind: because_you_liked | taste_blend | similar_style | "
-            "same_director | similar_cast | similar_themes | similar_origin | "
+            "same_director | similar_cast | similar_themes | similar_place | similar_origin | "
             "similar_language | shared_genre | "
             "genre_fit | discovery | hidden_gem"
         )

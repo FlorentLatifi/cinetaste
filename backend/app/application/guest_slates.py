@@ -17,7 +17,7 @@ Key rules (``guest_slate_cache_key``):
 * The limit is part of the key; a slate of 12 is not a slate of 30 cut short.
 * Hashed, so the key is fixed-length however many answers there are, and carries no
   readable title ids into a shared store.
-* ``_VERSION`` is bumped when ranking or the payload shape changes, so a deploy never
+* ``_VERSION`` is bumped when ranking, the wording or the payload shape changes, so a deploy never
   serves a slate the new code would not have produced (Redis outlives deploys).
 """
 
@@ -34,7 +34,7 @@ from app.infrastructure.cache import KeyValueStore
 
 logger = logging.getLogger(__name__)
 
-_VERSION = "v3"
+_VERSION = "v4"
 
 
 def guest_slate_cache_key(reactions: Sequence[tuple[UUID, str]], limit: int) -> str:
