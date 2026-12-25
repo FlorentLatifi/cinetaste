@@ -208,6 +208,8 @@ export function PickCarousel({
   );
 
   return (
+    // Arrow keys bubble up from the focusable controls inside; the section itself takes no focus.
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <section
       className="picks bleed"
       aria-roledescription="carousel"

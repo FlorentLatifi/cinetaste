@@ -46,6 +46,8 @@ export function ConfirmDialog({
   }, [open]);
 
   return (
+    // The click only dismisses on the backdrop; Escape does the same from the keyboard (onCancel).
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
     <dialog
       ref={dialog}
       className="dialog"

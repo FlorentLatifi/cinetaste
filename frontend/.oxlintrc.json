@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y"],
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    // Mostly style: it would turn every role="status" into <output>, which
+    // changes the markup without changing what a screen reader is told.
+    "jsx-a11y/prefer-tag-over-role": "off",
+    // Off until the effects it flags are rewritten: that changes behaviour and
+    // needs its own tests.
+    "react/set-state-in-effect": "off"
+  },
+  "ignorePatterns": ["dist", "coverage", "playwright-report", "test-results"]
+}
