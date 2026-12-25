@@ -3,6 +3,13 @@ import { useCallback, useEffect, useState } from "react";
 export type ColorSchemePreference = "system" | "light" | "dark";
 export type ResolvedColorScheme = "light" | "dark";
 
+/**
+ * Films are watched in the dark, so that is how the app opens. Light, and
+ * "the same as my device", are choices: made once, kept in this browser.
+ * The script in index.html makes the same decision before the first paint.
+ */
+const DEFAULT_PREFERENCE: ColorSchemePreference = "dark";
+
 const STORAGE_KEY = "ct_color_scheme";
 const CHANGE_EVENT = "ct-color-scheme-change";
 
@@ -16,17 +23,19 @@ export function getStoredColorScheme(): ColorSchemePreference | null {
   return null;
 }
 
+export function preferredColorScheme(): ColorSchemePreference {
+  return getStoredColorScheme() ?? DEFAULT_PREFERENCE;
+}
+
 export function systemPrefersLight(): boolean {
   if (typeof window === "undefined" || !window.matchMedia) return false;
   return window.matchMedia("(prefers-color-scheme: light)").matches;
 }
 
 export function resolveColorScheme(
-  preference?: ColorSchemePreference | null,
+  preference: ColorSchemePreference = preferredColorScheme(),
 ): ResolvedColorScheme {
-  const pref = preference ?? getStoredColorScheme() ?? "system";
-  if (pref === "light") return "light";
-  if (pref === "dark") return "dark";
+  if (preference !== "system") return preference;
   return systemPrefersLight() ? "light" : "dark";
 }
 
@@ -54,12 +63,8 @@ export function initColorScheme(): void {
 }
 
 export function useColorScheme() {
-  const [preference, setPreferenceState] = useState<ColorSchemePreference>(
-    () => getStoredColorScheme() ?? "system",
-  );
-  const [resolved, setResolved] = useState<ResolvedColorScheme>(() =>
-    resolveColorScheme(getStoredColorScheme() ?? "system"),
-  );
+  const [preference, setPreferenceState] = useState(preferredColorScheme);
+  const [resolved, setResolved] = useState(() => resolveColorScheme());
 
   useEffect(() => {
     applyColorScheme(resolved);
@@ -67,7 +72,7 @@ export function useColorScheme() {
 
   useEffect(() => {
     const sync = () => {
-      const pref = getStoredColorScheme() ?? "system";
+      const pref = preferredColorScheme();
       setPreferenceState(pref);
       setResolved(resolveColorScheme(pref));
     };
@@ -83,7 +88,7 @@ export function useColorScheme() {
     };
     const mq = window.matchMedia("(prefers-color-scheme: light)");
     const onMq = () => {
-      const pref = getStoredColorScheme() ?? "system";
+      const pref = preferredColorScheme();
       if (pref === "system") setResolved(resolveColorScheme("system"));
     };
 

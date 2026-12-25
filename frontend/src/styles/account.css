@@ -1,82 +1,272 @@
-/* The account page: who you are, then one row per subject. */
+/* The account page: who you are and what you loved, your taste as a chart,
+   then one row per subject. */
 
 .you {
-  width: 100%;
-  max-width: calc(var(--wide) + 2 * var(--gutter));
-  margin-inline: auto;
-  padding: 1.75rem var(--gutter) 0;
+  padding-top: var(--space-6);
 }
 
 .you-head {
   display: grid;
-  gap: 0.25rem;
-  padding-bottom: 2rem;
+  gap: var(--space-5);
 }
 
-.you-head > h1 {
-  overflow-wrap: anywhere;
+.you-name {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
 }
 
-.you-head > p {
+.you-name .headline {
+  --display: var(--h1);
+}
+
+.you-name > p {
   color: var(--soft);
   overflow-wrap: anywhere;
 }
 
-.you-head-actions,
 .you-actions,
-.auth-actions,
-.boot-actions {
+.auth-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
-.you-head-actions {
-  margin-top: 1rem;
+.you > .strip {
+  margin-top: var(--space-6);
+}
+
+/* Side by side on the smallest phones as well. */
+@media (max-width: 23.5rem) {
+  .you-actions > .btn {
+    padding-inline: 1rem;
+  }
 }
 
 .you-section {
   display: grid;
-  gap: 1rem;
-  padding-block: 2rem;
+  gap: var(--space-4);
+  padding-block: var(--space-6);
   border-top: 1px solid var(--line);
+}
+
+.you-section > h2 {
+  font-size: var(--h3);
+  font-stretch: 108%;
+}
+
+.you-section.is-wide {
+  padding-block: var(--space-7);
+  border-top: 0;
+}
+
+.you-section.is-wide > h2 {
+  font-size: var(--h2);
 }
 
 .you-content {
   display: grid;
-  gap: 1rem;
+  gap: var(--space-4);
   max-width: var(--column);
+  min-width: 0;
 }
 
-.you-content > h3 {
-  margin-top: 0.5rem;
+.is-wide > .you-content {
+  max-width: none;
 }
 
 .you-file {
   display: grid;
-  gap: 1rem;
-  margin-top: 0.5rem;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
 }
 
 .you-preview {
   display: grid;
-  gap: 1rem;
-  padding: 1.25rem;
-  border: 1px solid var(--line);
+  gap: var(--space-4);
+  max-width: calc(var(--column) + 2 * var(--space-5));
+  padding: var(--space-5);
   background: var(--surface);
 }
 
-@media (min-width: 60rem) {
+.you-preview .rows > div {
+  grid-template-columns: 7rem minmax(0, 1fr);
+}
+
+/* ---- Taste --------------------------------------------------------------------- */
+
+/* Everything is measured in --unit, the length of the strongest signal, so a
+   bar on the left weighs the same as a bar of its length on the right. */
+.taste-chart {
+  container-type: inline-size;
+  margin-top: var(--space-2);
+}
+
+.taste-sides,
+.taste-band {
+  --names: 0rem;
+  --unit: calc((100cqi - var(--names)) / (var(--against) + var(--for)));
+
+  display: grid;
+  grid-template-columns: calc(var(--against) * var(--unit)) minmax(0, 1fr);
+}
+
+.is-one-sided :is(.taste-sides, .taste-band) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.taste-sides {
+  align-items: end;
+  padding-bottom: var(--space-3);
+  color: var(--soft);
+  font-size: var(--small);
+}
+
+.taste-sides > p:last-child {
+  padding-left: var(--space-4);
+  color: var(--voice);
+}
+
+.taste-sides > p:first-child:not(:last-child) {
+  padding-right: var(--space-4);
+  text-align: right;
+}
+
+.taste-band {
+  border-top: 1px solid var(--line);
+}
+
+.taste-band > dt {
+  grid-column: 1 / -1;
+  padding-top: var(--space-3);
+  color: var(--soft);
+  font-size: var(--small);
+}
+
+.taste-band ul {
+  display: grid;
+  gap: 0.875rem;
+}
+
+.taste-against,
+.taste-for {
+  min-width: 0;
+  padding-block: var(--space-3) var(--space-5);
+}
+
+/* The line everything is measured from. */
+.taste-for {
+  grid-column: -2;
+  border-left: 1px solid var(--edge);
+}
+
+.taste-band li {
+  font-size: var(--large);
+  font-weight: var(--medium);
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.taste-for li {
+  padding-left: var(--space-4);
+}
+
+.taste-against li {
+  padding-right: var(--space-4);
+  color: var(--soft);
+  text-align: right;
+}
+
+/* A border, not a background: it is still there when a system or a printer
+   takes the backgrounds away. */
+.taste-band li::after {
+  content: "";
+  display: block;
+  width: max(2px, calc(var(--share) * var(--unit)));
+  margin-top: 0.3125rem;
+  border-top: var(--cut-width) solid var(--voice);
+  transform-origin: left;
+  animation: taste-grow var(--slow) var(--ease) backwards;
+}
+
+.taste-for li::after {
+  margin-left: calc(-1 * var(--space-4));
+}
+
+.taste-against li::after {
+  margin-right: calc(-1 * var(--space-4));
+  margin-left: auto;
+  border-color: var(--edge);
+  transform-origin: right;
+}
+
+@keyframes taste-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.taste-wait {
+  display: grid;
+  max-width: var(--column);
+}
+
+@media (min-width: 48rem) {
   .you {
-    padding-top: 2.5rem;
+    padding-top: var(--space-7);
   }
 
-  .you-section {
-    grid-template-columns: 1fr 2.4fr;
-    gap: 2rem;
+  .you-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
   }
 
   .fields {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .taste-sides,
+  .taste-band {
+    --names: 9rem;
+
+    grid-template-columns:
+      var(--names)
+      calc(var(--against) * var(--unit))
+      minmax(0, 1fr);
+  }
+
+  .is-one-sided :is(.taste-sides, .taste-band) {
+    grid-template-columns: var(--names) minmax(0, 1fr);
+  }
+
+  .taste-sides > p:last-child {
+    grid-column: -2;
+  }
+
+  .taste-sides > p:first-child:not(:last-child) {
+    grid-column: 2;
+  }
+
+  .taste-band > dt {
+    grid-column: 1;
+    padding-top: calc(var(--space-3) + 0.1875rem);
+    font-size: var(--body);
+  }
+
+  .taste-against {
+    grid-column: 2;
+  }
+}
+
+@media (min-width: 64rem) {
+  .you-section:not(.is-wide) {
+    grid-template-columns: 1fr 2fr;
+    gap: var(--space-6);
+  }
+
+  .taste-sides,
+  .taste-band {
+    --names: 12rem;
   }
 }

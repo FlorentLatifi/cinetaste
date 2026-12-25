@@ -1,28 +1,47 @@
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { Link } from "react-router-dom";
 import { ApiError } from "../api/client";
 import * as authApi from "../api/auth";
 import type { TasteSummary } from "../api/auth";
 import { ConfirmDialog } from "../components/ConfirmDialog";
+import { FilmStrip } from "../components/FilmStrip";
+import { Headline } from "../components/Headline";
 import { PageTitle } from "../components/PageTitle";
 import { PasswordField } from "../components/PasswordField";
 import { useAuth } from "../features/auth/AuthContext";
+import { useLovedFilms } from "../features/for-you/useLovedFilms";
 import { describeTaste, tasteAsText, type TasteRow } from "../features/taste/describeTaste";
 import { parseTasteSnapshot, type TasteSnapshotV1 } from "../features/taste/snapshot";
+import { TasteChart } from "../features/taste/TasteChart";
 import { useColorScheme, type ColorSchemePreference } from "../features/theme/colorScheme";
 import { useContrast } from "../features/theme/contrast";
 import { filmList } from "../lib/describe";
 
+/** The films at the top of the page, on the widest screen. */
+const SHOWN_FILMS = 12;
+
 /** Everything about one person's account, on one page in the order they'd want it. */
 export function AccountPage() {
   const { user, logout } = useAuth();
+  const { films, loading } = useLovedFilms();
   return (
-    <div className="you">
+    <div className="you wrap">
       <PageTitle>You</PageTitle>
       <header className="you-head">
-        <h1>{user?.display_name || "You"}</h1>
-        <p>{user?.email}</p>
-        <div className="you-head-actions">
+        <div className="you-name">
+          <h1>
+            <Headline>{user?.display_name || "You"}</Headline>
+          </h1>
+          <p>{user?.email}</p>
+        </div>
+        <div className="you-actions">
           <Link className="btn" to="/history">
             Everything you&rsquo;ve rated
           </Link>
@@ -31,6 +50,7 @@ export function AccountPage() {
           </button>
         </div>
       </header>
+      <FilmStrip films={films.slice(0, SHOWN_FILMS)} loading={loading} />
       <TasteSection />
       <DisplaySection />
       <SignInSection />
@@ -39,9 +59,24 @@ export function AccountPage() {
   );
 }
 
-function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+function Section({
+  id,
+  title,
+  wide = false,
+  children,
+}: {
+  id: string;
+  title: string;
+  /** For what is looked at rather than filled in. */
+  wide?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <section className="you-section" id={id} aria-labelledby={`${id}-heading`}>
+    <section
+      className={wide ? "you-section is-wide" : "you-section"}
+      id={id}
+      aria-labelledby={`${id}-heading`}
+    >
       <h2 id={`${id}-heading`}>{title}</h2>
       <div className="you-content">{children}</div>
     </section>
@@ -50,7 +85,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
 
 function TasteTable({ rows }: { rows: TasteRow[] }) {
   return (
-    <dl className="taste">
+    <dl className="rows">
       {rows.map((row) => (
         <div key={row.label}>
           <dt>{row.label}</dt>
@@ -87,15 +122,20 @@ function TasteSection() {
     };
   }, [accessToken]);
 
-  const likes = describeTaste(taste?.likes ?? []);
-  const dislikes = describeTaste(taste?.dislikes ?? []);
+  const likes = taste?.likes ?? [];
+  const dislikes = taste?.dislikes ?? [];
+  // Signals can be too new to have words for them.
+  const inWords = describeTaste([...likes, ...dislikes]).length > 0;
 
   return (
-    <Section id="taste" title="Your taste">
+    <Section id="taste" title="Your taste" wide>
       {loading && (
-        <p className="note" role="status">
-          Loading your taste…
-        </p>
+        <div className="taste-wait" role="status">
+          <p className="sr-only">Loading your taste…</p>
+          <span className="skeleton-line" />
+          <span className="skeleton-line" />
+          <span className="skeleton-line" />
+        </div>
       )}
       {error && (
         <p className="form-error" role="alert">
@@ -110,22 +150,15 @@ function TasteSection() {
       )}
       {taste?.ready && (
         <>
-          {likes.length === 0 && dislikes.length === 0 ? (
-            <p>Your picks work, but it&rsquo;s too early to put your taste into words. Rate a few more films.</p>
+          {inWords ? (
+            <>
+              <p className="note">
+                Worked out from what you rated. The longer the line, the more it counts.
+              </p>
+              <TasteChart likes={likes} dislikes={dislikes} />
+            </>
           ) : (
-            <p className="note">Worked out from what you rated. It changes as you rate more.</p>
-          )}
-          {likes.length > 0 && (
-            <>
-              <h3>You keep liking</h3>
-              <TasteTable rows={likes} />
-            </>
-          )}
-          {dislikes.length > 0 && (
-            <>
-              <h3>You usually don&rsquo;t like</h3>
-              <TasteTable rows={dislikes} />
-            </>
+            <p>Your picks work, but it&rsquo;s too early to put your taste into words. Rate a few more films.</p>
           )}
         </>
       )}

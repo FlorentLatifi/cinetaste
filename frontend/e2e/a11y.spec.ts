@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { chooseThreeFilms, installApiMock, mockSecondPick } from "./helpers/mockApi";
+import { chooseTheme, expectTheme, THEMES } from "./helpers/theme";
 
 /**
  * axe on every page that needs no account. The session check fails without an
@@ -19,13 +20,17 @@ const guestRoutes: { path: string; ready: string }[] = [
   { path: "/no-such-page", ready: "There is no page at this address." },
 ];
 
-for (const route of guestRoutes) {
-  test(`axe: ${route.path}`, async ({ page }) => {
-    await page.goto(route.path);
-    await page.getByRole("heading", { name: route.ready, level: 1 }).waitFor({ timeout: 15_000 });
+for (const theme of THEMES) {
+  for (const route of guestRoutes) {
+    test(`axe: ${route.path}, ${theme}`, async ({ page }) => {
+      await chooseTheme(page, theme);
+      await page.goto(route.path);
+      await page.getByRole("heading", { name: route.ready, level: 1 }).waitFor({ timeout: 15_000 });
 
-    await expectNoViolations(page);
-  });
+      await expectTheme(page, theme);
+      await expectNoViolations(page);
+    });
+  }
 }
 
 /** The films, a choice of three, the picks and the rating row, in one theme. */
@@ -41,17 +46,20 @@ async function guestJourney(page: Page) {
   await expectNoViolations(page);
 }
 
-for (const scheme of ["light", "dark"] as const) {
-  test(`axe: choosing films and getting picks, ${scheme}`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme: scheme });
+for (const theme of THEMES) {
+  test(`axe: choosing films and getting picks, ${theme}`, async ({ page }) => {
+    await chooseTheme(page, theme);
     await guestJourney(page);
+    await expectTheme(page, theme);
+  });
+
+  test(`axe: choosing films and getting picks, ${theme} and high contrast`, async ({ page }) => {
+    await chooseTheme(page, theme);
+    await page.addInitScript(() => window.localStorage.setItem("ct_contrast", "high"));
+    await guestJourney(page);
+    await expectTheme(page, theme);
   });
 }
-
-test("axe: choosing films and getting picks, high contrast", async ({ page }) => {
-  await page.addInitScript(() => window.localStorage.setItem("ct_contrast", "high"));
-  await guestJourney(page);
-});
 
 test("high contrast can be switched on from any page, signed in or not", async ({ page }) => {
   await page.goto("/login");
@@ -61,6 +69,24 @@ test("high contrast can be switched on from any page, signed in or not", async (
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
   await toggle.click();
   await expect(page.locator("html")).toHaveAttribute("data-contrast", "high");
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+});
+
+test("the app opens dark, also on a device that prefers light", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/login");
+  await expectTheme(page, "dark");
+});
+
+test("the light theme can be switched on from any page, and is remembered", async ({ page }) => {
+  await page.goto("/login");
+  const toggle = page.getByRole("button", { name: "Light theme" });
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await toggle.click();
+  await expectTheme(page, "light");
+
+  await page.reload();
+  await expectTheme(page, "light");
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
 });
 
