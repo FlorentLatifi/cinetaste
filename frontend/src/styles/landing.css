@@ -31,6 +31,8 @@
   position: relative;
   align-self: end;
   padding-top: 7rem;
+  /* The headline is measured in cqw: vw counts a desktop scrollbar as room. */
+  container-type: inline-size;
   background: linear-gradient(to top, var(--page) 4%, rgb(var(--shade) / 0.74) 34%, transparent);
 }
 
@@ -71,7 +73,7 @@
   /* One line, from one edge of the page to the other. */
   .opening-question .headline {
     max-width: none;
-    font-size: calc(min(100vw - 2 * var(--gutter), var(--wide)) * 0.0915);
+    font-size: calc(min(100cqw - 2 * var(--gutter), var(--wide)) * 0.0915);
     font-stretch: 76%;
     white-space: nowrap;
   }
