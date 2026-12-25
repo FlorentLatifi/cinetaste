@@ -233,7 +233,7 @@ cd backend && pytest -m "not integration"   # 605 unit tests
 docker compose up -d db                      # integration needs Postgres
 INTEGRATION_REQUIRED=1 pytest -m integration # 121 API + DB tests, run the migrations
 cd frontend && npm test                     # 334 unit tests (vitest)
-cd frontend && npx playwright test           # 148 e2e + axe accessibility tests
+cd frontend && npx playwright test           # 158 e2e + axe accessibility tests
 ```
 
 Integration tests build the schema with `alembic upgrade head` (migrations are

@@ -7,7 +7,7 @@ Three layers, each answering a different question.
 | Unit — backend (`backend/tests/*.py`) | 611 | Is the logic right? | nothing |
 | Unit — frontend (`frontend/src/**/*.test.ts`) | 334 | Do the pure functions hold? | nothing |
 | Integration (`backend/tests/integration/`) | 124 | Do the API, migrations and database agree? | Postgres + pgvector |
-| End-to-end (`frontend/e2e/`) | 148 | Does the app work in a browser, accessibly, and fit a phone? | built SPA |
+| End-to-end (`frontend/e2e/`) | 158 | Does the app work in a browser, accessibly, and fit a phone? | built SPA |
 
 ## Coverage
 
