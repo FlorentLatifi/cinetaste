@@ -10,6 +10,8 @@ How it should look, and why: [`../DESIGN.md`](../DESIGN.md).
 npm install
 npm run dev          # http://localhost:5173 (proxies /api → :8000)
 npm run build
+npm run lint         # oxlint; any warning fails
+npm run typecheck    # the app, then e2e/ and the config files
 npm run test:a11y    # Playwright + axe (mocks, no backend required)
 ```
 

@@ -51,6 +51,10 @@ cd backend && pytest -m "not integration"
 export DATABASE_URL=postgresql+asyncpg://cinetaste:cinetaste@localhost:5432/cinetaste
 INTEGRATION_REQUIRED=1 pytest -m integration
 
+# Lint and typecheck, as CI runs them
+cd backend && ruff check . && ruff format --check .
+cd frontend && npm run lint && npm run typecheck
+
 # End-to-end + accessibility
 cd frontend && npm run build && npx playwright test
 

@@ -497,7 +497,7 @@ test("Account: a file that isn't a taste is refused in plain words", async ({ pa
 test("Picks: malformed item with null poster does not crash", async ({
   page,
 }) => {
-  const handle = await installApiMock(page, { onboardingComplete: true });
+  await installApiMock(page, { onboardingComplete: true });
   // Override the picks with null poster
   await page.route("**/api/v1/recommendations/for-you**", async (route) => {
     await route.fulfill({

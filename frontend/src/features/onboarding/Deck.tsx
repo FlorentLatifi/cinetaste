@@ -268,6 +268,7 @@ function Tile({
         <>
           {/* Tapping the poster is what people try first. The labelled button
               under it does the same, so this needs no name of its own. */}
+          {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
           <div className="tile-poster" onClick={() => onRate("rate_4")}>
             {poster}
           </div>
