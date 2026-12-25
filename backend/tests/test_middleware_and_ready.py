@@ -170,6 +170,12 @@ def test_guest_routes_have_their_own_lower_budget() -> None:
     assert limiter._limits_for("/api/v1/titles/some-id/where-to-watch")[2] == "api"
 
 
+def test_guest_search_has_a_counter_of_its_own() -> None:
+    """Asked as someone types: it must not use up the requests left for picks."""
+    limiter = _limiter(rate_limit_guest_requests=30, rate_limit_guest_search_requests=60)
+    assert limiter._limits_for("/api/v1/guest/search")[0::2] == (60, "guest_search")
+
+
 def test_register_shares_the_login_budget() -> None:
     """Both mint sessions from an email + password, so one budget covers them."""
     limiter = _limiter()
