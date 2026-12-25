@@ -22,7 +22,8 @@ export function PrivacyPage() {
         account if you create one. To choose your picks they are sent to our server, which ranks
         films against them and doesn&rsquo;t store who asked. The picks themselves are kept for
         five minutes so that a reload is quick. Clearing this site&rsquo;s data in your browser
-        removes everything.
+        removes everything. If you search for a film, what you type is sent to our server to find
+        it and isn&rsquo;t kept.
       </p>
 
       <h2>With an account</h2>

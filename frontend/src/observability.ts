@@ -33,6 +33,14 @@ export const DATA_COLLECTION: NonNullable<BrowserOptions["dataCollection"]> = {
   httpBodies: [],
 };
 
+/**
+ * A click is recorded with the button's label, and those name the films someone
+ * chose or searched for. Error reports don't need them.
+ */
+export function keepBreadcrumb<T extends { category?: string }>(crumb: T): T | null {
+  return crumb.category?.startsWith("ui.") ? null : crumb;
+}
+
 export function sentryOptions(env: {
   dsn: string;
   mode?: string;
@@ -45,6 +53,7 @@ export function sentryOptions(env: {
     release: env.release || undefined,
     tracesSampleRate: Number(env.tracesSampleRate ?? 0.1),
     dataCollection: DATA_COLLECTION,
+    beforeBreadcrumb: keepBreadcrumb,
   };
 }
 
