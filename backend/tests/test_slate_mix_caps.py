@@ -28,7 +28,9 @@ from app.recommendation.profile import ProfileTitle, build_profile
 from tests.conftest import FakeTitle
 
 
-def _catalog(language: str, n: int, *, media_type: str = "movie", prefix: str = "") -> list[FakeTitle]:
+def _catalog(
+    language: str, n: int, *, media_type: str = "movie", prefix: str = ""
+) -> list[FakeTitle]:
     # Distinct genres/directors so only the language or TV cap can bind.
     genres = ["Drama", "Comedy", "Thriller", "Romance", "Crime", "Mystery", "Fantasy", "Action"]
     return [

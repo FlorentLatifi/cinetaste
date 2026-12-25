@@ -408,7 +408,9 @@ async def test_a_dropped_batch_write_is_redone_once_and_counts_are_not_doubled()
         patch.object(CatalogIngestService, "_write_titles", write),
         patch.object(CatalogIngestService, "_upsert_from_detail", _never_one_by_one),
     ):
-        stats = await _service(session, batch_size=4)._ingest_ids([("movie", i) for i in (1, 2, 3, 4)])
+        stats = await _service(session, batch_size=4)._ingest_ids(
+            [("movie", i) for i in (1, 2, 3, 4)]
+        )
 
     assert stats == {"requested": 4, "created": 4, "updated": 0, "failed": 0}
     assert calls == [4, 4]

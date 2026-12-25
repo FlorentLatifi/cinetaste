@@ -74,8 +74,7 @@ def main(report_path: str) -> int:
         print(f"{prefix:<22} {pct:>8.1f}% {floor:>5}%  {'ok' if ok else 'BELOW FLOOR'}")
         if not ok:
             failures.append(
-                f"{prefix} is at {pct:.1f}%, floor is {floor}% "
-                f"({covered}/{statements} statements)"
+                f"{prefix} is at {pct:.1f}%, floor is {floor}% ({covered}/{statements} statements)"
             )
 
     if failures:

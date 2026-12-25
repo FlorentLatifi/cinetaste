@@ -86,7 +86,14 @@ def test_the_health_check_needs_no_secret(
 
 @pytest.mark.parametrize(
     "path",
-    ["/", "/api/v1/ready", "/api/v1/health/", "/api/v1/health/../me", "/x/api/v1/health", "/api/v1/nope"],
+    [
+        "/",
+        "/api/v1/ready",
+        "/api/v1/health/",
+        "/api/v1/health/../me",
+        "/x/api/v1/health",
+        "/api/v1/nope",
+    ],
 )
 def test_only_the_exact_health_path_is_open(monkeypatch: pytest.MonkeyPatch, path: str) -> None:
     client = _client(monkeypatch, SECRET)
@@ -124,7 +131,9 @@ def test_the_access_log_says_how_long_the_proxy_chain_is_but_not_who_is_in_it(
             },
         )
         client.get("/api/v1/health")
-    behind, direct = [r.getMessage() for r in caplog.records if "path=/api/v1/health" in r.getMessage()]
+    behind, direct = [
+        r.getMessage() for r in caplog.records if "path=/api/v1/health" in r.getMessage()
+    ]
     assert behind.endswith(" forwarded=3 vercel_ip=yes")
     assert direct.endswith(" forwarded=0 vercel_ip=no")
     assert "203.0.113.7" not in behind

@@ -275,9 +275,7 @@ def get_rate_limit_store() -> KeyValueStore:
     global _rate_limit_store
     if _rate_limit_store is None:
         url = get_settings().redis_url.strip()
-        _rate_limit_store = (
-            get_store() if url else MemoryStore(max_entries=_RATE_LIMIT_MAX_ENTRIES)
-        )
+        _rate_limit_store = get_store() if url else MemoryStore(max_entries=_RATE_LIMIT_MAX_ENTRIES)
     return _rate_limit_store
 
 

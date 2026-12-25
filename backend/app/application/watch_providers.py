@@ -145,11 +145,7 @@ def parse_watch_providers_payload(
             logo_path = row.get("logo_path")
             logo_url = None
             if isinstance(logo_path, str) and logo_path:
-                logo_url = (
-                    logo_path
-                    if logo_path.startswith("http")
-                    else f"{_LOGO_BASE}{logo_path}"
-                )
+                logo_url = logo_path if logo_path.startswith("http") else f"{_LOGO_BASE}{logo_path}"
             raw_priority = row.get("display_priority")
             try:
                 priority = int(raw_priority) if raw_priority is not None else 999

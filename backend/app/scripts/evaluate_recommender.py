@@ -213,9 +213,15 @@ def main(argv: list[str] | None = None) -> int:
     if args.json:
         args.json.write_text(
             json.dumps(
-                {"dataset": dataset.name, "notes": dataset.notes, "k": args.k,
-                 "summary": run.summary, "deltas": deltas,
-                 "user_ids": run.user_ids, "per_user": run.per_user},
+                {
+                    "dataset": dataset.name,
+                    "notes": dataset.notes,
+                    "k": args.k,
+                    "summary": run.summary,
+                    "deltas": deltas,
+                    "user_ids": run.user_ids,
+                    "per_user": run.per_user,
+                },
                 indent=2,
             ),
             encoding="utf-8",
