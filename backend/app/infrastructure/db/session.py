@@ -10,6 +10,10 @@ settings = get_settings()
 engine = create_async_engine(
     settings.database_url,
     echo=settings.app_debug and not settings.is_production,
+    # A failed statement's error must not list its values: it reaches the log and
+    # Sentry, and the values are what people typed. This does not cover a DETAIL
+    # line written by Postgres itself, as for a duplicate key.
+    hide_parameters=True,
     # Verify a pooled connection before handing it out. Managed Postgres
     # closes idle ones silently, and without this the first query after an
     # idle period fails instead of reconnecting.

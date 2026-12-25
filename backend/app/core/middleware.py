@@ -251,6 +251,14 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
             return self._settings.rate_limit_auth_requests, auth_window, "auth_reset"
         if self._is_auth_path(path):
             return self._settings.rate_limit_auth_requests * 2, auth_window, "auth_other"
+        if path == f"{self._settings.api_prefix}/guest/search":
+            # Asked again at every pause in typing. Its own counter, so looking for a
+            # film never uses up the requests a guest has left for picks.
+            return (
+                self._settings.rate_limit_guest_search_requests,
+                self._settings.rate_limit_window_seconds,
+                "guest_search",
+            )
         if "/guest/" in path:
             return (
                 self._settings.rate_limit_guest_requests,

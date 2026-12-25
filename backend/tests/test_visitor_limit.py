@@ -14,6 +14,8 @@ SECRET = "s" * 32
 LIMIT = 3
 # limit=1 is below what the route accepts, so it answers 422 without a database.
 PATH = "/api/v1/guest/cards?limit=1"
+SEARCH_PATH = "/api/v1/guest/search"
+SEARCH_LIMIT = 40
 
 Send = Callable[..., int]
 
@@ -32,16 +34,19 @@ def make_send(monkeypatch: pytest.MonkeyPatch) -> Iterator[Callable[[str], Send]
                 "trusted_proxy_hops": 4,
                 "rate_limit_enabled": True,
                 "rate_limit_guest_requests": LIMIT,
+                "rate_limit_guest_search_requests": SEARCH_LIMIT,
             }
         )
         monkeypatch.setattr(main, "get_settings", lambda: settings)
         client = TestClient(main.create_app())
 
-        def send(vercel_ip: str | None = None, chain: str = "") -> int:
+        def send(vercel_ip: str | None = None, chain: str = "", path: str = PATH) -> int:
             headers = {"X-Origin-Secret": SECRET, "X-Forwarded-For": chain}
             if vercel_ip is not None:
                 headers["X-Vercel-Forwarded-For"] = vercel_ip
-            return client.get(PATH, headers=headers).status_code
+            if path == SEARCH_PATH:  # an empty body: 422 without a database
+                return client.post(path, headers=headers, json={}).status_code
+            return client.get(path, headers=headers).status_code
 
         return send
 
@@ -78,3 +83,13 @@ def test_a_missing_or_broken_header_falls_back_to_the_counted_chain(make_send, v
     send = make_send(SECRET)
     codes = [send(vercel_ip, _chain("203.0.113.9", n)) for n in range(LIMIT + 1)]
     assert codes == [422] * LIMIT + [429]
+
+
+def test_searching_as_you_type_does_not_use_up_the_requests_for_picks(make_send) -> None:
+    send = make_send(SECRET)
+    visitor = ("203.0.113.7", _chain("203.0.113.7", 1))
+
+    searches = [send(*visitor, path=SEARCH_PATH) for _ in range(SEARCH_LIMIT + 1)]
+
+    assert searches == [422] * SEARCH_LIMIT + [429]
+    assert send(*visitor) == 422, "the other guest routes still answer"

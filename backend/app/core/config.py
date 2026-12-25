@@ -109,6 +109,8 @@ class Settings(BaseSettings):
     # Guest routes are public and one of them ranks a whole slate, so they get
     # their own, lower ceiling. A real guest session is a handful of calls.
     rate_limit_guest_requests: int = 30
+    # Search as you type: more calls than the other guest routes, each far cheaper.
+    rate_limit_guest_search_requests: int = 60
     # Guest ranking is CPU + DB work that anyone on the internet can trigger, and
     # the IP limit above is only as strong as X-Forwarded-For handling (the origin
     # is directly reachable; see docs/SECURITY.md). This is the backstop that does
@@ -124,6 +126,11 @@ class Settings(BaseSettings):
     # for a few real visitors arriving together, short enough that a flood is refused
     # quickly instead of everyone waiting.
     guest_rank_max_wait_seconds: float = Field(default=1.0, ge=0, le=30)
+    # Searches without an account that may run at once, and how long one waits for a
+    # turn. A two-letter search reads the whole catalog, so a burst the per-IP limit
+    # allows would otherwise hold every pooled connection and fail other requests.
+    guest_search_max_concurrent: int = Field(default=2, ge=1, le=64)
+    guest_search_max_wait_seconds: float = Field(default=1.0, ge=0, le=30)
     # Identical answers (same cards, same order, same limit) get the same slate, so
     # it is stored briefly. 0 turns the cache off.
     guest_slate_cache_ttl_seconds: int = Field(default=300, ge=0, le=3600)
