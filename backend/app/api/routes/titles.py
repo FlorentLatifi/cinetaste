@@ -46,7 +46,8 @@ async def for_you(
     # Log what was shown once per computed slate, not on every cache hit.
     if slate.fresh:
         await service.log_impressions(user.id, slate.items, slate_id=slate.slate_id)
-    items = [RecommendationItemOut.from_ranked(title, item) for title, item in slate.items]
+    films = await service.cited_films(slate.items)
+    items = [RecommendationItemOut.from_ranked(title, item, films) for title, item in slate.items]
     return RecommendationSlateOut(items=items, slate_id=slate.slate_id)
 
 

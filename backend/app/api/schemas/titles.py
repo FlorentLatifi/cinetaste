@@ -140,6 +140,14 @@ class TitleDetailOut(TitleSummaryOut):
         return cls(**base.model_dump(), credits=credits, keywords=keywords)
 
 
+class CitedFilmOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    name: str
+    poster_path: str | None
+
+
 class RecommendationItemOut(BaseModel):
     title: TitleSummaryOut
     score: float
@@ -149,14 +157,25 @@ class RecommendationItemOut(BaseModel):
         description="The first reason as a film subtitle: one or two short sentences for the card",
     )
 
+    cited: list[CitedFilmOut] = Field(
+        default_factory=list,
+        description=(
+            "The loved films the subtitle names, at most two, in the order it names "
+            "them. Empty when it names none"
+        ),
+    )
+
     @classmethod
-    def from_ranked(cls, title, item) -> RecommendationItemOut:
+    def from_ranked(cls, title, item, films) -> RecommendationItemOut:
+        """``films``: the slate's cited films by id (``RecommendationService.cited_films``)."""
         lead = item.reasons[0] if item.reasons else None
         return cls(
             title=TitleSummaryOut.from_title(title),
             score=round(item.score, 4),
             reasons=[ReasonOut(code=r.code, message=r.message) for r in item.reasons],
             subtitle=(lead.line or lead.message) if lead else "",
+            # A film deleted since the slate was ranked is left out, not an error.
+            cited=[CitedFilmOut.model_validate(films[i]) for i in item.cited if i in films],
         )
 
 
