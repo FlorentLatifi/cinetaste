@@ -4,6 +4,24 @@ Lightweight ADR-style log. Newest first.
 
 ---
 
+## 2026-12-25 — The API says which loved films a reason names
+
+**Decision:** each pick carries `cited`, the loved films its `subtitle` names: id, name
+and poster, at most two, in the sentence's order. It is an added field; nothing else in
+the answer changed.
+**Why:** the app found the names by matching the sentence against seven patterns
+(`lib/citation.ts`). A new wording on the server made the loved film's poster disappear
+with no error anywhere.
+**How they stay in step:** the names in the sentence and the ids come from one list
+(`explanations.py`), and a test builds every kind of reason and compares the two.
+**Cost:** one query per slate, whatever its size, on a cached slate too. Loved films are
+already rated, so they are never among the candidates in memory. The cache keeps only
+the ids; a slate cached before this shows no loved film until it expires.
+**Rejected:** sending `evidence` (95% of a cached slate, see `slate_payload`), and names
+without ids, which leaves two films with one title apart only by luck.
+
+---
+
 ## 2026-12-25 — The November audit branch is not merged
 
 **Decision:** `florent/fervent-keller-0l0j9b` is dropped. Its open findings are in

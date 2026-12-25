@@ -137,6 +137,11 @@ any scoring change. That is why Undo is a `clear` event rather than a delete.
    film they come from. A second film is named only for what both share, no fact
    is said twice on a card, and what is true of most films (American, English,
    the decade) is never a reason. The genre is used only when nothing better is.
+   Each card's answer also carries `cited`: id, name and poster of the loved
+   films its `subtitle` names (at most two, in the sentence's order, empty when
+   it names none). `Reason.cited` is filled from the same list as the names, the
+   cache keeps only the ids, and `RecommendationService.cited_films` reads names
+   and posters in one query per slate.
 
 ## Request path: `GET /recommendations/for-you`
 
@@ -201,8 +206,9 @@ once per computed slate, not per cache hit.
   (`components/Cut`), and the reason under them (`components/Reason`). The film's
   own page, opened from the pick, is the same stage.
 - **A reason is words, and the picture is read from them.** The API sends at most
-  two sentences (`subtitle`, `app/recommendation/subtitles.py`) and no film
-  ids, so `lib/citation.ts` finds the loved films in the first sentence. Their
+  two sentences (`subtitle`, `app/recommendation/subtitles.py`) and the loved
+  films they name (`cited`). The app does not read `cited` yet:
+  `lib/citation.ts` finds the films in the first sentence. Their
   posters come from what a guest tapped, or from the account's liked history
   (`features/for-you/useLovedFilms`, one extra request that nothing waits for). A
   new wording in `subtitles.py` needs its pattern in `citation.ts`, or the still

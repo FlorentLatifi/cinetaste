@@ -199,7 +199,7 @@ async def _recommendations(
             except Exception:  # noqa: BLE001
                 logger.warning("guest_slate_cache_hydrate_failed key=%s", cache_key, exc_info=True)
                 return None
-        return _slate_out(hydrated) if hydrated else None
+        return await _slate_out(service, hydrated) if hydrated else None
 
     async def compute() -> RecommendationSlateOut:
         # Everything here is database + CPU work, so it all runs under the cap. The slot
@@ -235,7 +235,7 @@ async def _recommendations(
         with phase("cache_write"):
             await cache.set(cache_key, service.slate_payload([item for _title, item in ranked]))
         with phase("serialize"):
-            return _slate_out(ranked)
+            return await _slate_out(service, ranked)
 
     # Identical answers arriving together (a shared link, the SPA replaying them, a
     # double-fired request) are one piece of work: one request ranks, the rest wait for
@@ -248,9 +248,10 @@ async def _recommendations(
     return out, {"hit": "hit", "computed": "miss", "shared": "shared", "fallback": "miss"}[how]
 
 
-def _slate_out(ranked: list) -> RecommendationSlateOut:
+async def _slate_out(service: RecommendationService, ranked: list) -> RecommendationSlateOut:
+    films = await service.cited_films(ranked)
     return RecommendationSlateOut(
-        items=[RecommendationItemOut.from_ranked(title, item) for title, item in ranked]
+        items=[RecommendationItemOut.from_ranked(title, item, films) for title, item in ranked]
     )
 
 

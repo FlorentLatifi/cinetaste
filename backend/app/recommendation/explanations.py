@@ -34,6 +34,8 @@ class Reason:
     evidence: dict[str, Any] = field(default_factory=dict)
     # The same reason as a film subtitle (see ``subtitles``): what a card shows.
     line: str = ""
+    # Title ids of the loved films ``line`` names, in the order it names them.
+    cited: list[str] = field(default_factory=list)
 
 
 def strip_explain_memory(
@@ -752,6 +754,15 @@ def _with_article(phrase: str) -> str:
     return f"{'an' if phrase[:1].lower() in 'aeiou' else 'a'} {phrase}"
 
 
+def _names(films: Sequence[Mapping[str, Any]]) -> list[str]:
+    return [str(a.get("name")) for a in films]
+
+
+def _cited_ids(films: Sequence[Mapping[str, Any]]) -> list[str]:
+    """The ids behind ``_names``: take both from one list, so they can't disagree."""
+    return [str(a["title_id"]) for a in films if a.get("title_id") and a.get("name")]
+
+
 def _rating_verb(anchors: list[dict[str, Any]], names: list[str]) -> str:
     """'rated' only when every cited title was explicitly rated, else 'liked'."""
     cited = [a for a in anchors if str(a.get("name")) in set(names)]
@@ -894,6 +905,7 @@ def build_reasons(
                         "tones": shared_tones,
                     },
                     line=subtitles.same_director(verb, liked, who),
+                    cited=_cited_ids(lead.films),
                 )
             )
         else:
@@ -945,6 +957,7 @@ def build_reasons(
                         writer="".join(_who(w) for w in named.get("person:writer:", [])),
                         use=(mood_uses or {}).get(mood, 0),
                     ),
+                    cited=_cited_ids(lead.films),
                 )
             )
 
@@ -1018,12 +1031,13 @@ def build_reasons(
         and f"tone:{t}" not in said
     ]
     if style_tones and len(reasons) < max_reasons:
-        liked_style = [
-            str(a.get("name"))
+        style_films = [
+            a
             for a in anchors
             if set(a.get("tones") or []) & set(style_tones)
             and float(a.get("weight") or 0) >= _ANCHOR_MIN_WEIGHT
         ][:2]
+        liked_style = _names(style_films)
         tone_desc = _tone_phrase(style_tones[:2])
         if liked_style:
             _add(
@@ -1032,6 +1046,7 @@ def build_reasons(
                     message=f"Same {tone_desc} tone as {_join_names(liked_style)}",
                     evidence={"tones": style_tones, "liked_titles": liked_style},
                     line=subtitles.tone_like(style_tones, liked_style),
+                    cited=_cited_ids(style_films),
                 )
             )
         else:
@@ -1059,7 +1074,7 @@ def build_reasons(
                 if dir_overlap[0] in (a.get("directors") or [])
                 and float(a.get("weight") or 0) >= _ANCHOR_MIN_WEIGHT
             ][:2]
-            liked = [str(a.get("name")) for a in liked_anchors]
+            liked = _names(liked_anchors)
             if liked:
                 tail = (
                     "you rated highly"
@@ -1072,6 +1087,7 @@ def build_reasons(
                         message=f"From {name}, whose {_join_names(liked)} {tail}",
                         evidence={"directors": dir_overlap[:2], "liked_titles": liked},
                         line=subtitles.by_director(name, liked),
+                        cited=_cited_ids(liked_anchors),
                     )
                 )
             else:
@@ -1091,12 +1107,13 @@ def build_reasons(
     ]
     if cast_overlap and len(reasons) < max_reasons:
         name = _who(cast_overlap[0])
-        seen_in = [
-            str(a.get("name"))
+        films_with = [
+            a
             for a in anchors
             if cast_overlap[0] in (a.get("cast") or [])
             and float(a.get("weight") or 0) >= _ANCHOR_MIN_WEIGHT
         ][:2]
+        seen_in = _names(films_with)
         _add(
             Reason(
                 code="similar_cast",
@@ -1107,18 +1124,20 @@ def build_reasons(
                 ),
                 evidence={"cast": cast_overlap[:3], "liked_titles": seen_in},
                 line=subtitles.with_actor(name, seen_in),
+                cited=_cited_ids(films_with),
             )
         )
 
     # --- 5) Theme bridge naming favorites ---
     kw_hits = [k for k in kw_hits if f"kw:{k}" not in said]
     if kw_hits and len(reasons) < max_reasons:
-        theme_titles = [
-            str(a.get("name"))
+        theme_films = [
+            a
             for a in anchors
             if set(a.get("keywords") or []) & set(kw_hits[:4])
             and float(a.get("weight") or 0) >= _ANCHOR_MIN_WEIGHT
         ][:2]
+        theme_titles = _names(theme_films)
         themes = ", ".join(keyword_label(k) for k in kw_hits[:3])
         if theme_titles:
             shared_themes = [
@@ -1139,6 +1158,7 @@ def build_reasons(
                     ),
                     evidence={"keywords": shared_themes, "liked_titles": theme_titles},
                     line=subtitles.theme([keyword_label(k) for k in shared_themes], theme_titles),
+                    cited=_cited_ids(theme_films),
                 )
             )
         else:
@@ -1181,22 +1201,25 @@ def build_reasons(
     ]
     if len(reasons) < max_reasons and languages:
         name = _LANGUAGE_NAMES[languages[0].lower()]
-        loved = [str(a.get("name")) for a in _loved_in("languages", languages[0])][:2]
+        same_language = _loved_in("languages", languages[0])[:2]
+        loved = _names(same_language)
         _add(
             Reason(
                 code="similar_language",
                 message=f"In {name}, like {_join_names(loved) or subtitles.OTHERS_LIKED}",
                 evidence={"similar_language": languages[:2], "liked_titles": loved},
                 line=subtitles.in_language(name, loved),
+                cited=_cited_ids(same_language),
             )
         )
     elif not reasons and countries:
         adjective = _COUNTRY_ADJECTIVES[countries[0].upper()]
-        loved = [
-            str(a.get("name"))
+        same_country = [
+            a
             for a in _loved_in("countries", countries[0])
             if a.get("countries") == [countries[0]] and a.get("languages") != ["en"]
         ][:2]
+        loved = _names(same_country)
         if loved:
             _add(
                 Reason(
@@ -1204,18 +1227,23 @@ def build_reasons(
                     message=f"{adjective} cinema, like {_join_names(loved)}",
                     evidence={"similar_origin": countries[:2], "liked_titles": loved},
                     line=subtitles.national_cinema(adjective, loved),
+                    cited=_cited_ids(same_country),
                 )
             )
 
     # --- 7) Genre only when there is nothing better to say ---
     if not reasons and genre_hits:
-        liked_genre_titles = [
-            str(a.get("name"))
+        genre_films = [
+            a
             for a in anchors
             if set(a.get("genres") or []) & set(genre_hits[:1])
             and float(a.get("weight") or 0) >= _ANCHOR_MIN_WEIGHT
         ][:2]
+        liked_genre_titles = _names(genre_films)
         genre = _genre_adjective(genre_hits[:1])
+        genre_use = (mood_uses or {}).get(f"genre:{genre}", 0)
+        # The subtitle has room for one film: another one on each card that says it.
+        genre_film = genre_films[genre_use % len(genre_films) :][:1] if genre_films else []
         _add(
             Reason(
                 code="shared_genre",
@@ -1232,9 +1260,10 @@ def build_reasons(
                 line=subtitles.genre_vein(
                     genre,
                     _one_of_genre(genre_hits[0]),
-                    liked_genre_titles,
-                    use=(mood_uses or {}).get(f"genre:{genre}", 0),
+                    _names(genre_film),
+                    use=genre_use,
                 ),
+                cited=_cited_ids(genre_film),
             )
         )
 

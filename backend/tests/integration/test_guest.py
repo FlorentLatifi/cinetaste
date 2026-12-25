@@ -13,7 +13,7 @@ from uuid import uuid4
 
 import pytest
 from httpx import AsyncClient
-from sqlalchemy import func, select
+from sqlalchemy import event, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
@@ -230,6 +230,102 @@ async def test_cached_slate_equals_a_freshly_ranked_one(
     await reset_cache_for_tests()
     reranked = await client.post(url, json=body)
     assert fresh.json() == cached.json() == reranked.json()
+
+
+async def test_each_card_brings_the_loved_films_its_reason_names(
+    client: AsyncClient, db_session: AsyncSession, api_prefix: str
+) -> None:
+    titles = await seed_catalog(db_session)
+    url = f"{api_prefix}/guest/recommendations"
+    body = {"reactions": _reactions(titles), "limit": 10}
+    loved = [titles[0], titles[6]]  # what _reactions rates 4 and 3
+
+    items = (await client.post(url, json=body)).json()["items"]
+    assert any(item["cited"] for item in items)
+    answered = {titles[1].name, titles[2].name}  # disliked, and not seen
+    assert not any(name in item["subtitle"] for item in items for name in answered)
+    for item in items:
+        named = sorted(
+            (t for t in loved if t.name in item["subtitle"]),
+            key=lambda t: item["subtitle"].index(t.name),
+        )
+        assert item["cited"] == [
+            {"id": str(t.id), "name": t.name, "poster_path": t.poster_path} for t in named
+        ]
+
+
+async def test_a_slate_cached_before_cited_existed_is_still_served(
+    client: AsyncClient, db_session: AsyncSession, api_prefix: str
+) -> None:
+    from app.application.recommendation_service import RecommendationService
+
+    titles = await seed_catalog(db_session)
+    url = f"{api_prefix}/guest/recommendations"
+    body = {"reactions": _reactions(titles), "limit": 10}
+    real = RecommendationService.slate_payload
+
+    def older(ranked):  # noqa: ANN001, ANN202
+        return [{k: v for k, v in item.items() if k != "cited"} for item in real(ranked)]
+
+    with patch.object(RecommendationService, "slate_payload", staticmethod(older)):
+        fresh = (await client.post(url, json=body)).json()["items"]
+    cached = await client.post(url, json=body)
+    assert cached.status_code == 200, cached.text
+    assert cached.json()["items"] == [{**item, "cited": []} for item in fresh]
+
+
+async def test_a_cached_slate_with_a_broken_film_id_is_ranked_again(
+    client: AsyncClient, db_session: AsyncSession, api_prefix: str
+) -> None:
+    from app.application.recommendation_service import RecommendationService
+
+    titles = await seed_catalog(db_session)
+    url = f"{api_prefix}/guest/recommendations"
+    body = {"reactions": _reactions(titles), "limit": 10}
+    real = RecommendationService.slate_payload
+
+    def broken(ranked):  # noqa: ANN001, ANN202
+        return [{**item, "cited": ["not an id"]} for item in real(ranked)]
+
+    with patch.object(RecommendationService, "slate_payload", staticmethod(broken)):
+        fresh = await client.post(url, json=body)
+    again = await client.post(url, json=body)
+    assert again.status_code == 200, again.text
+    assert again.json() == fresh.json()
+
+
+async def test_more_cards_do_not_mean_more_queries(
+    client: AsyncClient, db_session: AsyncSession, api_prefix: str
+) -> None:
+    from app.infrastructure.db.session import engine
+
+    titles = await seed_catalog(db_session)
+    url = f"{api_prefix}/guest/recommendations"
+    statements: list[str] = []
+
+    def record(_conn, _cursor, statement, *_rest) -> None:  # noqa: ANN001, ANN002
+        statements.append(statement)
+
+    async def queries(limit: int) -> tuple[int, int, int]:
+        """(cards, queries to rank them, queries to serve them from the cache)."""
+        body = {"reactions": _reactions(titles), "limit": limit}
+        counts = []
+        for _ in range(2):
+            statements.clear()
+            res = await client.post(url, json=body)
+            counts.append(len(statements))
+        return len(res.json()["items"]), counts[0], counts[1]
+
+    # The first request also fills the process-wide copies (popular films, franchises).
+    await client.post(url, json={"reactions": _reactions(titles), "limit": 5})
+    event.listen(engine.sync_engine, "before_cursor_execute", record)
+    try:
+        few_cards, *few = await queries(4)
+        many_cards, *many = await queries(12)
+    finally:
+        event.remove(engine.sync_engine, "before_cursor_execute", record)
+    assert few_cards < many_cards
+    assert few == many
 
 
 async def test_failed_requests_are_never_cached(

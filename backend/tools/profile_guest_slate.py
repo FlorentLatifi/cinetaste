@@ -281,7 +281,8 @@ async def profile(runs: int, limit: int, label: str, use_pool: bool) -> dict:
             kept = [(t, e) for t, e in normalized if t in known]
             ranked = await service.guest_slate(kept, limit=limit)
             s0 = time.perf_counter()
-            body = [RecommendationItemOut.from_ranked(t, i) for t, i in ranked]
+            films = await service.cited_films(ranked)
+            body = [RecommendationItemOut.from_ranked(t, i, films) for t, i in ranked]
             payload = json.dumps([b.model_dump(mode="json") for b in body])
             phases.current["serialise response"] += (time.perf_counter() - s0) * 1000
         phases.current["TOTAL (route body)"] = (time.perf_counter() - t0) * 1000

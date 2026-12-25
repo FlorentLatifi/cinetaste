@@ -467,6 +467,11 @@ class RankedItem:
         # built, so label quality can be measured without explanations.
         self.hidden_gem = hidden_gem
 
+    @property
+    def cited(self) -> list[str]:
+        """Ids of the loved films the card's subtitle (its first reason) names."""
+        return self.reasons[0].cited if self.reasons else []
+
 
 def _feature_snapshot(title_extra: dict[str, Any] | None) -> dict[str, float]:
     snap = (title_extra or {}).get("feature_snapshot") or {}
