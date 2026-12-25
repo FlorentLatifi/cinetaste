@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import type { LovedFilm } from "../lib/citation";
+import type { LovedFilm } from "../api/titles";
 import { Poster } from "./Poster";
 
 type Props = {

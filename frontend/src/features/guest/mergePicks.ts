@@ -1,4 +1,4 @@
-import type { RecommendationItem, Title } from "../../api/titles";
+import type { LovedFilm, RecommendationItem, Title } from "../../api/titles";
 
 /**
  * Ready-made picks for the films on the front page, one list per film, ranked
@@ -12,6 +12,8 @@ export type StarterPick = {
   subtitle: string;
   /** Reason codes, the subtitle's first. Nothing on a pick shows their messages. */
   codes: string[];
+  /** The loved films the subtitle names, by id: see ``films`` in the copy. */
+  cited: string[];
   /** Named only when the director is the reason. */
   director?: string;
 };
@@ -20,6 +22,8 @@ export type StarterPicks = {
   /** When the server ranked them. TMDb's terms allow a copy for six months. */
   generated_at: string;
   titles: Record<string, Omit<Title, "id" | "popularity" | "poster_url">>;
+  /** The loved films a subtitle can name, by id. */
+  films: Record<string, LovedFilm>;
   /** By the id of the loved film, best first. */
   picks: Record<string, StarterPick[]>;
 };
@@ -39,7 +43,7 @@ const MAX_PER_DIRECTOR = 2;
  * one director each don't add up to an evening of the same three names.
  */
 export function mergePicks(
-  copy: Pick<StarterPicks, "titles" | "picks">,
+  copy: Pick<StarterPicks, "titles" | "films" | "picks">,
   loved: readonly string[],
   answered: ReadonlySet<string>,
   limit: number,
@@ -74,6 +78,7 @@ export function mergePicks(
         title: { id: pick.id, popularity: 0, poster_url: null, ...title },
         score: scoreOf(pick),
         subtitle: pick.subtitle,
+        cited: pick.cited.flatMap((id) => (copy.films[id] ? [{ id, ...copy.films[id] }] : [])),
         reasons: pick.codes.map((code) => ({ code, message: pick.subtitle })),
       });
     }

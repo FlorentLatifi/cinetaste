@@ -59,8 +59,6 @@ export function PicksPage() {
   // The films these picks came from. Read once: what happens on the cards
   // adds to the draft, but the line above them should not keep changing.
   const [start] = useState(loadGuestDraft);
-  // The pictures beside the reasons do follow: new picks can cite a new answer.
-  const [loved, setLoved] = useState(() => likedFilms(start));
   const [items, setItems] = useState<RecommendationItem[] | null>(null);
   const [savedCount, setSavedCount] = useState(start.saved.length);
   const [leaving, setLeaving] = useState<ReadonlySet<string>>(new Set());
@@ -82,7 +80,6 @@ export function PicksPage() {
     setError(null);
     (async () => {
       const draft = loadGuestDraft();
-      setLoved(likedFilms(draft));
       const live = getGuestRecommendations(draft.reactions, 20).then((data) => data.items);
       live.catch(() => undefined); // Reported below, once the copy has been looked at.
       try {
@@ -225,7 +222,6 @@ export function PicksPage() {
               <PickCarousel
                 items={items}
                 label="Your picks"
-                loved={loved}
                 leavingIds={leaving}
                 region={region}
                 availability={availability}
