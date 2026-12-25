@@ -95,6 +95,41 @@ test.describe("on a phone", () => {
     await expectNoSidewaysScroll(page);
   });
 
+  test("the last pick comes to rest where the first one did", async ({ page }) => {
+    await installApiMock(page, { onboardingComplete: true });
+    await page.goto("/");
+    const picks = page.locator(".pick");
+    const first = await picks.first().boundingBox();
+    await page.getByRole("button", { name: /next/i }).first().click();
+    await expect
+      .poll(async () => Math.round((await picks.last().boundingBox())!.x))
+      .toBe(Math.round(first!.x));
+    // Its buttons keep clear of the edge of the screen.
+    const pass = page.getByRole("button", { name: `Not for me — ${mockSecondPick.name}` });
+    const box = await pass.boundingBox();
+    expect(box!.x + box!.width).toBeLessThan(PHONE.width - 16);
+  });
+
+  test("a loved film without a poster keeps its name clear of the new one's", async ({ page }) => {
+    await installApiMock(page, { signedOut: true });
+    await page.goto("/");
+    await chooseThreeFilms(page);
+    // None of these films has a picture, so the card says its name.
+    const name = await page
+      .locator(".pick .cut-was .poster-fallback")
+      .first()
+      .evaluate((card) => {
+        const style = getComputedStyle(card, "::before");
+        return card.getBoundingClientRect().top + parseFloat(style.height);
+      });
+    const title = await page.locator(".pick .stage-title > *").first().boundingBox();
+    expect(name).toBeLessThan(title!.y);
+    await expect(page.locator(".pick .cut-was .poster-fallback").first()).toHaveCSS(
+      "align-items",
+      "start",
+    );
+  });
+
   test("so does a signed-in pick, above the bar at the bottom", async ({ page }) => {
     await installApiMock(page, { onboardingComplete: true });
     await page.goto("/");

@@ -464,6 +464,18 @@
   overflow-wrap: anywhere;
 }
 
+/* On a phone the new film's name lies over the foot of this card, and two names
+   on top of each other can't be read. */
+.cut-was .poster-fallback {
+  align-items: start;
+}
+
+@media (min-width: 48rem) {
+  .cut-was .poster-fallback {
+    align-items: end;
+  }
+}
+
 /* ---- A film in a grid --------------------------------------------------------- */
 
 .film-grid {

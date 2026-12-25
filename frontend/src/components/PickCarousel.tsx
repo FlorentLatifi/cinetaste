@@ -172,6 +172,9 @@ export function PickCarousel({
     shownIds.current = ids;
     if (returned >= 0) {
       removedIds.current.delete(ids[returned]);
+      // Firefox moves the row to the card it was showing once it next lays the
+      // page out, which would undo the move below. Measuring makes it do so now.
+      trackRef.current?.getBoundingClientRect();
       goTo(returned, { focus: true, instant: true });
     } else if (shrank && items.length > 0) {
       const index = Math.min(active, items.length - 1);

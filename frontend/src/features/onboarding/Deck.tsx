@@ -31,7 +31,9 @@ export function Deck({ mode, children }: Props) {
   function remove(titleId: string) {
     deck.unrate(titleId);
     requestAnimationFrame(() => {
-      if (document.activeElement !== document.body) return;
+      // Already on another control. Safari gives a clicked button no focus, so
+      // there it is on the page around it rather than on the body.
+      if (document.activeElement?.matches("a, button, input, select")) return;
       const rest = document.querySelectorAll<HTMLElement>(".dock-film");
       (rest[rest.length - 1] ?? document.getElementById("films"))?.focus({ preventScroll: true });
     });
