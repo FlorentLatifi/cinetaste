@@ -343,8 +343,8 @@ def _smtp_settings(**kwargs) -> Settings:
 
 def _signup_session(existing_user: User | None) -> AsyncMock:
     session = _session()
-    # First lookup: an existing account; second: an earlier pending sign-up.
-    session.scalar = AsyncMock(side_effect=[existing_user, None])
+    # The one lookup: is there already an account for this address?
+    session.scalar = AsyncMock(return_value=existing_user)
     return session
 
 

@@ -6,6 +6,7 @@ from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
 from sqlalchemy import delete, select, update
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
@@ -31,6 +32,10 @@ from app.infrastructure.email import EmailSender, get_email_sender
 logger = logging.getLogger(__name__)
 
 
+def _email_taken() -> ConflictError:
+    return ConflictError("An account with this email already exists", code="email_taken")
+
+
 class AuthService:
     def __init__(
         self,
@@ -48,15 +53,24 @@ class AuthService:
         normalized = email.strip().lower()
         existing = await self._session.scalar(select(User).where(User.email == normalized))
         if existing:
-            raise ConflictError("An account with this email already exists", code="email_taken")
+            raise _email_taken()
 
-        user = User(
-            email=normalized,
-            password_hash=await hash_password_async(password),
-            display_name=display_name.strip() if display_name else None,
+        password_hash = await hash_password_async(password)
+        # The lookup above cannot see a sign-up for this address that has not
+        # committed yet (a double submit). ON CONFLICT settles that without a
+        # database error, whose DETAIL line would put the address in the logs.
+        user = await self._session.scalar(
+            insert(User)
+            .values(
+                email=normalized,
+                password_hash=password_hash,
+                display_name=display_name.strip() if display_name else None,
+            )
+            .on_conflict_do_nothing(index_elements=[User.email])
+            .returning(User)
         )
-        self._session.add(user)
-        await self._session.flush()
+        if user is None:
+            raise _email_taken()
 
         # Best effort: a mail failure must not lose the account the user just
         # created. They can retry from the account page.
@@ -129,20 +143,20 @@ class AuthService:
             return None
 
         raw = secrets.token_urlsafe(32)
-        password_hash = await hash_password_async(password)
-        expires_at = now + timedelta(hours=self._settings.email_verification_ttl_hours)
-        pending = await self._session.scalar(
-            select(PendingRegistration).where(PendingRegistration.email == normalized)
+        attempt = {
+            "password_hash": await hash_password_async(password),
+            "display_name": display_name.strip() if display_name else None,
+            "token_hash": hash_token(raw),
+            "expires_at": now + timedelta(hours=self._settings.email_verification_ttl_hours),
+        }
+        # Signing up again replaces the earlier attempt, and its link stops
+        # working. One statement, so two sign-ups at once cannot both insert
+        # and leave the database to report the address in an error.
+        await self._session.execute(
+            insert(PendingRegistration)
+            .values(email=normalized, **attempt)
+            .on_conflict_do_update(index_elements=[PendingRegistration.email], set_=attempt)
         )
-        if pending is None:
-            pending = PendingRegistration(email=normalized)
-            self._session.add(pending)
-        # Signing up again replaces the earlier attempt, and its link stops working.
-        pending.password_hash = password_hash
-        pending.display_name = display_name.strip() if display_name else None
-        pending.token_hash = hash_token(raw)
-        pending.expires_at = expires_at
-        await self._session.flush()
         logger.info("registration_pending")
 
         if dev_mode:
@@ -204,7 +218,7 @@ class AuthService:
 
         if await self._session.scalar(select(User.id).where(User.email == stored.email)):
             await self._session.delete(stored)
-            raise ConflictError("An account with this email already exists", code="email_taken")
+            raise _email_taken()
 
         user = User(
             email=stored.email,
