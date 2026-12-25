@@ -1,177 +1,382 @@
-/* Search, the watchlist and the history. */
+/* Search, the watchlist and the history. The same grammar as a pick, taken
+   apart: what you still want to see is wide and in colour, what you have seen
+   is a poster in black and white. */
 
 .browse {
   display: grid;
-  gap: 1.25rem;
-  width: 100%;
-  max-width: calc(var(--wide) + 2 * var(--gutter));
-  margin-inline: auto;
-  padding: 1.75rem var(--gutter) 0;
+  align-content: start;
+  gap: var(--space-5);
+  padding-top: var(--space-6);
 }
 
-.browse-intro {
+/* A page's own name is said a size below a film's: the films are louder. */
+:is(.browse-head, .search-head) .headline {
+  --display: var(--h1);
+}
+
+.browse-head {
+  display: grid;
+  gap: var(--space-4) var(--space-7);
+}
+
+.browse-head > p {
   max-width: var(--column);
   color: var(--soft);
 }
 
 .browse-count {
   font-size: var(--h3);
+  font-stretch: 108%;
 }
 
 .browse-more {
   display: grid;
   justify-items: center;
+  margin-top: var(--space-5);
+}
+
+/* ---- Search ------------------------------------------------------------------ */
+
+/* One line across the page that starts with "Search" and that you finish. */
+.search-head {
+  display: grid;
+  gap: var(--space-3) var(--space-5);
 }
 
 .search {
   display: flex;
-  gap: 0.5rem;
-  max-width: var(--column);
+  align-items: center;
+  gap: var(--space-4);
+  border-bottom: 2px solid var(--edge);
+  transition: border-color var(--quick);
+}
+
+.search:focus-within {
+  border-color: var(--voice);
 }
 
 .search input {
   flex: 1;
+  width: 100%;
   min-width: 0;
+  min-height: 3.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  appearance: none;
+  background: none;
+  font-size: clamp(1.5rem, 1rem + 2.2vw, 3rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  caret-color: var(--voice);
 }
 
+/* The line under it lights up instead: a box would cut the sentence in two.
+   Where the system picks the colours, the clear outline becomes a real one. */
+.search input:focus-visible {
+  outline-color: transparent;
+}
+
+.search input::placeholder {
+  color: var(--soft);
+  font-weight: 400;
+  opacity: 1;
+}
+
+.search input::-webkit-search-cancel-button {
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 0;
+  appearance: none;
+  background: var(--soft);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E")
+    center / 1.5rem no-repeat;
+  cursor: pointer;
+}
+
+/* The wider search, for a film the catalog doesn't have. */
 .wider {
   display: grid;
   justify-items: start;
-  gap: 0.75rem;
-  margin-top: 1.5rem;
-  padding-top: 1.5rem;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
   border-top: 1px solid var(--line);
 }
 
 .wider > h2 {
   font-size: var(--h3);
+  font-stretch: 108%;
+}
+
+.wider > p {
+  max-width: var(--column);
+  color: var(--soft);
+}
+
+.wider > .btn {
+  margin-top: var(--space-2);
 }
 
 .wider > .film-grid {
   width: 100%;
-  margin-top: 0.5rem;
+  margin-top: var(--space-4);
 }
+
+/* ---- History ------------------------------------------------------------------ */
 
 .filters {
   display: flex;
-  gap: 0.5rem;
+  gap: 0 var(--space-5);
   margin-inline: calc(-1 * var(--gutter));
-  padding: 0.25rem var(--gutter);
+  padding-inline: var(--gutter);
   overflow-x: auto;
+  scroll-padding-inline: var(--gutter);
   scrollbar-width: none;
 }
 
+.filters::-webkit-scrollbar {
+  display: none;
+}
+
 .filter {
+  position: relative;
   flex: none;
-  min-height: 2.75rem;
-  padding: 0 0.875rem;
-  border: 1px solid var(--edge);
-  border-radius: var(--radius);
+  min-height: 3rem;
+  padding: 0;
+  border: 0;
   background: none;
+  color: var(--soft);
+  font-weight: var(--medium);
   cursor: pointer;
+  transition: color var(--quick);
 }
 
-.filter:hover {
-  background: var(--sunk);
-}
-
+.filter:hover,
 .filter[aria-pressed="true"] {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--page);
-  font-weight: 620;
+  color: var(--ink);
 }
+
+.filter:focus-visible {
+  outline-offset: -3px;
+}
+
+.filter::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--cut-width);
+  background: var(--voice);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform calc(var(--quick) * 1.5) var(--ease);
+}
+
+.filter[aria-pressed="true"]::after {
+  transform: none;
+}
+
+/* ---- Watchlist ---------------------------------------------------------------- */
 
 .saved {
   display: grid;
-  gap: 0 2.5rem;
+  gap: var(--space-5);
 }
 
 .saved > li {
-  display: grid;
-  grid-template-columns: 1fr;
-  padding-block: 1rem;
-  border-top: 1px solid var(--line);
-}
+  --display: 1.4375rem;
 
-.saved-link {
+  position: relative;
   display: grid;
-  grid-template-columns: 4.5rem 1fr;
-  gap: 1rem;
-  color: inherit;
-  text-decoration: none;
-}
-
-.saved-text {
-  display: grid;
+  /* With large text the picture gives way, not the words. */
+  grid-template-columns: min(9rem, 38vw) minmax(0, 1fr);
   align-content: start;
-  gap: 0.25rem;
-  /* Leaves the last line of the poster's height to where it can be watched. */
-  padding-bottom: 2.25rem;
+  gap: 0 var(--space-4);
+}
+
+.saved-frame {
+  position: relative;
+  grid-row: 1 / span 4;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: var(--surface);
 }
 
 .saved-name {
-  font-size: var(--h3);
-  font-stretch: var(--narrow);
-  font-weight: var(--heavy);
-  line-height: 1.15;
+  letter-spacing: -0.015em;
+  line-height: 1.12;
   overflow-wrap: anywhere;
 }
 
-.saved-link:hover .saved-name {
-  text-decoration: underline;
+.saved-link {
+  text-decoration: none;
+}
+
+/* The whole card opens the film; the frame says so. */
+.saved-link::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+}
+
+.saved-link:focus-visible {
+  outline: none;
+}
+
+.saved-link:focus-visible::after {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.saved-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--cut-width);
+  background: var(--cut);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform calc(var(--quick) * 2) var(--ease);
+}
+
+.saved > li:hover .saved-frame::after,
+.saved > li:focus-within .saved-frame::after {
+  transform: none;
 }
 
 .saved-facts {
+  margin-top: var(--space-1);
   color: var(--soft);
-  font-size: 0.9375rem;
-  line-height: 1.4;
+  font-size: var(--small);
+  line-height: 1.35;
 }
 
 .saved .watch-line {
-  margin: -1.75rem 0 0 5.5rem;
+  font-size: 0.9375rem;
 }
 
-@media (min-width: 60rem) {
+@media (min-width: 48rem) {
   .browse {
-    padding-top: 2.5rem;
+    gap: var(--space-6);
+    padding-top: var(--space-7);
+  }
+
+  .browse-head {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: end;
+  }
+
+  .browse-head > p {
+    justify-self: end;
+    max-width: 27rem;
+  }
+
+  .browse-head > .watch-region {
+    max-width: none;
+  }
+
+  /* Written on one line: the page's name and what you add to it. */
+  .search-head {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+  }
+
+  .search {
+    align-items: baseline;
+  }
+
+  .search input {
+    min-height: calc(var(--h1) * 1.1);
+    font-size: calc(var(--h1) * 0.68);
+  }
+
+  .search > .btn {
+    align-self: center;
   }
 
   .filters {
-    flex-wrap: wrap;
+    gap: 0 var(--space-6);
   }
 
+  /* Each film a small stage: its name hangs over the frame, as on a pick. */
   .saved {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6) var(--space-5);
+  }
+
+  .saved > li {
+    --display: clamp(1.75rem, 2.6vw, 2.5rem);
+    --hang: calc(var(--display) * 0.42);
+
+    grid-template-rows: 1fr auto auto;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: stretch;
+  }
+
+  .saved-frame {
+    grid-area: 1 / 1;
+    width: 100%;
+    min-height: 100%;
+    aspect-ratio: 16 / 9;
+  }
+
+  .saved-name {
+    position: relative;
+    grid-area: 1 / 1;
+    align-self: end;
+    padding: 3rem var(--space-4) 0;
+    background: linear-gradient(
+      to top,
+      rgb(var(--shade) / 0.92),
+      rgb(var(--shade) / 0.66) 40%,
+      transparent
+    );
+  }
+
+  .saved-name .headline {
+    display: block;
+    color: var(--over);
+    transform: translateY(0.42em);
+  }
+
+  /* On a light page the letters can't reach below the picture. */
+  [data-theme="light"] .saved > li {
+    --hang: 0rem;
+  }
+
+  [data-theme="light"] .saved-name .headline {
+    padding-bottom: var(--space-4);
+    transform: none;
+  }
+
+  .saved-facts {
+    margin-top: calc(var(--hang) + 0.625rem);
+    font-size: 0.9375rem;
+  }
+
+  .saved .watch-line {
+    margin-top: var(--space-1);
+    font-size: var(--body);
   }
 }
 
-.empty {
-  display: grid;
-  justify-items: start;
-  gap: 0.75rem;
-  width: 100%;
-  max-width: calc(var(--column) + 2 * var(--gutter));
-  margin-inline: auto;
-  padding: 3rem var(--gutter);
-}
+@media (min-width: 64rem) {
+  .saved {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 
-.browse > .empty {
-  margin-inline: 0;
-  padding-inline: 0;
-}
+  /* The last one you saved is the likeliest for tonight. */
+  .saved > li:first-child {
+    --display: clamp(3rem, 4.6vw, 5rem);
 
-.empty > p {
-  color: var(--soft);
-}
+    grid-row: span 2;
+    grid-column: span 2;
+  }
 
-.empty > .btn,
-.empty-actions {
-  margin-top: 0.5rem;
-}
-
-.empty-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
+  .saved > li:first-child .saved-name {
+    padding-inline: var(--space-5);
+  }
 }

@@ -2,6 +2,7 @@ import { RatingIcon } from "../components/RatingIcon";
 import { Deck } from "../features/onboarding/Deck";
 import { RATE_OPTIONS } from "../features/onboarding/constants";
 import type { RatingEvent } from "../features/taste/ratingScale";
+import { typeset } from "../lib/typeset";
 
 /** The first minutes of an account: six films, so the picks have something to go on. */
 export function OnboardingPage() {
@@ -17,7 +18,7 @@ export function OnboardingPage() {
         <ul className="scale-key" aria-hidden="true">
           {RATE_OPTIONS.map((option) => (
             <li key={option.action}>
-              <RatingIcon event={option.action as RatingEvent} /> {option.label}
+              <RatingIcon event={option.action as RatingEvent} /> {typeset(option.label)}
             </li>
           ))}
         </ul>

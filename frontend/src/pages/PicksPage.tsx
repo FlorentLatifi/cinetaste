@@ -18,7 +18,7 @@ import { SiteFooter } from "../components/SiteFooter";
 import { WaitingFrame } from "../components/WaitingFrame";
 import { WatchRegion } from "../components/WatchRegion";
 import {
-  likedFilmNames,
+  likedFilms,
   loadGuestDraft,
   saveGuestDraft,
   type GuestDraft,
@@ -59,6 +59,8 @@ export function PicksPage() {
   // The films these picks came from. Read once: what happens on the cards
   // adds to the draft, but the line above them should not keep changing.
   const [start] = useState(loadGuestDraft);
+  // The pictures beside the reasons do follow: new picks can cite a new answer.
+  const [loved, setLoved] = useState(() => likedFilms(start));
   const [items, setItems] = useState<RecommendationItem[] | null>(null);
   const [savedCount, setSavedCount] = useState(start.saved.length);
   const [leaving, setLeaving] = useState<ReadonlySet<string>>(new Set());
@@ -80,6 +82,7 @@ export function PicksPage() {
     setError(null);
     (async () => {
       const draft = loadGuestDraft();
+      setLoved(likedFilms(draft));
       const live = getGuestRecommendations(draft.reactions, 20).then((data) => data.items);
       live.catch(() => undefined); // Reported below, once the copy has been looked at.
       try {
@@ -175,7 +178,8 @@ export function PicksPage() {
 
   if (!enough) return <Navigate to="/" replace />;
 
-  const from = likedFilmNames(start);
+  const chosen = likedFilms(start);
+  const from = chosen.map((film) => film.name);
 
   return (
     <div className="page">
@@ -190,7 +194,7 @@ export function PicksPage() {
       <main
         id="main-content"
         // While waiting the whole page is dark, not only the column of picks.
-        className={items === null && !error ? undefined : "tonight"}
+        className={items === null && !error ? undefined : "tonight cinema"}
         tabIndex={-1}
       >
         {error ? (
@@ -200,12 +204,12 @@ export function PicksPage() {
             </Link>
           </LoadFailed>
         ) : items === null ? (
-          <WaitingFrame title="Finding picks for you">
+          <WaitingFrame title="Finding picks for you" loved={chosen.slice(-3)}>
             {from.length > 0 ? `Finding films for someone who loves ${filmList(from)}.` : "Finding your films."}
           </WaitingFrame>
         ) : (
           <>
-            <header className="tonight-head">
+            <header className="tonight-head wrap">
               <h1 ref={headingRef} tabIndex={-1}>
                 Picks for tonight
               </h1>
@@ -221,6 +225,7 @@ export function PicksPage() {
               <PickCarousel
                 items={items}
                 label="Your picks"
+                loved={loved}
                 leavingIds={leaving}
                 region={region}
                 availability={availability}
@@ -242,7 +247,7 @@ export function PicksPage() {
               </div>
             )}
 
-            <div className="tonight-foot">
+            <div className="tonight-foot wrap">
               <aside className="keep" aria-label="Keep your picks">
                 <p>
                   {savedCount > 0 ? (

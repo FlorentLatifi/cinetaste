@@ -1,0 +1,4 @@
+# The page is allowed one inline script, by the hash of its exact bytes
+# (vercel.json, checked by src/csp.test.ts): Windows must not turn its line
+# ends into CRLF.
+frontend/index.html text eol=lf

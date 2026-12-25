@@ -1,6 +1,8 @@
 # CineTaste frontend
 
-React 19 + TypeScript + Vite SPA: guest landing, auth, onboarding, immersive **For You**, search, watchlist, history, account (taste import/export), title detail.
+React 19 + TypeScript + Vite SPA: films to tap on the front page, picks with their reasons (with or without an account), search, watchlist, history, a film's own page, and *You* with the taste chart, export and import.
+
+How it should look, and why: [`../DESIGN.md`](../DESIGN.md).
 
 ## Scripts
 
@@ -27,17 +29,17 @@ See [`../docs/DEPLOY.md`](../docs/DEPLOY.md) and [`../docs/SOFT_LAUNCH_CHECKLIST
 ```
 src/
   api/           # fetch wrappers
-  components/    # shell, posters, dialogs, skeletons
-  features/      # auth, for-you, onboarding, taste, theme
-  lib/           # poster URLs, password strength
-  pages/         # route surfaces
-  styles/        # global design system
+  components/    # Stage, Cut, Reason and the other pieces in DESIGN.md
+  features/      # auth, for-you, guest, onboarding, taste, theme, watch
+  lib/           # pure functions: names, reasons, pictures, services
+  pages/         # one file per route
+  styles/        # tokens.css and one stylesheet per area
 ```
 
 Deploy: `vercel.json` SPA rewrite + security headers. Root directory on Vercel should be **`frontend`**.
 
-## Status
+## Themes
 
-- Landing, auth, password strength, immersive For You, onboarding deck
-- Account tabs (profile / taste / appearance / danger)
-- Light / system theme, mobile bottom nav, skeletons, axe e2e
+Dark is the default. Light and high contrast have a switch in every footer, and *You*
+also offers the device's own setting. All of them are values of the same tokens in
+`styles/tokens.css`.
