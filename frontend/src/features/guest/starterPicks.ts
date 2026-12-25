@@ -1,5 +1,5 @@
 import type { OnboardingReaction, RecommendationItem } from "../../api/titles";
-import { GUEST_MIN_RATINGS, isPositive } from "../onboarding/constants";
+import { isPositive } from "../onboarding/constants";
 import { mergePicks, type StarterPicks } from "./mergePicks";
 
 /**
@@ -13,6 +13,12 @@ import { mergePicks, type StarterPicks } from "./mergePicks";
  * Refresh both copies with `node scripts/snapshot-starter-deck.mjs`.
  */
 export const STARTER_PICKS = 10;
+
+/**
+ * Loved films the copy has to know before it speaks. A third one found by
+ * search isn't in it: its picks come with the live ones.
+ */
+const ENOUGH_TO_SPEAK = 2;
 
 /** A file of its own: only someone who taps a film downloads it. */
 export async function loadStarterPicks(): Promise<StarterPicks | null> {
@@ -32,7 +38,7 @@ export function picksFrom(
 ): RecommendationItem[] {
   const loved = reactions.filter((r) => isPositive(r.action)).map((r) => r.title_id);
   const known = loved.filter((id) => copy.picks[id]);
-  if (known.length === 0 || known.length < Math.min(GUEST_MIN_RATINGS, loved.length)) return [];
+  if (known.length === 0 || known.length < Math.min(ENOUGH_TO_SPEAK, loved.length)) return [];
   return mergePicks(copy, known, new Set(reactions.map((r) => r.title_id)), limit);
 }
 
