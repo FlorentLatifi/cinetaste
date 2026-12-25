@@ -5,9 +5,9 @@ Three layers, each answering a different question.
 | Layer | Count | Question | Needs |
 |---|---|---|---|
 | Unit — backend (`backend/tests/*.py`) | 611 | Is the logic right? | nothing |
-| Unit — frontend (`frontend/src/**/*.test.ts`) | 249 | Do the pure functions hold? | nothing |
+| Unit — frontend (`frontend/src/**/*.test.ts`) | 334 | Do the pure functions hold? | nothing |
 | Integration (`backend/tests/integration/`) | 124 | Do the API, migrations and database agree? | Postgres + pgvector |
-| End-to-end (`frontend/e2e/`) | 119 | Does the app work in a browser, accessibly, and fit a phone? | built SPA |
+| End-to-end (`frontend/e2e/`) | 158 | Does the app work in a browser, accessibly, and fit a phone? | built SPA |
 
 ## Coverage
 
@@ -25,7 +25,7 @@ Frontend unit coverage is scoped to the pure-logic modules (`vite.config.ts`),
 since components and pages are the e2e suite's job and blending the two would
 make one number mean neither. It is gated too: `npm run test:coverage` runs in
 CI with thresholds of 95% statements, 92% branches, 95% functions and 95% lines
-(98.1% statements in a full run).
+(98.3% statements in a full run).
 
 ## The test database
 
@@ -96,7 +96,9 @@ uses; a re-implementation would measure the re-implementation.
 | What a person notices: franchise order, children's films, loved films, honest reasons | `test_better_picks.py`, `test_story_cache.py`, `integration/test_franchise_order.py` |
 | The reason as a subtitle, and what the taste page may claim | `test_subtitles.py`, `test_taste_summary.py` |
 | Where to watch: one title, a whole slate, unknown is not "nowhere", nor is a country the source barely covers | `test_watch_providers.py`, `integration/test_availability.py`, `frontend/src/features/watch/region.test.ts`, `frontend/e2e/layout.spec.ts` |
-| What a phone shows without scrolling, and what may never cover what | `frontend/e2e/layout.spec.ts` |
+| What a phone shows without scrolling, and what may never cover what, also with large text | `frontend/e2e/layout.spec.ts` |
+| Which loved films a reason names, how wide a name is set, where a line may break, how services are named | `frontend/src/lib/citation.test.ts`, `headlineShape.test.ts`, `names.test.ts`, `describe.test.ts` |
+| Dark by default, and a choice that is remembered | `frontend/src/features/theme/colorScheme.test.ts`, `frontend/e2e/a11y.spec.ts` |
 | Features and content vectors | `test_embeddings_and_rank.py` |
 | Metrics and evaluation | `test_metrics_and_evaluation.py` |
 | Auth, reset tokens, refresh families | `test_auth_account.py`, `test_refresh_families.py`, `test_security.py` |

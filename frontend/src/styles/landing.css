@@ -1,93 +1,78 @@
-/* The front page: one still that asks the question, then the films. */
-
-.opening .frame-line {
-  min-height: 0;
-  padding-block: 0.875rem 1.125rem;
-  font-size: 1.375rem;
-  font-weight: 640;
-  line-height: 1.25;
-}
-
-.landing-films,
-.landing-more,
-.landing-notice {
-  width: 100%;
-  max-width: calc(var(--wide) + 2 * var(--gutter));
-  margin-inline: auto;
-  padding-inline: var(--gutter);
-}
-
-.landing-films {
-  padding-top: 1.5rem;
-}
+/* The front page: one frame that asks the question, then the films. */
 
 .landing-notice {
-  padding-block: 1rem;
-  font-weight: 620;
+  padding-block: var(--space-4);
+  font-weight: var(--medium);
 }
 
-.landing-more {
+.opening {
   display: grid;
-  gap: 1.5rem;
-  margin-top: 4rem;
 }
 
-.landing-example {
-  margin-inline: calc(-1 * var(--gutter));
+.opening > * {
+  grid-area: 1 / 1;
 }
 
-.landing-credit {
-  padding: 0.625rem var(--gutter) 0;
-  color: var(--soft);
-  font-size: var(--small);
+/* At least this high, and as high as the question when that needs more. */
+.opening-picture {
+  position: relative;
+  min-height: min(74vw, 42svh);
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.opening-picture .still {
+  position: absolute;
+  inset: 0;
+  object-position: 50% 30%;
+}
+
+.opening-question {
+  position: relative;
+  align-self: end;
+  padding-top: 7rem;
+  background: linear-gradient(to top, var(--page) 4%, rgb(var(--shade) / 0.74) 34%, transparent);
+}
+
+/* The one line whose width is known here: it is measured against the page, not
+   against the length of a name. */
+.opening-question .headline {
+  display: block;
+  /* Below the line of the letters there is still a "g" to come. */
+  padding-bottom: 0.1em;
+  max-width: 11ch;
+  font-size: clamp(3rem, 13.4vw, 5rem);
+  font-stretch: 92%;
+}
+
+.landing-why {
+  margin-top: var(--space-9);
+  padding-block: 0 var(--space-7);
 }
 
 .landing-words {
-  display: grid;
-  align-content: center;
-  gap: 1rem;
+  gap: var(--space-4);
   max-width: 34rem;
 }
 
-@media (min-width: 48rem) {
-  .opening {
-    padding-inline: var(--gutter);
-  }
-
-  /* Wide as a cinema screen, and low enough to leave room for the films. */
-  .opening .frame-picture {
-    max-width: var(--wide);
-    height: min(48vh, 28.5rem);
-    margin-inline: auto;
-    aspect-ratio: auto;
-  }
-
-  .opening .frame-picture img {
-    object-position: 50% 24%;
-  }
-
-  .opening .frame-line {
-    padding-block: 1.125rem 1.5rem;
-    font-size: 1.875rem;
-  }
-
-  .landing-films {
-    padding-top: 2.25rem;
-  }
+.landing-words > p + p {
+  margin-top: var(--space-3);
 }
 
-@media (min-width: 60rem) {
-  .landing-more {
-    grid-template-columns: 1.35fr 1fr;
-    gap: 3rem;
-    margin-top: 5.5rem;
+@media (min-width: 48rem) {
+  .opening-picture {
+    min-height: min(58svh, 42rem);
   }
 
-  .landing-example {
-    margin-inline: 0;
+  .opening-picture .still {
+    object-position: 50% 26%;
   }
 
-  .landing-credit {
-    padding-inline: 0;
+  /* One line, from one edge of the page to the other. */
+  .opening-question .headline {
+    max-width: none;
+    font-size: calc(min(100vw - 2 * var(--gutter), var(--wide)) * 0.0915);
+    font-stretch: 76%;
+    white-space: nowrap;
   }
 }

@@ -4,14 +4,14 @@ import { useAuth } from "../features/auth/AuthContext";
 import { Brand } from "./Brand";
 
 /**
- * The black bar on top of every page that needs no account. One row on any
+ * The dark bar on top of every page that needs no account. One row on any
  * phone: the name on the left, one way in on the right.
  */
 export function PublicHeader({ children }: { children?: ReactNode }) {
   const { user } = useAuth();
   return (
-    <header className="topbar">
-      <div className="topbar-inner">
+    <header className="topbar cinema">
+      <div className="topbar-inner wrap">
         <Brand />
         <div className="topbar-end">
           {children ?? (

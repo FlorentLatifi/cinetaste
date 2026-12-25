@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { installApiMock, mockTitle } from "./helpers/mockApi";
+import { chooseTheme, expectTheme, THEMES } from "./helpers/theme";
 
 /**
  * axe on the signed-in pages, with the session and data mocked (no API).
@@ -14,14 +15,15 @@ const authRoutes: { path: string; ready: string }[] = [
   { path: `/titles/${mockTitle.id}`, ready: mockTitle.name },
 ];
 
-for (const scheme of ["light", "dark"] as const) {
+for (const theme of THEMES) {
   for (const route of authRoutes) {
-    test(`axe (auth): ${route.path}, ${scheme}`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme: scheme });
+    test(`axe (auth): ${route.path}, ${theme}`, async ({ page }) => {
+      await chooseTheme(page, theme);
       await installApiMock(page, { onboardingComplete: true });
       await page.goto(route.path);
       await page.getByRole("heading", { name: route.ready }).first().waitFor({ timeout: 15_000 });
       await expect(page.getByRole("link", { name: "Skip to main content" })).toBeAttached();
+      await expectTheme(page, theme);
       await expectNoViolations(page);
     });
   }
@@ -36,15 +38,19 @@ test("axe (auth): the bar at the bottom of a phone", async ({ page }) => {
   await expectNoViolations(page);
 });
 
-test("axe (auth): /onboarding, before and after a rating", async ({ page }) => {
-  await installApiMock(page, { onboardingComplete: false });
-  await page.goto("/onboarding");
-  await page.getByRole("heading", { name: mockTitle.name }).waitFor({ timeout: 15_000 });
-  await expectNoViolations(page);
-  await page.getByRole("button", { name: `Loved it — ${mockTitle.name}` }).click();
-  await page.getByRole("region", { name: "Your films" }).waitFor();
-  await expectNoViolations(page);
-});
+for (const theme of THEMES) {
+  test(`axe (auth): /onboarding, before and after a rating, ${theme}`, async ({ page }) => {
+    await chooseTheme(page, theme);
+    await installApiMock(page, { onboardingComplete: false });
+    await page.goto("/onboarding");
+    await page.getByRole("heading", { name: mockTitle.name }).waitFor({ timeout: 15_000 });
+    await expectNoViolations(page);
+    await page.getByRole("button", { name: `Loved it — ${mockTitle.name}` }).click();
+    await page.getByRole("region", { name: "Your films" }).waitFor();
+    await expectTheme(page, theme);
+    await expectNoViolations(page);
+  });
+}
 
 test("axe (auth): deleting an account", async ({ page }) => {
   await installApiMock(page, { onboardingComplete: true });

@@ -1,99 +1,127 @@
-/* Colour, type and space. Every other stylesheet takes its values from here.
+/* Colour, type, space and time. Every other stylesheet takes its values from
+   here.
 
-   Two things never change with the theme: the film is true black, and what
-   CineTaste says is subtitle yellow. Everything else is a quiet page around
-   them, so the pictures and the yellow line are what the eye finds first. */
+   The grammar of the whole app: what you have seen is black and white, what
+   comes next is in colour, and the yellow line is the cut between the two.
+   Everything else is charcoal and warm white, so nothing on a page competes
+   with the films. */
 
 :root {
-  --film: #000;
-  --film-ink: #fff;
-  --film-soft: #b9bed0;
-  --film-line: #3a3f55;
-  --subtitle: #fff3a0;
-
-  --page: #f1f3f7;
-  --surface: #fff;
-  --sunk: #e3e7ef;
-  --line: #c9cfdc;
-  --edge: #757c93;
-  --ink: #0c0e1a;
-  --soft: #4a4f66;
-  --blue: #2430d8;
-  --blue-deep: #1a23a6;
-  --on-blue: #fff;
-  --link: #1f2abf;
-  --focus: #2430d8;
-  --bad: #b3261e;
-  --on-bad: #fff;
-  --good: #126b3a;
+  /* CineTaste's yellow. It is the same in both themes. */
+  --cut: #fff3a0;
+  --cut-width: 4px;
+  /* Over a picture, whatever the page around it: the letters, and the dark
+     they stand on, as numbers so that it can be thinned out. */
+  --over: #f4efe4;
+  --shade: 24 23 21;
 
   --font: "Archivo Variable", "Helvetica Neue", Arial, sans-serif;
-  /* Titles are set narrow and heavy, like the credits on a poster. */
-  --narrow: 78%;
-  --heavy: 740;
+  --strong: 680;
+  --medium: 560;
 
   --small: 0.875rem;
   --body: 1rem;
-  --large: 1.125rem;
-  --h3: 1.25rem;
-  --h2: 1.625rem;
-  --h1: 2.125rem;
+  --large: 1.1875rem;
+  --h3: 1.3125rem;
+  --h2: clamp(1.625rem, 1.3rem + 1.35vw, 2.5rem);
+  --h1: clamp(2.5rem, 1.6rem + 3.6vw, 5rem);
+  /* A film's name over its picture. The height counts too: on a short screen
+     the name must not push the buttons out of view. */
+  --display: clamp(2.375rem, min(1.1rem + 5.6vw, 14svh), 6.75rem);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 7rem;
 
   /* Room at the sides, more where a phone on its side has its camera. */
-  --gutter: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right));
-  --wide: 68rem;
+  --gutter: max(
+    clamp(1rem, 3.4vw, 3.5rem),
+    env(safe-area-inset-left),
+    env(safe-area-inset-right)
+  );
+  --wide: 110rem;
   --column: 38rem;
   --bar: 3.25rem;
-  --radius: 8px;
+  --head: 3.25rem;
+  --tabs: 3.5rem;
+
+  /* Pictures have square corners, like a screen. Only controls are eased. */
+  --radius: 3px;
+
+  --quick: 0.16s;
+  --slow: 0.7s;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 @media (min-width: 48rem) {
   :root {
-    --gutter: max(2rem, env(safe-area-inset-left), env(safe-area-inset-right));
-    --h2: 1.875rem;
-    --h1: 2.625rem;
-    --bar: 3.5rem;
+    --bar: 3.75rem;
+    --tabs: 0rem;
   }
 }
 
-[data-theme="dark"] {
-  --page: #000;
-  --surface: #11142b;
-  --sunk: #1a1e3d;
-  --line: #343a63;
-  --edge: #6f769f;
-  --ink: #f2f4fa;
-  --soft: #abb1cb;
-  --blue: #4350f5;
-  --blue-deep: #5a66ff;
-  --link: #a7b0ff;
-  --focus: #a7b0ff;
-  --bad: #ff8f87;
-  --on-bad: #1c0503;
-  --good: #7fd6a2;
+/* No motion means no motion: every transition and animation takes its time
+   from these two, and jumps to where it would have ended. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --quick: 0s;
+    --slow: 0s;
+  }
+}
+
+/* Films are shown in the dark in both themes: the bars, the stage and the dock
+   carry .cinema and keep these values when the page around them is light. */
+:root,
+.cinema {
+  --page: #181715;
+  --surface: #23211d;
+  --sunk: #2f2c27;
+  --line: #3a3630;
+  --edge: #8b8478;
+  --ink: #f4efe4;
+  --soft: #b9b2a5;
+  --accent: #fff3a0;
+  --accent-hover: #fffbe0;
+  --on-accent: #181715;
+  /* What CineTaste says in its own voice. */
+  --voice: #fff3a0;
+  --link-line: #fff3a0;
+  --focus: #fff3a0;
+  --bad: #ff9b87;
+  --on-bad: #2a0a04;
+  --good: #a5d6a0;
+}
+
+/* Yellow can't be read on a light page, so there it only appears on charcoal:
+   the main button turns around, and the voice is plain ink. */
+[data-theme="light"] {
+  --page: #f1f1ef;
+  --surface: #fff;
+  --sunk: #e4e4e0;
+  --line: #d2d1cc;
+  --edge: #77756e;
+  --ink: #1a1917;
+  --soft: #5a5852;
+  --accent: #1a1917;
+  --accent-hover: #3a3832;
+  --on-accent: #fff3a0;
+  --voice: #1a1917;
+  --link-line: #77756e;
+  --focus: #1a1917;
+  --bad: #a8271b;
+  --on-bad: #fff;
+  --good: #1c6636;
 }
 
 /* Every step of grey goes; what is left is text, edges and one accent. */
-[data-contrast="high"] {
-  --film-soft: #fff;
-  --film-line: #fff;
-  --subtitle: #ffff66;
-  --page: #fff;
-  --surface: #fff;
-  --sunk: #fff;
-  --line: #000;
-  --edge: #000;
-  --ink: #000;
-  --soft: #000;
-  --blue: #0000c0;
-  --blue-deep: #000080;
-  --link: #0000c0;
-  --focus: #c00000;
-  --bad: #a00000;
-  --good: #004d1f;
-}
-
-[data-contrast="high"][data-theme="dark"] {
+[data-contrast="high"],
+[data-contrast="high"] .cinema {
   --page: #000;
   --surface: #000;
   --sunk: #000;
@@ -101,11 +129,32 @@
   --edge: #fff;
   --ink: #fff;
   --soft: #fff;
-  --blue: #fff;
-  --blue-deep: #ddd;
-  --on-blue: #000;
-  --link: #ffff66;
+  --accent: #ffff66;
+  --accent-hover: #fff;
+  --on-accent: #000;
+  --voice: #ffff66;
+  --link-line: #ffff66;
   --focus: #ffff66;
   --bad: #ff9d96;
+  --on-bad: #000;
   --good: #8dffb8;
+}
+
+[data-contrast="high"][data-theme="light"] {
+  --page: #fff;
+  --surface: #fff;
+  --sunk: #fff;
+  --line: #000;
+  --edge: #000;
+  --ink: #000;
+  --soft: #000;
+  --accent: #000;
+  --accent-hover: #333;
+  --on-accent: #ffff66;
+  --voice: #000;
+  --link-line: #000;
+  --focus: #c00000;
+  --bad: #a00000;
+  --on-bad: #fff;
+  --good: #004d1f;
 }

@@ -7,16 +7,29 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* The native parts follow the same theme: scroll bars, selects, autofill. */
+  color-scheme: dark;
   scroll-padding-top: 1rem;
+  scrollbar-color: var(--edge) var(--page);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
 }
 
 body {
   margin: 0;
   background: var(--page);
   color: var(--ink);
-  font: 400 var(--body) / 1.5 var(--font);
+  font: 400 var(--body) / 1.55 var(--font);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+}
+
+.cinema {
+  color-scheme: dark;
+  background: var(--page);
+  color: var(--ink);
 }
 
 h1,
@@ -41,14 +54,15 @@ ol {
 h1,
 h2,
 h3 {
-  font-stretch: var(--narrow);
-  font-weight: var(--heavy);
+  font-weight: var(--strong);
+  letter-spacing: -0.02em;
   line-height: 1.08;
   text-wrap: balance;
 }
 
 h1 {
   font-size: var(--h1);
+  line-height: 0.96;
 }
 
 h2 {
@@ -57,6 +71,18 @@ h2 {
 
 h3 {
   font-size: var(--h3);
+  letter-spacing: -0.01em;
+}
+
+/* One typeface, set by its width: see lib/headlineShape. */
+.headline {
+  font-size: calc(var(--display) * var(--scale, 1));
+  font-stretch: var(--stretch, 100%);
+  font-weight: var(--strong);
+  letter-spacing: -0.025em;
+  line-height: 0.9;
+  text-wrap: balance;
+  overflow-wrap: break-word;
 }
 
 p {
@@ -69,13 +95,21 @@ svg {
 }
 
 a {
-  color: var(--link);
+  color: inherit;
+  text-decoration-color: var(--link-line);
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
+  text-underline-offset: 0.22em;
 }
 
 a:hover {
   text-decoration-thickness: 2px;
+}
+
+/* A link in a sentence is one line high; a thumb gets some of the space around it. */
+@media (pointer: coarse) {
+  p > a {
+    padding-block: 0.625rem;
+  }
 }
 
 button,
@@ -87,12 +121,38 @@ select {
 
 :focus-visible {
   outline: 3px solid var(--focus);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
 /* Headings and landmarks the app moves focus to: nothing to press there. */
 [tabindex="-1"]:focus {
   outline: none;
+}
+
+::selection {
+  background: var(--cut);
+  color: rgb(var(--shade));
+}
+
+/* The same edges on every page: the bar, the pictures and the text line up. */
+.wrap {
+  width: 100%;
+  max-width: calc(var(--wide) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Pictures: edge to edge on a phone, the edges of the page from there on. */
+.bleed {
+  width: 100%;
+  max-width: calc(var(--wide) + 2 * var(--gutter));
+  margin-inline: auto;
+}
+
+@media (min-width: 48rem) {
+  .bleed {
+    padding-inline: var(--gutter);
+  }
 }
 
 .nowrap {
@@ -113,13 +173,13 @@ select {
 
 .skip-link {
   position: absolute;
-  z-index: 30;
+  z-index: 40;
   top: 0.5rem;
   left: 0.5rem;
   padding: 0.75rem 1rem;
-  background: var(--film-ink);
-  color: var(--film);
-  font-weight: 620;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: var(--medium);
   transform: translateY(-200%);
 }
 
@@ -127,13 +187,15 @@ select {
   transform: none;
 }
 
+@media (min-width: 48rem) {
+  /* The bar stays at the top there: what is scrolled to must clear it. */
+  html {
+    scroll-padding-top: calc(var(--bar) + 1rem);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  * {
     scroll-behavior: auto !important;
   }
 }
