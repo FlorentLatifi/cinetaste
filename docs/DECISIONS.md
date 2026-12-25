@@ -17,6 +17,11 @@ with no error anywhere.
 **Cost:** one query per slate, whatever its size, on a cached slate too. Loved films are
 already rated, so they are never among the candidates in memory. The cache keeps only
 the ids; a slate cached before this shows no loved film until it expires.
+**In the app:** the patterns are gone, and *Tonight* no longer asks for the liked history.
+That request also put three loved films on the waiting screen, but it goes to the same API
+as the picks: asleep, both wait; awake, the picks take under a second (0.60 to 0.75 s for
+four of five guest slates on the live site, 2.0 s for the first). The waiting screen now
+shows two empty frames there. *You* keeps the request, because it shows the films.
 **Rejected:** sending `evidence` (95% of a cached slate, see `slate_payload`), and names
 without ids, which leaves two films with one title apart only by luck.
 

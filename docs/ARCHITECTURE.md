@@ -205,14 +205,13 @@ once per computed slate, not per cache hit.
   in black and white, a yellow line, the new film's still in colour
   (`components/Cut`), and the reason under them (`components/Reason`). The film's
   own page, opened from the pick, is the same stage.
-- **A reason is words, and the picture is read from them.** The API sends at most
-  two sentences (`subtitle`, `app/recommendation/subtitles.py`) and the loved
-  films they name (`cited`). The app does not read `cited` yet:
-  `lib/citation.ts` finds the films in the first sentence. Their
-  posters come from what a guest tapped, or from the account's liked history
-  (`features/for-you/useLovedFilms`, one extra request that nothing waits for). A
-  new wording in `subtitles.py` needs its pattern in `citation.ts`, or the still
-  stands alone.
+- **A reason brings its own pictures.** The API sends at most two sentences
+  (`subtitle`, `app/recommendation/subtitles.py`) and the loved films they name
+  with their posters (`cited`), and the card draws those. A reason can be worded
+  freely: nothing in the app reads the sentence. The picks shipped with the app
+  carry the same (`cited` ids into `films`, `features/guest/starterPicks.json`).
+  Only *You* asks for the liked history (`features/for-you/useLovedFilms`), for
+  the strip of films at its top.
 - **Where to watch** is one request for a whole row of picks (`GET /where-to-watch`),
   for the country the browser's time zone and languages suggest
   (`features/watch/region`). When they don't settle it, the page asks. A failed

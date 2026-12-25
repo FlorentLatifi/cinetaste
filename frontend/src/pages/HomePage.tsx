@@ -7,7 +7,6 @@ import { PickCarousel } from "../components/PickCarousel";
 import { WaitingFrame } from "../components/WaitingFrame";
 import { WatchRegion } from "../components/WatchRegion";
 import { useForYouQueue } from "../features/for-you/useForYouQueue";
-import { useLovedFilms } from "../features/for-you/useLovedFilms";
 import { useAvailability } from "../features/watch/useAvailability";
 
 export function HomePage() {
@@ -24,10 +23,7 @@ export function HomePage() {
     undoLast,
     dismissToast,
     reload,
-    round,
   } = useForYouQueue();
-
-  const { films: loved } = useLovedFilms({ enabled: !needsOnboarding, round });
 
   // A ref, not state: the shortcut listener must see the card in view at the
   // moment of the keypress, not as of the last render.
@@ -97,7 +93,6 @@ export function HomePage() {
     return (
       <WaitingFrame
         title={welcome?.fromOnboarding ? "Finding your first picks" : "Finding tonight\u2019s picks"}
-        loved={loved.slice(0, 3)}
       >
         Finding something for tonight.
       </WaitingFrame>
@@ -150,7 +145,6 @@ export function HomePage() {
           <PickCarousel
             items={items}
             label="Your picks"
-            loved={loved}
             linkToDetail
             leavingIds={leaving}
             onActiveChange={onActiveChange}

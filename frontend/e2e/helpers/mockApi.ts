@@ -55,6 +55,11 @@ export const mockSecondPick = {
 /** The reason the first guest pick gives, as the API words it: two lines. */
 export const mockReason = `Because you loved ${mockTitle.name}.\nSame director, Ava Voss.`;
 
+/** The film that reason names, as the API sends it along. */
+export const mockCited = [
+  { id: mockTitle.id, name: mockTitle.name, poster_path: mockTitle.poster_path },
+];
+
 /** The password the confirm-registration mock accepts. */
 export const MOCK_SIGNUP_PASSWORD = "Str0ng!signup-pass";
 
@@ -307,6 +312,7 @@ export async function installApiMock(
               title,
               score: 0.8,
               subtitle: mockReason,
+              cited: mockCited,
               reasons: [{ code: "because_you_liked", message: `Because you liked ${mockTitle.name}` }],
             }),
           ),
@@ -538,6 +544,7 @@ export async function installApiMock(
               title: mockTitle,
               score: 0.91,
               subtitle: "Fits the drama side of your taste.",
+              cited: [],
               reasons: [
                 {
                   code: "shared_genre",
@@ -555,7 +562,7 @@ export async function installApiMock(
             {
               title: mockSecondPick,
               score: 0.74,
-              // As an API from before subtitles would answer.
+              // As an API from before subtitles and cited films would answer.
               reasons: [{ code: "discovery", message: "A step outside your usual genres" }],
             },
           ],

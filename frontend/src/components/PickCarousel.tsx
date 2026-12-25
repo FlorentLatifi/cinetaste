@@ -10,7 +10,6 @@ import {
 import { Link } from "react-router-dom";
 import type { Availability } from "../api/availability";
 import type { RecommendationItem } from "../api/titles";
-import { citedFilms, type LovedFilm } from "../lib/citation";
 import { stillSrc } from "../lib/still";
 import { yearOf } from "../lib/poster";
 import { Cut } from "./Cut";
@@ -25,8 +24,6 @@ type Props = {
   items: RecommendationItem[];
   /** Accessible name for the whole carousel. */
   label: string;
-  /** The films this person loved, for the pictures beside each reason. */
-  loved?: readonly LovedFilm[];
   /** Per-card controls. Receives the card's index for focus bookkeeping. */
   renderActions: (item: RecommendationItem, index: number) => ReactNode;
   /** Open the detail page from the still (signed-in only). */
@@ -58,7 +55,6 @@ export function pickLine(item: RecommendationItem): string {
 export function PickCarousel({
   items,
   label,
-  loved = [],
   renderActions,
   linkToDetail = false,
   leavingIds,
@@ -224,7 +220,6 @@ export function PickCarousel({
             index={index}
             total={items.length}
             near={Math.abs(index - active) <= 1}
-            loved={loved}
             linkToDetail={linkToDetail}
             leaving={leavingIds?.has(item.title.id) ?? false}
             region={region}
@@ -302,7 +297,6 @@ function PickCard({
   index,
   total,
   near,
-  loved,
   linkToDetail,
   leaving,
   region,
@@ -314,7 +308,6 @@ function PickCard({
   total: number;
   /** In view, or one step away from it. */
   near: boolean;
-  loved: readonly LovedFilm[];
   linkToDetail: boolean;
   leaving: boolean;
   region: string | null;
@@ -329,7 +322,7 @@ function PickCard({
   const stretch = reasons.findIndex((r) => r.code === "discovery") > 0;
   const aside = gem ? "little known" : stretch ? "not your usual" : null;
 
-  const films = citedFilms(line, loved);
+  const films = item.cited ?? [];
   const picture = <Cut title={title} loved={films} priority={index === 0} soon={near} />;
 
   return (

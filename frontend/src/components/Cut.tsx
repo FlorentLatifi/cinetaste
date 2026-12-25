@@ -1,5 +1,4 @@
-import type { Title } from "../api/titles";
-import type { LovedFilm } from "../lib/citation";
+import type { LovedFilm, Title } from "../api/titles";
 import { Poster } from "./Poster";
 import { Still } from "./Still";
 

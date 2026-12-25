@@ -9,7 +9,6 @@ import { Stage } from "../components/Stage";
 import { Still } from "../components/Still";
 import starterDeck from "../features/guest/starterDeck.json";
 import { Deck } from "../features/onboarding/Deck";
-import { citedFilms } from "../lib/citation";
 
 /** Two people in a cinema, looking at each other instead of at the screen. */
 const OPENING = {
@@ -27,8 +26,8 @@ const EXAMPLE = {
   poster_url: null,
 };
 const EXAMPLE_REASON = "Because you loved Parasite.\nSame director, Bong Joon Ho.";
-/** Found the way it is on a real pick: read from the reason, shown from the deck. */
-const EXAMPLE_LOVED = citedFilms(EXAMPLE_REASON, starterDeck);
+/** The film the reason names, with its poster from the deck. */
+const EXAMPLE_LOVED = starterDeck.filter((film) => film.name === "Parasite");
 
 /**
  * The front page is the product. The question people actually ask, across a

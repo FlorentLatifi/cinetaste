@@ -101,7 +101,7 @@ uses; a re-implementation would measure the re-implementation.
 | The reason as a subtitle, and what the taste page may claim | `test_subtitles.py`, `test_taste_summary.py` |
 | Where to watch: one title, a whole slate, unknown is not "nowhere", nor is a country the source barely covers | `test_watch_providers.py`, `integration/test_availability.py`, `frontend/src/features/watch/region.test.ts`, `frontend/e2e/layout.spec.ts` |
 | What a phone shows without scrolling, and what may never cover what, also with large text | `frontend/e2e/layout.spec.ts` |
-| Which loved films a reason names, how wide a name is set, where a line may break, how services are named | `frontend/src/lib/citation.test.ts`, `headlineShape.test.ts`, `names.test.ts`, `describe.test.ts` |
+| Which loved films a reason names, how wide a name is set, where a line may break, how services are named | `frontend/src/features/guest/starterPicks.test.ts`, `frontend/src/lib/headlineShape.test.ts`, `names.test.ts`, `describe.test.ts` |
 | Dark by default, and a choice that is remembered | `frontend/src/features/theme/colorScheme.test.ts`, `frontend/e2e/a11y.spec.ts` |
 | Features and content vectors | `test_embeddings_and_rank.py` |
 | Metrics and evaluation | `test_metrics_and_evaluation.py` |
