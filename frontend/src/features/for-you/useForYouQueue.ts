@@ -214,5 +214,6 @@ export function useForYouQueue() {
     undoLast,
     dismissToast,
     reload,
+    round: reloadToken,
   };
 }

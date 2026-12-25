@@ -24,9 +24,10 @@ export function HomePage() {
     undoLast,
     dismissToast,
     reload,
+    round,
   } = useForYouQueue();
 
-  const loved = useLovedFilms(!needsOnboarding);
+  const { films: loved } = useLovedFilms({ enabled: !needsOnboarding, round });
 
   // A ref, not state: the shortcut listener must see the card in view at the
   // moment of the keypress, not as of the last render.

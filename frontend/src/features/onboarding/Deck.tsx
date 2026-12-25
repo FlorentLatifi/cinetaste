@@ -5,7 +5,7 @@ import { RatingIcon } from "../../components/RatingIcon";
 import { WaitingFrame } from "../../components/WaitingFrame";
 import { posterSrc, yearOf } from "../../lib/poster";
 import type { RatingEvent } from "../taste/ratingScale";
-import { RATE_OPTIONS } from "./constants";
+import { BATCH_SIZE, RATE_OPTIONS } from "./constants";
 import { useOnboardingDeck, type ChosenFilm, type DeckMode } from "./useOnboardingDeck";
 
 type Props = {
@@ -122,12 +122,14 @@ export function Deck({ mode, children }: Props) {
 
 function DeckSkeleton() {
   return (
-    <div role="status">
+    <div className="skeleton" role="status">
       <p className="sr-only">Loading films</p>
       <ul className="deck-grid" aria-hidden="true">
-        {Array.from({ length: 6 }, (_, i) => (
+        {Array.from({ length: BATCH_SIZE }, (_, i) => (
           <li key={i} className="tile">
-            <div className="tile-poster" />
+            <span className="poster" />
+            <span className="skeleton-line" />
+            <span className="skeleton-line" />
           </li>
         ))}
       </ul>

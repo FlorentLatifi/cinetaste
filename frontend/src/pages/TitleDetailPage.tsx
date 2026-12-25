@@ -11,6 +11,7 @@ import {
 } from "../components/ActionToast";
 import { Cut } from "../components/Cut";
 import { EmptyFrame } from "../components/EmptyFrame";
+import { Facts } from "../components/Facts";
 import { FilmTile } from "../components/FilmTile";
 import { Headline } from "../components/Headline";
 import { LoadFailed } from "../components/LoadFailed";
@@ -34,7 +35,7 @@ import {
 } from "../features/taste/titleStatus";
 import { WhereToWatch } from "../features/watch/WhereToWatch";
 import type { LovedFilm } from "../lib/citation";
-import { describeTitle, filmList } from "../lib/describe";
+import { filmList } from "../lib/describe";
 import { columnStretch } from "../lib/headlineShape";
 import { yearOf } from "../lib/poster";
 import { typeset } from "../lib/typeset";
@@ -262,6 +263,7 @@ export function TitleDetailPage() {
   const year = yearOf(title);
   const rated = ratedLabel(status);
   const themes = (current?.keywords ?? []).slice(0, 6);
+  const hasCredits = [who.directors, who.creators, who.writers, themes].some((n) => n.length > 0);
 
   return (
     <article className="title-page" aria-busy={loading || undefined}>
@@ -291,16 +293,9 @@ export function TitleDetailPage() {
             {line && <Reason>{line}</Reason>}
 
             <div className="stage-info">
-              <p className="stage-facts">
-                {describeTitle(title)}
-                {title.vote_average > 0 && (
-                  <>
-                    . <span className="nowrap">Rated {title.vote_average.toFixed(1)}</span>
-                    <span className="sr-only"> out of 10</span> on TMDB
-                  </>
-                )}
-                .
-              </p>
+              <Facts title={title}>
+                <span className="sr-only"> out of 10</span> on TMDB
+              </Facts>
 
               <div className="choice" role="group" aria-label={`Actions for ${title.name}`}>
                 {offersWatchlist(status) && (
@@ -402,7 +397,7 @@ export function TitleDetailPage() {
       <div className="title-more wrap">
         {titleId && <WhereToWatch accessToken={accessToken} titleId={titleId} />}
 
-        {current && (
+        {hasCredits && (
           <section className="title-credits" aria-labelledby="credits-heading">
             <h2 id="credits-heading">Who made it</h2>
             <dl className="rows">
