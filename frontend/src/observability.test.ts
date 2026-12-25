@@ -1,6 +1,6 @@
 import { BrowserClient, defaultStackParser, type BrowserOptions } from "@sentry/react";
 import { describe, expect, it } from "vitest";
-import { PII_KEY_SNIPPETS, sentryOptions } from "./observability";
+import { keepBreadcrumb, PII_KEY_SNIPPETS, sentryOptions } from "./observability";
 
 const DSN = "https://public@o0.ingest.sentry.io/0";
 
@@ -36,6 +36,19 @@ describe("Sentry keeps personal data out of error reports", () => {
     const client = clientFor({ dsn: DSN });
     expect(client.getDataCollectionOptions().userInfo).toBe(true);
     expect(client.getOptions()._metadata?.sdk?.settings?.infer_ip).toBe("auto");
+  });
+});
+
+describe("breadcrumbs", () => {
+  it("leaves out clicks and typing, whose labels name films", () => {
+    expect(sentryOptions({ dsn: DSN }).beforeBreadcrumb).toBe(keepBreadcrumb);
+    expect(keepBreadcrumb({ category: "ui.click" })).toBeNull();
+    expect(keepBreadcrumb({ category: "ui.input" })).toBeNull();
+  });
+
+  it("keeps the rest", () => {
+    const request = { category: "fetch" };
+    expect(keepBreadcrumb(request)).toBe(request);
   });
 });
 

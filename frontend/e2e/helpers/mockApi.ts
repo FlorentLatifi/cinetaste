@@ -52,6 +52,13 @@ export const mockSecondPick = {
   name: "Mock Discovery",
 };
 
+/** A film that is not on the front page: only the search finds it. */
+export const mockSearched = {
+  ...mockTitle,
+  id: "abababab-abab-4bab-8bab-abababababab",
+  name: "Mock Searched Film",
+};
+
 /** The reason the first guest pick gives, as the API words it: two lines. */
 export const mockReason = `Because you loved ${mockTitle.name}.\nSame director, Ava Voss.`;
 
@@ -304,16 +311,25 @@ export async function installApiMock(
       return;
     }
 
+    if (method === "POST" && path === "/guest/search") {
+      const { q } = JSON.parse(req.postData() || "{}") as { q: string };
+      const found = mockSearched.name.toLowerCase().includes(q.toLowerCase());
+      await route.fulfill(json({ items: found ? [mockSearched] : [] }));
+      return;
+    }
+
     if (method === "POST" && path === "/guest/recommendations") {
+      // A searched film speaks first, so a test can see that it counted.
+      const loved = req.postData()?.includes(mockSearched.id) ? mockSearched : mockTitle;
       await route.fulfill(
         json({
           items: [mockSecondPick, { ...mockSecondPick, id: "99999999-9999-4999-8999-999999999999", name: "Mock Gem" }].map(
             (title) => ({
               title,
               score: 0.8,
-              subtitle: mockReason,
-              cited: mockCited,
-              reasons: [{ code: "because_you_liked", message: `Because you liked ${mockTitle.name}` }],
+              subtitle: mockReason.replace(mockTitle.name, loved.name),
+              cited: [{ id: loved.id, name: loved.name, poster_path: loved.poster_path }],
+              reasons: [{ code: "because_you_liked", message: `Because you liked ${loved.name}` }],
             }),
           ),
           slate_id: null,

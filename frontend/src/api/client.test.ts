@@ -130,3 +130,76 @@ describe("when the refresh itself fails", () => {
     expect(getAccessToken()).toBeNull();
   });
 });
+
+describe("a request the caller no longer wants", () => {
+  /** An API that never answers, and gives up only when told to. */
+  function stubSilence() {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        (_url: string, init: RequestInit) =>
+          new Promise<Response>((_resolve, reject) => {
+            const stop = () => reject(new DOMException("Aborted", "AbortError"));
+            if (init.signal!.aborted) stop();
+            init.signal!.addEventListener("abort", stop);
+          }),
+      ),
+    );
+  }
+
+  afterEach(() => vi.useRealTimers());
+
+  it("is dropped when the caller says so", async () => {
+    stubSilence();
+    const caller = new AbortController();
+    const request = apiFetch("/me", { signal: caller.signal }).catch((e: unknown) => e);
+
+    caller.abort();
+
+    expect(((await request) as ApiError).code).toBe("network_error");
+  });
+
+  it("is not sent at all when the caller gave up before asking", async () => {
+    stubSilence();
+    const caller = new AbortController();
+    caller.abort();
+
+    const err = await apiFetch("/me", { signal: caller.signal }).catch((e: unknown) => e);
+
+    expect((err as ApiError).code).toBe("network_error");
+  });
+
+  it("has a deadline for the body too, not only the headers", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init: RequestInit) => {
+        const stalled = new ReadableStream({
+          start(body) {
+            init.signal!.addEventListener("abort", () =>
+              body.error(new DOMException("Aborted", "AbortError")),
+            );
+          },
+        });
+        return new Response(stalled, { status: 200 });
+      }),
+    );
+    const request = apiFetch("/me").catch((e: unknown) => e);
+
+    await vi.advanceTimersByTimeAsync(60_000);
+
+    expect(((await request) as ApiError).code).toBe("timeout");
+  });
+
+  it("still has a deadline when the caller brings a signal of its own", async () => {
+    vi.useFakeTimers();
+    stubSilence();
+    const request = apiFetch("/me", { signal: new AbortController().signal }).catch(
+      (e: unknown) => e,
+    );
+
+    await vi.advanceTimersByTimeAsync(60_000);
+
+    expect(((await request) as ApiError).code).toBe("timeout");
+  });
+});

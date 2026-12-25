@@ -143,20 +143,36 @@ export async function apiFetch<T>(
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  const timeout = new AbortController();
-  const deadline = setTimeout(() => timeout.abort(), DEFAULT_TIMEOUT_MS);
+  // One signal for both ways of giving up: the deadline, and a caller that no
+  // longer wants the answer. The caller's alone would leave no deadline.
+  const cancel = new AbortController();
+  const giveUp = () => cancel.abort();
+  let timedOut = false;
+  const deadline = setTimeout(() => {
+    timedOut = true;
+    giveUp();
+  }, DEFAULT_TIMEOUT_MS);
+  if (options.signal?.aborted) giveUp();
+  options.signal?.addEventListener("abort", giveUp);
   let response: Response;
+  let data;
   try {
     response = await fetch(`${API_BASE}${path}`, {
       ...options,
       headers,
       credentials: "include",
-      signal: options.signal ?? timeout.signal,
+      signal: cancel.signal,
     });
+    if (response.status !== 204) {
+      data = await response.json().catch((cause: unknown) => {
+        // Cut off by us is no answer; a body that isn't JSON is an empty one.
+        if (cancel.signal.aborted) throw cause;
+        return {};
+      });
+    }
   } catch (cause) {
     // Abort and connection failure land here alike, and both mean the same
     // thing to the person waiting: it did not arrive.
-    const timedOut = timeout.signal.aborted;
     throw new ApiError(
       0,
       timedOut ? "timeout" : "network_error",
@@ -167,6 +183,7 @@ export async function apiFetch<T>(
     );
   } finally {
     clearTimeout(deadline);
+    options.signal?.removeEventListener("abort", giveUp);
   }
 
   // A 5xx may come from the host in front of an API that is not up.
@@ -186,8 +203,6 @@ export async function apiFetch<T>(
   if (response.status === 204) {
     return undefined as T;
   }
-
-  const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
     if (response.status === 403 && data.code === "email_not_verified") {
