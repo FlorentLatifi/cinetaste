@@ -28,7 +28,9 @@ compares the first eight. Old profiles get the rest at their next rating.
 **What it changed** (400 cards, 40 guests who loved one film each, the local catalog):
 themes without a film 21 to 0, places said as themes to 0, and cards with only a genre, a
 mood or a language 29% to 24%. The rest of that group shares nothing better with the film.
-Order and scores are the same on 1,600 cards.
+Order and scores are the same on 1,600 cards. In the 400 copied reasons from the live
+site (`starterPicks.json`): themes without a film 23 to 0, a genre, a mood or a language
+alone 30% to 25%, and every film kept its place.
 **Rejected:** reasons from the decade, dropped on 2026-12-23 because they are true of
 most films; and choosing films by rare themes, which would change the ranking.
 

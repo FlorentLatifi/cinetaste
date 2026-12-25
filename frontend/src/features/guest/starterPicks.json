@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T18:09:38.531Z",
+  "generated_at": "2026-12-25T19:02:17.869Z",
   "titles": {
     "e017f884-3eb3-4c93-a4ea-02af2ea58b84": {
       "media_type": "movie",
@@ -7948,7 +7948,7 @@
       },
       {
         "id": "5f183d3c-374c-499d-97bc-bc42b917f329",
-        "subtitle": "Because you loved The Shawshank Redemption.\nSame theme: prison.",
+        "subtitle": "Because you loved The Shawshank Redemption.\nSame themes: prison cell and police brutality.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -7959,10 +7959,9 @@
       },
       {
         "id": "c4a2c524-4385-4e95-a3e3-077985551963",
-        "subtitle": "Because you loved The Shawshank Redemption.\nSame theme: prison.",
+        "subtitle": "Because you loved The Shawshank Redemption.\nSame themes: interracial friendship and prison.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "5d36ada4-4c20-4640-8565-52b78895fb4b"
@@ -7992,12 +7991,14 @@
       },
       {
         "id": "2db0d176-60c7-4f70-a025-5e00e95e7282",
-        "subtitle": "A theme you tend to like: police brutality.",
+        "subtitle": "Because you loved The Shawshank Redemption.\nSame theme: police brutality.",
         "codes": [
           "similar_themes",
           "discovery"
         ],
-        "cited": []
+        "cited": [
+          "5d36ada4-4c20-4640-8565-52b78895fb4b"
+        ]
       },
       {
         "id": "2b991ccf-4aeb-41b9-9c0c-0e672cae2cf1",
@@ -8011,7 +8012,7 @@
       },
       {
         "id": "0171b669-e15d-413d-a7dd-2386e157be25",
-        "subtitle": "Because you loved The Shawshank Redemption.\nSame theme: prison.",
+        "subtitle": "Because you loved The Shawshank Redemption.\nSame theme: prison escape.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -8051,7 +8052,7 @@
         "codes": [
           "because_you_liked",
           "taste_blend",
-          "similar_themes"
+          "similar_language"
         ],
         "cited": [
           "bcfc9e21-a54e-4941-821d-47129ceb204c"
@@ -8063,8 +8064,8 @@
         "subtitle": "Because you loved Spirited Away.\nSame director, Hayao Miyazaki.",
         "codes": [
           "because_you_liked",
-          "taste_blend",
-          "similar_cast"
+          "similar_cast",
+          "similar_themes"
         ],
         "cited": [
           "bcfc9e21-a54e-4941-821d-47129ceb204c"
@@ -8076,7 +8077,6 @@
         "subtitle": "Anime, like Spirited Away.\nMiyu Irino is in this one too.",
         "codes": [
           "because_you_liked",
-          "similar_themes",
           "similar_language"
         ],
         "cited": [
@@ -8088,7 +8088,6 @@
         "subtitle": "Anime, like Spirited Away.\nSame theme: magic.",
         "codes": [
           "because_you_liked",
-          "similar_themes",
           "similar_language"
         ],
         "cited": [
@@ -8100,7 +8099,6 @@
         "subtitle": "Anime, like Spirited Away.\nSame theme: magic.",
         "codes": [
           "because_you_liked",
-          "similar_themes",
           "similar_language"
         ],
         "cited": [
@@ -8112,7 +8110,6 @@
         "subtitle": "Anime, like Spirited Away.",
         "codes": [
           "because_you_liked",
-          "similar_themes",
           "similar_language"
         ],
         "cited": [
@@ -8124,7 +8121,6 @@
         "subtitle": "Anime, like Spirited Away.\nMiyu Irino is in this one too.",
         "codes": [
           "because_you_liked",
-          "similar_themes",
           "similar_language"
         ],
         "cited": [
@@ -8133,7 +8129,7 @@
       },
       {
         "id": "083ca96b-190d-4a39-8677-0f32d1b5249b",
-        "subtitle": "Anime, like Spirited Away.\nSame theme: magic.",
+        "subtitle": "Anime, like Spirited Away.\nSame theme: parallel world.",
         "codes": [
           "because_you_liked",
           "similar_themes",
@@ -8148,7 +8144,6 @@
         "subtitle": "Anime, like Spirited Away.\nSame writer, Hayao Miyazaki.",
         "codes": [
           "because_you_liked",
-          "similar_themes",
           "similar_language"
         ],
         "cited": [
@@ -8196,7 +8191,7 @@
       },
       {
         "id": "4ed3ba96-be1d-438e-ab82-42240c1d4586",
-        "subtitle": "Dark and tragic, like The Dark Knight.\nSame themes: neo-noir and superhero.",
+        "subtitle": "Dark and tragic, like The Dark Knight.\nSame themes: vigilantes and neo-noir.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -8207,7 +8202,7 @@
       },
       {
         "id": "87730897-3910-4e67-95ac-fe95ef7c5a9d",
-        "subtitle": "Dark, like The Dark Knight.\nSame themes: neo-noir and sadism.",
+        "subtitle": "Dark, like The Dark Knight.\nSame theme: neo-noir.",
         "codes": [
           "because_you_liked",
           "same_director",
@@ -8219,7 +8214,7 @@
       },
       {
         "id": "27782bf9-a7dd-417d-ab13-d7564f74f2e8",
-        "subtitle": "If you liked how dark The Dark Knight was, try this.\nSame themes: neo-noir and vigilante.",
+        "subtitle": "If you liked how dark The Dark Knight was, try this.\nSame theme: crime fighters.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -8241,7 +8236,7 @@
       },
       {
         "id": "2a494021-3bbc-4055-bbd5-c19612d6339d",
-        "subtitle": "Dark, like The Dark Knight.\nSame theme: super power.",
+        "subtitle": "Dark, like The Dark Knight.\nSame themes: secret identity and organized crime.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -8262,7 +8257,7 @@
       },
       {
         "id": "3d37a32e-16d5-4f43-9dda-73a545712f47",
-        "subtitle": "In the same dark mood as The Dark Knight.",
+        "subtitle": "In the same dark mood as The Dark Knight.\nSame theme: criminal masterminds.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -8279,7 +8274,7 @@
         "codes": [
           "because_you_liked",
           "similar_cast",
-          "similar_themes"
+          "similar_language"
         ],
         "cited": [
           "03231555-2ae5-4873-8f2d-00f99b5a5667"
@@ -8301,7 +8296,7 @@
       },
       {
         "id": "3c57e279-c535-4638-8c0d-1ef606e3c754",
-        "subtitle": "Satirical, like Parasite.\nSame themes: South Korea and unemployed.",
+        "subtitle": "Satirical, like Parasite.\nSame themes: unemployment and working class.",
         "codes": [
           "because_you_liked",
           "similar_themes",
@@ -8313,11 +8308,11 @@
       },
       {
         "id": "45bbecec-5f11-46c1-9d82-795983aebfa2",
-        "subtitle": "Because you loved Parasite.\nSame theme: South Korea.",
+        "subtitle": "Set in Seoul, like Parasite.",
         "codes": [
           "because_you_liked",
           "hidden_gem",
-          "similar_themes"
+          "similar_language"
         ],
         "cited": [
           "03231555-2ae5-4873-8f2d-00f99b5a5667"
@@ -8347,11 +8342,10 @@
       },
       {
         "id": "95c7cf62-c9b7-4336-b8d3-8e4316d7716e",
-        "subtitle": "If you liked how tense Parasite was, try this.",
+        "subtitle": "If you liked how tense Parasite was, try this.\nSame themes: capitalism and social commentary.",
         "codes": [
           "because_you_liked",
-          "similar_cast",
-          "similar_themes"
+          "similar_cast"
         ],
         "cited": [
           "03231555-2ae5-4873-8f2d-00f99b5a5667"
@@ -8369,7 +8363,7 @@
       },
       {
         "id": "91bf2a64-4b76-462d-a4d2-6c9b1844700f",
-        "subtitle": "Because you loved Parasite.\nSame theme: South Korea.",
+        "subtitle": "Because you loved Parasite.\nSong Kang-ho is in this one too.",
         "codes": [
           "because_you_liked",
           "similar_language"
@@ -8409,8 +8403,7 @@
         "subtitle": "Because you loved Pulp Fiction.\nSame director, Quentin Tarantino.",
         "codes": [
           "because_you_liked",
-          "similar_cast",
-          "similar_themes"
+          "similar_cast"
         ],
         "cited": [
           "fc2aa17e-d7ab-470d-b073-5113a48c8b94"
@@ -8444,8 +8437,7 @@
         "id": "fba69b86-9f8a-4c93-a2da-c7d5aa198843",
         "subtitle": "Dark, like Pulp Fiction.\nSame theme: neo-noir.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "fc2aa17e-d7ab-470d-b073-5113a48c8b94"
@@ -8453,10 +8445,9 @@
       },
       {
         "id": "b7292791-a2c8-422c-8d9e-12b9428dc93c",
-        "subtitle": "Because you loved Pulp Fiction.\nSame theme: gangster.",
+        "subtitle": "Because you loved Pulp Fiction.\nSame themes: drug dealers and gangsters.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "fc2aa17e-d7ab-470d-b073-5113a48c8b94"
@@ -8510,34 +8501,40 @@
     "6626b108-1423-4720-b131-9a109340fedc": [
       {
         "id": "4b73dcfa-a4ab-4bc5-a2b9-b7c726e58244",
-        "subtitle": "A theme you tend to like: Paris, France.",
+        "subtitle": "Set in Paris, like Amélie.",
         "codes": [
-          "similar_themes",
+          "similar_place",
           "similar_language"
         ],
-        "cited": []
+        "cited": [
+          "6626b108-1423-4720-b131-9a109340fedc"
+        ]
       },
       {
         "id": "2edd3bb4-fd94-4e23-ae67-05893a2ae30c",
-        "subtitle": "A theme you tend to like: Paris, France.",
+        "subtitle": "Set in Paris, like Amélie.",
         "codes": [
-          "similar_themes",
+          "similar_place",
           "similar_language"
         ],
-        "cited": []
+        "cited": [
+          "6626b108-1423-4720-b131-9a109340fedc"
+        ]
       },
       {
         "id": "4c6382c1-3398-4505-a86a-d87b8a561bf6",
-        "subtitle": "A theme you tend to like: Paris, France.",
+        "subtitle": "Set in Paris, like Amélie.",
         "codes": [
-          "similar_themes",
+          "similar_place",
           "similar_language"
         ],
-        "cited": []
+        "cited": [
+          "6626b108-1423-4720-b131-9a109340fedc"
+        ]
       },
       {
         "id": "6db29f3c-2c84-4b60-be29-8b59405db943",
-        "subtitle": "Because you loved Amélie.\nSame theme: romcom.",
+        "subtitle": "Because you loved Amélie.\nSame theme: romantic comedy.",
         "codes": [
           "because_you_liked"
         ],
@@ -8557,21 +8554,25 @@
       },
       {
         "id": "60f18ec5-844f-4449-8fc6-6062dee5234e",
-        "subtitle": "A theme you tend to like: neighbor neighbor relationship.",
+        "subtitle": "Because you loved Amélie.\nSame theme: neighbors.",
         "codes": [
           "similar_themes"
         ],
-        "cited": []
+        "cited": [
+          "6626b108-1423-4720-b131-9a109340fedc"
+        ]
       },
       {
         "id": "7cf93f91-b3c4-42a9-89cf-392a224b879c",
-        "subtitle": "A theme you tend to like: photography.",
+        "subtitle": "Because you loved Amélie.\nSame theme: photography.",
         "codes": [
           "similar_themes",
           "discovery",
           "similar_language"
         ],
-        "cited": []
+        "cited": [
+          "6626b108-1423-4720-b131-9a109340fedc"
+        ]
       },
       {
         "id": "971ad4a7-34cf-4fbe-a069-be9adb4f6631",
@@ -8585,12 +8586,14 @@
       },
       {
         "id": "44cee75d-3262-416c-b346-3f9728bda6ce",
-        "subtitle": "A theme you tend to like: Paris, France.",
+        "subtitle": "Set in Paris, like Amélie.",
         "codes": [
-          "similar_themes",
+          "similar_place",
           "similar_language"
         ],
-        "cited": []
+        "cited": [
+          "6626b108-1423-4720-b131-9a109340fedc"
+        ]
       },
       {
         "id": "baa5bd66-e8df-4457-8b98-73db3dcb23c6",
@@ -8606,7 +8609,7 @@
     "047b26cc-014e-4eea-a865-0a076a61aec9": [
       {
         "id": "d5026b73-09c6-4587-845b-ba85acca9390",
-        "subtitle": "Tense, like Get Out.",
+        "subtitle": "Tense, like Get Out.\nSame theme: missing person.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -8617,10 +8620,9 @@
       },
       {
         "id": "c3bca97a-aae9-4f61-969f-a5df81b23df0",
-        "subtitle": "If you liked how tense Get Out was, try this.\nSame theme: revenge.",
+        "subtitle": "If you liked how tense Get Out was, try this.\nSame themes: manipulation and revenge.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "047b26cc-014e-4eea-a865-0a076a61aec9"
@@ -8628,11 +8630,10 @@
       },
       {
         "id": "7b02af29-7d56-446f-ac84-6d9099377242",
-        "subtitle": "In the same tense mood as Get Out.",
+        "subtitle": "In the same tense mood as Get Out.\nSame theme: missing person.",
         "codes": [
           "because_you_liked",
-          "similar_cast",
-          "similar_themes"
+          "similar_cast"
         ],
         "cited": [
           "047b26cc-014e-4eea-a865-0a076a61aec9"
@@ -8654,8 +8655,7 @@
         "id": "95c83bc4-afca-44b7-92e5-2b7e9bd13e0c",
         "subtitle": "Tense, like Get Out.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "047b26cc-014e-4eea-a865-0a076a61aec9"
@@ -8674,10 +8674,11 @@
       },
       {
         "id": "cef6ebce-3b7d-4a22-90c3-54fdd5653bbd",
-        "subtitle": "Because you loved Get Out.\nSame themes: racism and racist.",
+        "subtitle": "Because you loved Get Out.\nSame theme: racism.",
         "codes": [
           "because_you_liked",
-          "discovery"
+          "discovery",
+          "similar_themes"
         ],
         "cited": [
           "047b26cc-014e-4eea-a865-0a076a61aec9"
@@ -8687,8 +8688,7 @@
         "id": "fc832858-5647-464d-ac3e-936bdf3c198f",
         "subtitle": "If you liked how tense Get Out was, try this.\nSame theme: kidnapping.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "047b26cc-014e-4eea-a865-0a076a61aec9"
@@ -8696,10 +8696,9 @@
       },
       {
         "id": "4c03320c-a292-4712-98c8-876295ba5ca9",
-        "subtitle": "In the same tense mood as Get Out.",
+        "subtitle": "In the same tense mood as Get Out.\nSame theme: manipulation.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "047b26cc-014e-4eea-a865-0a076a61aec9"
@@ -8709,8 +8708,7 @@
         "id": "8efc0a5a-30d5-41b4-8c30-e2bc08410b2a",
         "subtitle": "Tense, like Get Out.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "047b26cc-014e-4eea-a865-0a076a61aec9"
@@ -8744,7 +8742,7 @@
       },
       {
         "id": "814dfa29-ff16-4c83-b226-21b3b5171b0e",
-        "subtitle": "If you liked how bleak Mad Max: Fury Road was, try this.\nSame themes: dystopia and on the run.",
+        "subtitle": "If you liked how bleak Mad Max: Fury Road was, try this.\nSame themes: on the run and survival.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -8796,7 +8794,7 @@
       },
       {
         "id": "e1b5df03-c8ec-44d6-b5f8-7739c316086c",
-        "subtitle": "In the same bleak mood as Mad Max: Fury Road.\nSame theme: dystopia.",
+        "subtitle": "In the same bleak mood as Mad Max: Fury Road.\nSame theme: life after the apocalypse.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -8876,7 +8874,7 @@
       },
       {
         "id": "586d0d0a-0c87-4cbb-948b-8e25d87da417",
-        "subtitle": "Because you loved The Godfather.\nSame themes: gangster and mafia.",
+        "subtitle": "Because you loved The Godfather.\nSame themes: rise to power and mafia.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -8887,7 +8885,7 @@
       },
       {
         "id": "e3d1dede-eb3f-4ee1-bdbb-031675495031",
-        "subtitle": "Because you loved The Godfather.\nSame theme: gangster.",
+        "subtitle": "Because you loved The Godfather.\nSame theme: gangsters.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -8909,10 +8907,9 @@
       },
       {
         "id": "37504b13-26b4-44bb-81c0-81b09650587f",
-        "subtitle": "Because you loved The Godfather.\nSame theme: gangster.",
+        "subtitle": "Because you loved The Godfather.\nSame themes: gangsters and grief.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "5f18590c-84eb-4d06-8445-47dd7fed784f"
@@ -8920,7 +8917,7 @@
       },
       {
         "id": "8331b305-7f9c-48ba-a4db-158a880cad78",
-        "subtitle": "Because you loved The Godfather.\nSame themes: gangster and mafia.",
+        "subtitle": "Because you loved The Godfather.\nSame theme: organized crime.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -8974,15 +8971,17 @@
       },
       {
         "id": "c5a32938-c495-4329-b261-e60ab188b56f",
-        "subtitle": "A theme you tend to like: pianist.",
+        "subtitle": "Because you loved La La Land.\nSame theme: pianists.",
         "codes": [
           "similar_themes"
         ],
-        "cited": []
+        "cited": [
+          "f3cf60d1-29b4-4b8a-accb-a5cb947bcb86"
+        ]
       },
       {
         "id": "6db29f3c-2c84-4b60-be29-8b59405db943",
-        "subtitle": "Because you loved La La Land.\nSame theme: romcom.",
+        "subtitle": "Because you loved La La Land.\nSame theme: romantic comedy.",
         "codes": [
           "because_you_liked"
         ],
@@ -9101,7 +9100,7 @@
       },
       {
         "id": "7349652d-89b8-4dd5-b239-de5678c92ab0",
-        "subtitle": "Because you loved Inception.\nSame theme: spy.",
+        "subtitle": "Because you loved Inception.\nSame theme: spies.",
         "codes": [
           "because_you_liked"
         ],
@@ -9133,10 +9132,9 @@
       },
       {
         "id": "848b7965-3ce6-4936-8878-f911c817d8df",
-        "subtitle": "Because you loved Inception.\nLeonardo DiCaprio is in this one too.",
+        "subtitle": "Because you loved Inception.\nSame theme: manipulation.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "e9dc1a1f-368a-4759-8a40-d223c22f5c37"
@@ -9156,11 +9154,11 @@
     "4ec28229-7dd8-4598-8abe-7970d773f14c": [
       {
         "id": "9c5a5c6d-6452-44e5-b237-1b341011aaac",
-        "subtitle": "Because you loved City of God.\nSame theme: ghetto.",
+        "subtitle": "Because you loved City of God.\nSame themes: ghetto and street gangs.",
         "codes": [
           "because_you_liked",
           "similar_cast",
-          "similar_themes"
+          "similar_language"
         ],
         "cited": [
           "4ec28229-7dd8-4598-8abe-7970d773f14c"
@@ -9179,10 +9177,9 @@
       },
       {
         "id": "f0fd6c1e-afc8-44b1-9180-6fa2b972f275",
-        "subtitle": "Because you loved City of God.\nSame writer, Bráulio Mantovani.",
+        "subtitle": "Because you loved City of God.\nSame theme: police brutality.",
         "codes": [
           "because_you_liked",
-          "similar_themes",
           "similar_language"
         ],
         "cited": [
@@ -9191,7 +9188,7 @@
       },
       {
         "id": "c5d6700e-42db-441d-bac6-c4ae6b86480b",
-        "subtitle": "A coming-of-age story, like City of God.\nSame themes: gangster and ghetto.",
+        "subtitle": "A coming-of-age story, like City of God.\nSame themes: ghetto and street gangs.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -9202,13 +9199,15 @@
       },
       {
         "id": "0dbbd222-2609-4152-8ad7-e087dd5518b1",
-        "subtitle": "A theme you tend to like: Rio de janeiro.",
+        "subtitle": "Set in Rio de Janeiro, like City of God.",
         "codes": [
-          "similar_themes",
+          "similar_place",
           "hidden_gem",
           "similar_language"
         ],
-        "cited": []
+        "cited": [
+          "4ec28229-7dd8-4598-8abe-7970d773f14c"
+        ]
       },
       {
         "id": "b4ab493e-6171-4eeb-934a-35186fcdf952",
@@ -9272,8 +9271,8 @@
         "subtitle": "Because you loved The Grand Budapest Hotel.\nSame director, Wes Anderson.",
         "codes": [
           "because_you_liked",
-          "taste_blend",
-          "similar_cast"
+          "similar_cast",
+          "taste_blend"
         ],
         "cited": [
           "6f7e0737-2cb7-41e8-9297-cd90933b8475"
@@ -9282,9 +9281,9 @@
       },
       {
         "id": "26e088f6-b30e-45e5-83c5-ada11ee93301",
-        "subtitle": "Because you loved The Grand Budapest Hotel.\nSame theme: hotel.",
+        "subtitle": "A comedy, like The Grand Budapest Hotel.",
         "codes": [
-          "because_you_liked"
+          "shared_genre"
         ],
         "cited": [
           "6f7e0737-2cb7-41e8-9297-cd90933b8475"
@@ -9292,7 +9291,7 @@
       },
       {
         "id": "6bd38fc4-b56d-48bd-b14e-c1d0dfa8c32f",
-        "subtitle": "A comedy, like The Grand Budapest Hotel.",
+        "subtitle": "In the same comedy vein as The Grand Budapest Hotel.",
         "codes": [
           "shared_genre"
         ],
@@ -9313,7 +9312,7 @@
       },
       {
         "id": "c5a32938-c495-4329-b261-e60ab188b56f",
-        "subtitle": "In the same comedy vein as The Grand Budapest Hotel.",
+        "subtitle": "If The Grand Budapest Hotel is your kind of comedy, try this.",
         "codes": [
           "shared_genre"
         ],
@@ -9323,7 +9322,7 @@
       },
       {
         "id": "7e62754b-a190-43ec-9bfd-858bca0f8ed3",
-        "subtitle": "If The Grand Budapest Hotel is your kind of comedy, try this.",
+        "subtitle": "A comedy, like The Grand Budapest Hotel.",
         "codes": [
           "shared_genre",
           "hidden_gem"
@@ -9334,7 +9333,7 @@
       },
       {
         "id": "acd1644e-b23e-4dc4-8c7c-0ddf53346b0c",
-        "subtitle": "A comedy, like The Grand Budapest Hotel.",
+        "subtitle": "In the same comedy vein as The Grand Budapest Hotel.",
         "codes": [
           "shared_genre",
           "discovery"
@@ -9345,7 +9344,7 @@
       },
       {
         "id": "a1290a5a-098b-4088-9d00-3f819f416f5b",
-        "subtitle": "In the same comedy vein as The Grand Budapest Hotel.",
+        "subtitle": "If The Grand Budapest Hotel is your kind of comedy, try this.",
         "codes": [
           "shared_genre"
         ],
@@ -9363,14 +9362,11 @@
       },
       {
         "id": "52d38766-7734-41ab-9892-327f9bb1b922",
-        "subtitle": "Because you loved The Grand Budapest Hotel.\nSame theme: hotel.",
+        "subtitle": "You tend to like dark comedies and dramas.",
         "codes": [
-          "because_you_liked",
           "taste_blend"
         ],
-        "cited": [
-          "6f7e0737-2cb7-41e8-9297-cd90933b8475"
-        ]
+        "cited": []
       }
     ],
     "6779df77-ff95-41f9-8461-8b87e2a3d3c0": [
@@ -9389,8 +9385,7 @@
         "id": "548113cc-dc6d-48f6-8c02-752bd67efaf4",
         "subtitle": "Because you loved Whiplash.\nMiles Teller is in this one too.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "6779df77-ff95-41f9-8461-8b87e2a3d3c0"
@@ -9409,19 +9404,23 @@
       },
       {
         "id": "e572dc8b-1e52-4f08-96e5-8dcd600d99da",
-        "subtitle": "A theme you tend to like: New York City.",
+        "subtitle": "Set in New York, like Whiplash.",
         "codes": [
-          "similar_themes"
+          "similar_place"
         ],
-        "cited": []
+        "cited": [
+          "6779df77-ff95-41f9-8461-8b87e2a3d3c0"
+        ]
       },
       {
         "id": "95c83bc4-afca-44b7-92e5-2b7e9bd13e0c",
-        "subtitle": "A theme you tend to like: obsession.",
+        "subtitle": "Because you loved Whiplash.\nSame theme: obsession.",
         "codes": [
           "similar_themes"
         ],
-        "cited": []
+        "cited": [
+          "6779df77-ff95-41f9-8461-8b87e2a3d3c0"
+        ]
       },
       {
         "id": "02292fc5-f641-4bea-92f1-9f5055706a2c",
@@ -9435,12 +9434,14 @@
       },
       {
         "id": "3ccc5017-3547-41e8-bdbe-6b9bbe5139c5",
-        "subtitle": "A theme you tend to like: New York City.",
+        "subtitle": "Set in New York, like Whiplash.",
         "codes": [
-          "similar_themes",
+          "similar_place",
           "discovery"
         ],
-        "cited": []
+        "cited": [
+          "6779df77-ff95-41f9-8461-8b87e2a3d3c0"
+        ]
       },
       {
         "id": "4a27cbc7-7187-4ead-96ab-fe977a0562e9",
@@ -9455,7 +9456,7 @@
       },
       {
         "id": "b6a6e012-ed2e-4672-b157-480c6db2b484",
-        "subtitle": "Because you loved Whiplash.\nSame theme: musician.",
+        "subtitle": "Because you loved Whiplash.\nSame theme: musicians.",
         "codes": [
           "because_you_liked"
         ],
@@ -9510,7 +9511,7 @@
       },
       {
         "id": "9256a4bf-a50c-4f48-930c-ba29cfcbeb06",
-        "subtitle": "Cerebral, like 2001: A Space Odyssey.\nSame theme: astronaut.",
+        "subtitle": "Cerebral, like 2001: A Space Odyssey.\nSame themes: astronauts and artificial intelligence.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -9521,7 +9522,7 @@
       },
       {
         "id": "1f7d4432-cc87-46f7-84e0-86a63a0e88da",
-        "subtitle": "Epic, like 2001: A Space Odyssey.",
+        "subtitle": "Epic, like 2001: A Space Odyssey.\nSame themes: people against machines and space opera.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -9542,16 +9543,18 @@
       },
       {
         "id": "7e06cc67-2cf3-4198-aa5c-cbf3d61fb956",
-        "subtitle": "A theme you tend to like: artificial intelligence (a.i.).",
+        "subtitle": "Because you loved 2001: A Space Odyssey.\nSame theme: artificial intelligence.",
         "codes": [
           "similar_themes",
           "discovery"
         ],
-        "cited": []
+        "cited": [
+          "3d40d0c1-4f86-48cf-9c45-78cf2c58bc42"
+        ]
       },
       {
         "id": "41648e95-4012-4ed9-be67-d35db2ccf1a2",
-        "subtitle": "If you liked how cerebral 2001: A Space Odyssey was, try this.\nSame theme: astronaut.",
+        "subtitle": "If you liked how cerebral 2001: A Space Odyssey was, try this.\nSame theme: astronauts.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -9575,8 +9578,7 @@
         "subtitle": "Cerebral, like 2001: A Space Odyssey.",
         "codes": [
           "because_you_liked",
-          "hidden_gem",
-          "similar_themes"
+          "hidden_gem"
         ],
         "cited": [
           "3d40d0c1-4f86-48cf-9c45-78cf2c58bc42"
@@ -9602,8 +9604,7 @@
         "subtitle": "Because you loved Fight Club.\nSame director, David Fincher.",
         "codes": [
           "because_you_liked",
-          "similar_cast",
-          "similar_themes"
+          "similar_cast"
         ],
         "cited": [
           "af25497e-125e-443b-acc3-30dfaa253846"
@@ -9625,8 +9626,7 @@
         "id": "3b76f41b-6403-4c35-846b-4e2a75ff9997",
         "subtitle": "Because you loved Fight Club.\nBrad Pitt is in this one too.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "af25497e-125e-443b-acc3-30dfaa253846"
@@ -9655,9 +9655,9 @@
       },
       {
         "id": "c9708bc3-56e2-41d4-91fc-8d02e0d7fe41",
-        "subtitle": "Because you loved Fight Club.\nSame theme: fight.",
+        "subtitle": "A drama, like Fight Club.",
         "codes": [
-          "because_you_liked",
+          "shared_genre",
           "discovery"
         ],
         "cited": [
@@ -9676,7 +9676,7 @@
       },
       {
         "id": "e201816e-6497-4416-ac75-0edbb94ac22b",
-        "subtitle": "A drama, like Fight Club.",
+        "subtitle": "In the same drama vein as Fight Club.",
         "codes": [
           "shared_genre",
           "hidden_gem"
@@ -9687,7 +9687,7 @@
       },
       {
         "id": "ccf2c295-f753-4fac-90ba-00647ab28613",
-        "subtitle": "In the same drama vein as Fight Club.",
+        "subtitle": "If Fight Club is your kind of drama, try this.",
         "codes": [
           "shared_genre"
         ],
@@ -9753,9 +9753,9 @@
       },
       {
         "id": "7a2a4cec-c8f9-41df-ba83-b3bf9d77b9c3",
-        "subtitle": "Because you loved Her.\nSame theme: future.",
+        "subtitle": "In the same romance vein as Her.",
         "codes": [
-          "because_you_liked",
+          "shared_genre",
           "discovery"
         ],
         "cited": [
@@ -9764,7 +9764,7 @@
       },
       {
         "id": "0366a639-3377-44c0-abd9-db8a0cc054f7",
-        "subtitle": "In the same romance vein as Her.",
+        "subtitle": "If Her is your kind of romance, try this.",
         "codes": [
           "shared_genre"
         ],
@@ -9829,10 +9829,9 @@
       },
       {
         "id": "38b086e1-0a81-4cbd-ad67-db0f9bacaf40",
-        "subtitle": "Bleak and dark, like The Matrix.\nSame themes: allegory and cyberpunk.",
+        "subtitle": "Bleak and dark, like The Matrix.\nSame themes: cyberpunk and dystopia.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "5563433c-0ea7-48ad-b7c6-296ba0042779"
@@ -9840,7 +9839,7 @@
       },
       {
         "id": "bbc5c582-d6e7-4368-8776-be05f415e80f",
-        "subtitle": "If you liked how bleak and dark The Matrix was, try this.\nSame theme: dystopia.",
+        "subtitle": "If you liked how bleak and dark The Matrix was, try this.\nSame theme: people against machines.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -9851,7 +9850,7 @@
       },
       {
         "id": "9a6dc78c-207b-4773-9fe0-1d53f07ca84e",
-        "subtitle": "In the same bleak and dark mood as The Matrix.\nSame theme: dystopia.",
+        "subtitle": "In the same bleak and dark mood as The Matrix.\nSame themes: chosen one and cyberpunk.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -9862,7 +9861,7 @@
       },
       {
         "id": "739a55ed-4924-48c0-8211-6573fb3a7c6b",
-        "subtitle": "Bleak and dark, like The Matrix.\nSame theme: dystopia.",
+        "subtitle": "Bleak and dark, like The Matrix.\nSame themes: cyberpunk and artificial intelligence.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -9873,7 +9872,7 @@
       },
       {
         "id": "bcf36323-f4e2-43e8-aa3a-e2d02cf307fa",
-        "subtitle": "If you liked how bleak and dark The Matrix was, try this.\nSame themes: cyberpunk and dystopia.",
+        "subtitle": "If you liked how bleak and dark The Matrix was, try this.\nSame theme: people against machines.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -9884,7 +9883,7 @@
       },
       {
         "id": "8e81bd97-2005-406d-98dc-9ad331a5fdcc",
-        "subtitle": "In the same bleak mood as The Matrix.\nSame theme: dystopia.",
+        "subtitle": "In the same bleak mood as The Matrix.\nSame theme: simulated reality.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -9895,10 +9894,9 @@
       },
       {
         "id": "e163b964-fc47-4150-8f68-f9a5bb7d0621",
-        "subtitle": "Action-packed, like The Matrix.",
+        "subtitle": "Action-packed, like The Matrix.\nSame themes: philosophy and martial arts.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "5563433c-0ea7-48ad-b7c6-296ba0042779"
@@ -9906,10 +9904,9 @@
       },
       {
         "id": "4b6a1798-6ee8-4fec-b877-dd7862a42351",
-        "subtitle": "Action-packed and dark, like The Matrix.",
+        "subtitle": "Action-packed and dark, like The Matrix.\nSame theme: martial arts.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "5563433c-0ea7-48ad-b7c6-296ba0042779"
@@ -9921,8 +9918,7 @@
         "id": "1ee6dc6e-834d-4bcf-b3ce-13c6da9599ed",
         "subtitle": "Because you loved Pan's Labyrinth.\nSame director, Guillermo del Toro.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "2183c87f-dda4-44b1-997f-5ef2e1a05a38"
@@ -9931,19 +9927,20 @@
       },
       {
         "id": "eeb6d590-36de-470e-95d4-70d10cfcbf4d",
-        "subtitle": "A theme you tend to like: children in wartime.",
+        "subtitle": "Because you loved Pan's Labyrinth.\nSame theme: children in wartime.",
         "codes": [
           "similar_themes",
           "similar_language"
         ],
-        "cited": []
+        "cited": [
+          "2183c87f-dda4-44b1-997f-5ef2e1a05a38"
+        ]
       },
       {
         "id": "e33143a6-2768-457d-aed5-f9e470a76ae5",
-        "subtitle": "Unsettling, like Pan's Labyrinth.",
+        "subtitle": "Unsettling, like Pan's Labyrinth.\nSame theme: dark fantasy.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "2183c87f-dda4-44b1-997f-5ef2e1a05a38"
@@ -9951,7 +9948,7 @@
       },
       {
         "id": "610dd136-bf02-49f5-94a8-529e0ffdf81f",
-        "subtitle": "A war story, like Pan's Labyrinth.\nSame theme: cruelty.",
+        "subtitle": "A war story, like Pan's Labyrinth.",
         "codes": [
           "because_you_liked"
         ],
@@ -9994,10 +9991,9 @@
       },
       {
         "id": "676c091d-1b09-42c5-9bb2-33e370243070",
-        "subtitle": "A war story, like Pan's Labyrinth.",
+        "subtitle": "A war story, like Pan's Labyrinth.\nSame theme: children in wartime.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "2183c87f-dda4-44b1-997f-5ef2e1a05a38"
@@ -10030,8 +10026,7 @@
         "subtitle": "Melancholic, like Eternal Sunshine of the Spotless Mind.",
         "codes": [
           "because_you_liked",
-          "hidden_gem",
-          "similar_themes"
+          "hidden_gem"
         ],
         "cited": [
           "69537bca-873f-45fb-a239-4b728393b0fc"
@@ -10041,8 +10036,7 @@
         "id": "28cf2176-93bd-4bae-b7bb-0dbfeca7fe94",
         "subtitle": "Because you loved Eternal Sunshine of the Spotless Mind.\nKirsten Dunst is in this one too.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "69537bca-873f-45fb-a239-4b728393b0fc"
@@ -10053,8 +10047,7 @@
         "subtitle": "If you liked how melancholic Eternal Sunshine of the Spotless Mind was, try this.",
         "codes": [
           "because_you_liked",
-          "discovery",
-          "similar_themes"
+          "discovery"
         ],
         "cited": [
           "69537bca-873f-45fb-a239-4b728393b0fc"
@@ -10062,10 +10055,9 @@
       },
       {
         "id": "61ac09cb-e302-417e-9c94-e5f74ddb9749",
-        "subtitle": "Because you loved Eternal Sunshine of the Spotless Mind.\nSame themes: memory and regret.",
+        "subtitle": "Because you loved Eternal Sunshine of the Spotless Mind.\nSame themes: regret and memory.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "69537bca-873f-45fb-a239-4b728393b0fc"
@@ -10103,15 +10095,17 @@
       },
       {
         "id": "c2d751d1-e397-4f38-a19d-851cfa400991",
-        "subtitle": "A theme you tend to like: psychological drama.",
+        "subtitle": "If Eternal Sunshine of the Spotless Mind is your kind of drama, try this.",
         "codes": [
-          "similar_themes"
+          "shared_genre"
         ],
-        "cited": []
+        "cited": [
+          "69537bca-873f-45fb-a239-4b728393b0fc"
+        ]
       },
       {
         "id": "e9dc1a1f-368a-4759-8a40-d223c22f5c37",
-        "subtitle": "Because you loved Eternal Sunshine of the Spotless Mind.\nSame themes: dreams and memory.",
+        "subtitle": "Because you loved Eternal Sunshine of the Spotless Mind.\nSame themes: memory and dreams.",
         "codes": [
           "because_you_liked"
         ],
@@ -10121,20 +10115,21 @@
       },
       {
         "id": "51ef543f-f7f9-40a1-a820-c7a17fce8101",
-        "subtitle": "A theme you tend to like: New York City.",
+        "subtitle": "Set in New York, like Eternal Sunshine of the Spotless Mind.",
         "codes": [
-          "similar_themes"
+          "similar_place"
         ],
-        "cited": []
+        "cited": [
+          "69537bca-873f-45fb-a239-4b728393b0fc"
+        ]
       }
     ],
     "91ab3160-dd43-4f9a-9f0b-e33245e86275": [
       {
         "id": "ec4c2db0-f187-4859-bafc-6e4a00afc464",
-        "subtitle": "Melancholic, like Portrait of a Lady on Fire.\nSame theme: LGBT.",
+        "subtitle": "Melancholic, like Portrait of a Lady on Fire.\nSame theme: LGBTQ lives.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "91ab3160-dd43-4f9a-9f0b-e33245e86275"
@@ -10152,7 +10147,7 @@
       },
       {
         "id": "bcefe89c-2b4b-47eb-839a-c35da7e1a88b",
-        "subtitle": "Because you loved Portrait of a Lady on Fire.\nSame theme: LGBT.",
+        "subtitle": "Because you loved Portrait of a Lady on Fire.\nSame theme: LGBTQ lives.",
         "codes": [
           "because_you_liked",
           "similar_language"
@@ -10163,10 +10158,9 @@
       },
       {
         "id": "3a36a6d8-6689-4868-8216-b80d8ea0d1bc",
-        "subtitle": "If you liked how melancholic Portrait of a Lady on Fire was, try this.\nSame theme: island.",
+        "subtitle": "If you liked how melancholic Portrait of a Lady on Fire was, try this.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "91ab3160-dd43-4f9a-9f0b-e33245e86275"
@@ -10195,11 +10189,10 @@
       },
       {
         "id": "115802ca-2113-487d-aefb-0b654ac2b9c5",
-        "subtitle": "Because you loved Portrait of a Lady on Fire.\nSame theme: island.",
+        "subtitle": "Because you loved Portrait of a Lady on Fire.\nSame theme: Greek mythology.",
         "codes": [
           "because_you_liked",
-          "discovery",
-          "similar_themes"
+          "discovery"
         ],
         "cited": [
           "91ab3160-dd43-4f9a-9f0b-e33245e86275"
@@ -10227,10 +10220,9 @@
       },
       {
         "id": "5c41caf7-7432-4dd8-951d-bfc333773c63",
-        "subtitle": "In the same melancholic mood as Portrait of a Lady on Fire.\nSame theme: painter.",
+        "subtitle": "In the same melancholic mood as Portrait of a Lady on Fire.\nSame theme: painters.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "91ab3160-dd43-4f9a-9f0b-e33245e86275"
@@ -10240,10 +10232,10 @@
     "e163b964-fc47-4150-8f68-f9a5bb7d0621": [
       {
         "id": "50aca98e-84b9-469e-8e15-82da60aff3b5",
-        "subtitle": "Action-packed, like Everything Everywhere All at Once.\nMichelle Yeoh is in this one too.",
+        "subtitle": "Action-packed, like Everything Everywhere All at Once.\nSame theme: martial arts.",
         "codes": [
           "because_you_liked",
-          "similar_themes"
+          "similar_cast"
         ],
         "cited": [
           "e163b964-fc47-4150-8f68-f9a5bb7d0621"
@@ -10253,8 +10245,7 @@
         "id": "5563433c-0ea7-48ad-b7c6-296ba0042779",
         "subtitle": "If you liked how action-packed Everything Everywhere All at Once was, try this.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "e163b964-fc47-4150-8f68-f9a5bb7d0621"
@@ -10262,10 +10253,9 @@
       },
       {
         "id": "8af78963-ba6d-4c8f-9f39-30a609377019",
-        "subtitle": "In the same action-packed mood as Everything Everywhere All at Once.",
+        "subtitle": "In the same action-packed mood as Everything Everywhere All at Once.\nSame theme: martial arts.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "e163b964-fc47-4150-8f68-f9a5bb7d0621"
@@ -10316,10 +10306,10 @@
       },
       {
         "id": "4e6eb221-54bd-4692-9730-b83af4aaaecc",
-        "subtitle": "Action-packed, like Everything Everywhere All at Once.\nMichelle Yeoh is in this one too.",
+        "subtitle": "Action-packed, like Everything Everywhere All at Once.\nSame theme: martial arts.",
         "codes": [
           "because_you_liked",
-          "similar_themes"
+          "similar_cast"
         ],
         "cited": [
           "e163b964-fc47-4150-8f68-f9a5bb7d0621"
@@ -10349,7 +10339,7 @@
     "8a76bba8-1a7e-4847-a77a-e37d29f288ff": [
       {
         "id": "5aef74ae-5597-40b1-924b-3ce33e9700af",
-        "subtitle": "Dark and tense, like The Silence of the Lambs.\nSame theme: neo-noir.",
+        "subtitle": "Dark and tense, like The Silence of the Lambs.\nSame themes: psychopaths and neo-noir.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -10360,10 +10350,9 @@
       },
       {
         "id": "fc832858-5647-464d-ac3e-936bdf3c198f",
-        "subtitle": "If you liked how dark and tense The Silence of the Lambs was, try this.\nSame theme: neo-noir.",
+        "subtitle": "If you liked how dark and tense The Silence of the Lambs was, try this.\nSame theme: kidnapping.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "8a76bba8-1a7e-4847-a77a-e37d29f288ff"
@@ -10371,10 +10360,9 @@
       },
       {
         "id": "23965136-df1a-4209-81ca-cb505739bb61",
-        "subtitle": "Dark, like The Silence of the Lambs.\nSame theme: neo-noir.",
+        "subtitle": "Dark, like The Silence of the Lambs.\nSame themes: kidnapping and neo-noir.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "8a76bba8-1a7e-4847-a77a-e37d29f288ff"
@@ -10382,7 +10370,7 @@
       },
       {
         "id": "87730897-3910-4e67-95ac-fe95ef7c5a9d",
-        "subtitle": "If you liked how dark The Silence of the Lambs was, try this.\nSame theme: neo-noir.",
+        "subtitle": "If you liked how dark The Silence of the Lambs was, try this.\nSame theme: psychopaths.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -10393,10 +10381,9 @@
       },
       {
         "id": "3cf0a016-5b81-4441-b6ed-d549132a3f33",
-        "subtitle": "Tense, like The Silence of the Lambs.",
+        "subtitle": "Tense, like The Silence of the Lambs.\nSame theme: psychopaths.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "8a76bba8-1a7e-4847-a77a-e37d29f288ff"
@@ -10414,11 +10401,11 @@
       },
       {
         "id": "74d9e941-e375-4168-93b9-225bf8584324",
-        "subtitle": "If you liked how tense The Silence of the Lambs was, try this.",
+        "subtitle": "If you liked how tense The Silence of the Lambs was, try this.\nSame theme: serial killers.",
         "codes": [
           "because_you_liked",
           "discovery",
-          "similar_themes"
+          "similar_language"
         ],
         "cited": [
           "8a76bba8-1a7e-4847-a77a-e37d29f288ff"
@@ -10437,10 +10424,9 @@
       },
       {
         "id": "b6eba5b6-acf6-4827-aa77-a1e29c682fcb",
-        "subtitle": "In the same tense mood as The Silence of the Lambs.\nSame theme: FBI.",
+        "subtitle": "In the same tense mood as The Silence of the Lambs.\nSame theme: the FBI.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "8a76bba8-1a7e-4847-a77a-e37d29f288ff"
@@ -10448,10 +10434,9 @@
       },
       {
         "id": "21e4d4fd-7429-46f9-b9b1-f3162eb4325e",
-        "subtitle": "In the same dark and tense mood as The Silence of the Lambs.",
+        "subtitle": "In the same dark and tense mood as The Silence of the Lambs.\nSame theme: psychopaths.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "8a76bba8-1a7e-4847-a77a-e37d29f288ff"
@@ -10472,7 +10457,7 @@
       },
       {
         "id": "21532a07-638a-4ae8-b172-37f67db5a274",
-        "subtitle": "Because you loved Arrival.\nSame theme: alien.",
+        "subtitle": "Because you loved Arrival.\nSame theme: aliens.",
         "codes": [
           "because_you_liked",
           "hidden_gem"
@@ -10493,7 +10478,7 @@
       },
       {
         "id": "b3fe0f4b-b2e4-49fd-9cff-5899776615dc",
-        "subtitle": "Because you loved Arrival.\nSame theme: scientist.",
+        "subtitle": "Because you loved Arrival.\nSame themes: extraterrestrial technology and scientists.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -10504,10 +10489,9 @@
       },
       {
         "id": "18e932ef-dbb2-40a9-b604-fba103cbd2f4",
-        "subtitle": "Because you loved Arrival.\nForest Whitaker is in this one too.",
+        "subtitle": "Because you loved Arrival.\nSame themes: alien language and spacecraft.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "16bd5d06-0748-4977-aaf9-e65e66e762a6"
@@ -10515,7 +10499,7 @@
       },
       {
         "id": "99551e0d-3957-49cd-a471-1151a6ac0b45",
-        "subtitle": "Because you loved Arrival.\nSame theme: alien.",
+        "subtitle": "Because you loved Arrival.\nSame theme: alien language.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -10526,18 +10510,19 @@
       },
       {
         "id": "7dcea267-4db5-4cb6-8868-97960d8f29d4",
-        "subtitle": "A theme you tend to like: time-manipulation.",
+        "subtitle": "Because you loved Arrival.\nSame theme: bending time.",
         "codes": [
           "similar_themes"
         ],
-        "cited": []
+        "cited": [
+          "16bd5d06-0748-4977-aaf9-e65e66e762a6"
+        ]
       },
       {
         "id": "d616eee8-6ccf-4b74-b96e-1b10ae278ecc",
-        "subtitle": "Because you loved Arrival.\nSame theme: alien.",
+        "subtitle": "Because you loved Arrival.\nSame themes: spacecraft and aliens.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "16bd5d06-0748-4977-aaf9-e65e66e762a6"
@@ -10555,9 +10540,9 @@
       },
       {
         "id": "439bf816-0671-48bc-9201-313c9d39ec0f",
-        "subtitle": "Because you loved Arrival.\nSame theme: loss.",
+        "subtitle": "Sci-fi, like Arrival.",
         "codes": [
-          "because_you_liked"
+          "shared_genre"
         ],
         "cited": [
           "16bd5d06-0748-4977-aaf9-e65e66e762a6"
@@ -10567,7 +10552,7 @@
     "99e6da27-6e76-4357-915f-975bd6d17c65": [
       {
         "id": "bf79ad86-020d-4121-8cfd-11c92d475b06",
-        "subtitle": "A coming-of-age story, like Moonlight.\nSame themes: gay theme and LGBT.",
+        "subtitle": "A coming-of-age story, like Moonlight.\nSame themes: love between men and high school.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -10589,7 +10574,7 @@
       },
       {
         "id": "633a6c46-569c-4b52-b195-9af34ce4b024",
-        "subtitle": "A coming-of-age story, like Moonlight.\nSame themes: gay theme and LGBT.",
+        "subtitle": "A coming-of-age story, like Moonlight.\nSame themes: love between men and high school.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -10611,7 +10596,7 @@
       },
       {
         "id": "4cd2dd46-16f0-45f0-8c61-1c0ea13087c6",
-        "subtitle": "A coming-of-age story, like Moonlight.\nSame themes: gay theme and LGBT.",
+        "subtitle": "A coming-of-age story, like Moonlight.\nSame themes: homophobia and being gay.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -10622,7 +10607,7 @@
       },
       {
         "id": "7e77dc51-5686-4738-8dfe-d572581f720d",
-        "subtitle": "A coming-of-age story, like Moonlight.\nSame theme: LGBT.",
+        "subtitle": "A coming-of-age story, like Moonlight.\nSame theme: being gay.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -10633,7 +10618,7 @@
       },
       {
         "id": "c9a26004-0b6c-4e92-8133-069735b5ae6e",
-        "subtitle": "A coming-of-age story, like Moonlight.\nSame theme: bullying.",
+        "subtitle": "A coming-of-age story, like Moonlight.\nSame themes: bullying and high school.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -10644,7 +10629,7 @@
       },
       {
         "id": "4874eea5-f14e-4b8b-9262-56f5af38803d",
-        "subtitle": "A coming-of-age story, like Moonlight.\nSame theme: LGBT.",
+        "subtitle": "A coming-of-age story, like Moonlight.\nSame theme: LGBTQ lives.",
         "codes": [
           "because_you_liked",
           "hidden_gem",
@@ -10656,7 +10641,7 @@
       },
       {
         "id": "8c248a1a-b033-4d58-a5de-56f4577271e1",
-        "subtitle": "Because you loved Moonlight.\nSame themes: gay theme and LGBT.",
+        "subtitle": "Because you loved Moonlight.\nSame themes: homophobia and being gay.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -10667,7 +10652,7 @@
       },
       {
         "id": "218a1cf1-8056-49b5-b936-28d5fa7aa030",
-        "subtitle": "A coming-of-age story, like Moonlight.\nSame themes: gay theme and LGBT.",
+        "subtitle": "A coming-of-age story, like Moonlight.\nSame theme: drug addiction.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -10714,7 +10699,7 @@
       },
       {
         "id": "bf79ad86-020d-4121-8cfd-11c92d475b06",
-        "subtitle": "A coming-of-age story, like Superbad.",
+        "subtitle": "A coming-of-age story, like Superbad.\nSame theme: high school.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -10725,7 +10710,7 @@
       },
       {
         "id": "9457c4d3-59ff-479b-9364-aa8bfcbc5087",
-        "subtitle": "A coming-of-age story, like Superbad.",
+        "subtitle": "A coming-of-age story, like Superbad.\nSame theme: high school.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -10757,10 +10742,11 @@
       },
       {
         "id": "56862667-bccc-46c1-bed7-27e44c8b2f95",
-        "subtitle": "A coming-of-age story, like Superbad.",
+        "subtitle": "Set in Los Angeles, like Superbad.",
         "codes": [
           "because_you_liked",
-          "similar_themes"
+          "similar_themes",
+          "taste_blend"
         ],
         "cited": [
           "3c6ca285-9efc-4204-92ec-e81cde4d171d"
@@ -10768,7 +10754,7 @@
       },
       {
         "id": "911f550e-c513-4375-a831-3177dd51ad81",
-        "subtitle": "A coming-of-age story, like Superbad.",
+        "subtitle": "A coming-of-age story, like Superbad.\nSame theme: high school.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -10817,8 +10803,7 @@
         "id": "dc8d68a9-8e9b-41ef-a03f-c43aeff010b5",
         "subtitle": "Because you loved The Thing.\nSame director, John Carpenter.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "d616eee8-6ccf-4b74-b96e-1b10ae278ecc"
@@ -10827,10 +10812,9 @@
       },
       {
         "id": "2ea18e3f-c756-45c5-b505-994f0a260bc4",
-        "subtitle": "Unsettling, like The Thing.\nSame themes: creature and Halloween.",
+        "subtitle": "Unsettling, like The Thing.\nSame themes: mutation and Halloween.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "d616eee8-6ccf-4b74-b96e-1b10ae278ecc"
@@ -10838,7 +10822,7 @@
       },
       {
         "id": "1c591541-34d9-49d4-b10a-9f5c035480d2",
-        "subtitle": "Because you loved The Thing.\nSame theme: alien.",
+        "subtitle": "Because you loved The Thing.\nSame themes: space marines and spacecraft.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -10849,7 +10833,7 @@
       },
       {
         "id": "866a9458-86fb-42f0-85e3-f901043daea8",
-        "subtitle": "If you liked how unsettling The Thing was, try this.\nSame theme: creature.",
+        "subtitle": "If you liked how unsettling The Thing was, try this.\nSame theme: aliens.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -10860,7 +10844,7 @@
       },
       {
         "id": "c9aa5a0a-42c2-4b7e-8ab9-cc426e6f1120",
-        "subtitle": "Because you loved The Thing.\nSame theme: alien.",
+        "subtitle": "Because you loved The Thing.\nSame theme: aliens.",
         "codes": [
           "because_you_liked",
           "discovery"
@@ -10871,7 +10855,7 @@
       },
       {
         "id": "084e13e4-b361-473e-8f43-60dec9b4fffc",
-        "subtitle": "In the same unsettling mood as The Thing.\nSame theme: alien.",
+        "subtitle": "In the same unsettling mood as The Thing.\nSame theme: spacecraft.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -10892,7 +10876,7 @@
       },
       {
         "id": "18845f1a-9cd6-4e21-904e-c88f078d9473",
-        "subtitle": "Because you loved The Thing.\nSame themes: creature and survival.",
+        "subtitle": "Because you loved The Thing.\nSame theme: survival.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -10905,7 +10889,7 @@
     "c2d751d1-e397-4f38-a19d-851cfa400991": [
       {
         "id": "125119d2-5206-49dc-83af-69ce744ddcb4",
-        "subtitle": "Dark, like Casablanca.\nSame themes: film noir and Nazi.",
+        "subtitle": "Dark, like Casablanca.\nSame themes: patriotism and spies.",
         "codes": [
           "because_you_liked",
           "similar_cast",
@@ -10928,7 +10912,7 @@
       },
       {
         "id": "13d62430-3cd8-4c55-a7e4-06800c65348f",
-        "subtitle": "If you liked how dark Casablanca was, try this.\nSame themes: film noir and Nazi.",
+        "subtitle": "If you liked how dark Casablanca was, try this.\nSame themes: the Nazis and film noir.",
         "codes": [
           "because_you_liked",
           "similar_cast",
@@ -11021,7 +11005,7 @@
         "codes": [
           "because_you_liked",
           "similar_cast",
-          "similar_themes"
+          "similar_language"
         ],
         "cited": [
           "78151583-442f-429d-8d89-74b0642ee603"
@@ -11056,11 +11040,11 @@
       },
       {
         "id": "d1ca1808-d48c-4e9b-aa3f-391f4401320c",
-        "subtitle": "Action-packed, like Seven Samurai.\nToshirō Mifune is in this one too.",
+        "subtitle": "Action-packed, like Seven Samurai.\nSame themes: samurai and martial arts.",
         "codes": [
           "because_you_liked",
           "hidden_gem",
-          "similar_themes"
+          "similar_cast"
         ],
         "cited": [
           "78151583-442f-429d-8d89-74b0642ee603"
@@ -11068,11 +11052,11 @@
       },
       {
         "id": "59763057-47ed-4d04-a812-36e1b9316c8e",
-        "subtitle": "Because you loved Seven Samurai.\nToshirō Mifune is in this one too.",
+        "subtitle": "Because you loved Seven Samurai.\nSame theme: samurai.",
         "codes": [
           "because_you_liked",
           "hidden_gem",
-          "similar_themes"
+          "similar_language"
         ],
         "cited": [
           "78151583-442f-429d-8d89-74b0642ee603"
@@ -11080,11 +11064,11 @@
       },
       {
         "id": "e408c5cf-88ae-43ac-85e4-2f6075a476d8",
-        "subtitle": "Because you loved Seven Samurai.\nSame theme: Japan.",
+        "subtitle": "Because you loved Seven Samurai.\nSame theme: samurai.",
         "codes": [
           "because_you_liked",
           "taste_blend",
-          "similar_themes"
+          "similar_language"
         ],
         "cited": [
           "78151583-442f-429d-8d89-74b0642ee603"
@@ -11092,11 +11076,10 @@
       },
       {
         "id": "c8250685-32dd-4d98-b90c-a0f94f67ea65",
-        "subtitle": "If you liked how action-packed Seven Samurai was, try this.\nSame theme: sword.",
+        "subtitle": "If you liked how action-packed Seven Samurai was, try this.\nSame theme: martial arts.",
         "codes": [
           "because_you_liked",
-          "discovery",
-          "similar_themes"
+          "discovery"
         ],
         "cited": [
           "78151583-442f-429d-8d89-74b0642ee603"
@@ -11104,10 +11087,9 @@
       },
       {
         "id": "972b64f3-be3c-4814-b0c2-3d8ff1f280e3",
-        "subtitle": "Because you loved Seven Samurai.\nSame theme: Japan.",
+        "subtitle": "Because you loved Seven Samurai.\nSame theme: samurai.",
         "codes": [
           "because_you_liked",
-          "similar_themes",
           "similar_language"
         ],
         "cited": [
@@ -11116,10 +11098,9 @@
       },
       {
         "id": "1ae9c745-64df-47eb-9a0f-d7172b0925ea",
-        "subtitle": "Because you loved Seven Samurai.\nSame theme: sword.",
+        "subtitle": "Because you loved Seven Samurai.\nSame theme: samurai.",
         "codes": [
           "because_you_liked",
-          "similar_themes",
           "similar_language"
         ],
         "cited": [
@@ -11128,7 +11109,7 @@
       },
       {
         "id": "c0fb4dab-f037-48a4-9d9a-b7cb8bbfcca8",
-        "subtitle": "Because you loved Seven Samurai.\nSame theme: Japan.",
+        "subtitle": "Japanese cinema, like Seven Samurai.",
         "codes": [
           "because_you_liked",
           "similar_cast",
@@ -11290,8 +11271,8 @@
         "subtitle": "Because you loved The Big Lebowski.\nSame director, Joel Coen.",
         "codes": [
           "because_you_liked",
-          "taste_blend",
-          "similar_cast"
+          "similar_cast",
+          "similar_themes"
         ],
         "cited": [
           "af33d2da-656f-482a-9d40-16971e537f73"
@@ -11303,8 +11284,7 @@
         "subtitle": "Dark, like The Big Lebowski.\nSame theme: neo-noir.",
         "codes": [
           "because_you_liked",
-          "taste_blend",
-          "similar_themes"
+          "taste_blend"
         ],
         "cited": [
           "af33d2da-656f-482a-9d40-16971e537f73"
@@ -11312,10 +11292,9 @@
       },
       {
         "id": "3d37a32e-16d5-4f43-9dda-73a545712f47",
-        "subtitle": "If you liked how dark The Big Lebowski was, try this.",
+        "subtitle": "If you liked how dark The Big Lebowski was, try this.\nSame theme: neo-noir.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "af33d2da-656f-482a-9d40-16971e537f73"
@@ -11344,10 +11323,9 @@
       },
       {
         "id": "739a55ed-4924-48c0-8211-6573fb3a7c6b",
-        "subtitle": "Dark, like The Big Lebowski.",
+        "subtitle": "Dark, like The Big Lebowski.\nSame theme: neo-noir.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "af33d2da-656f-482a-9d40-16971e537f73"
@@ -11358,8 +11336,7 @@
         "subtitle": "Because you loved The Big Lebowski.\nJulianne Moore is in this one too.",
         "codes": [
           "because_you_liked",
-          "similar_cast",
-          "similar_themes"
+          "similar_cast"
         ],
         "cited": [
           "af33d2da-656f-482a-9d40-16971e537f73"
@@ -11390,10 +11367,9 @@
       },
       {
         "id": "330ba86b-7e97-41ec-9fc0-547dc4be9e1d",
-        "subtitle": "Because you loved There Will Be Blood.\nPaul Dano is in this one too.",
+        "subtitle": "Because you loved There Will Be Blood.\nSame theme: siblings.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "133d95b1-373d-470d-b19f-314c3f66831e"
@@ -11411,11 +11387,13 @@
       },
       {
         "id": "8c248a1a-b033-4d58-a5de-56f4577271e1",
-        "subtitle": "A theme you tend to like: religion.",
+        "subtitle": "Because you loved There Will Be Blood.\nSame theme: religion.",
         "codes": [
           "similar_themes"
         ],
-        "cited": []
+        "cited": [
+          "133d95b1-373d-470d-b19f-314c3f66831e"
+        ]
       },
       {
         "id": "3112d48d-03f3-49f4-bca4-64ebeb19708d",
@@ -11429,12 +11407,14 @@
       },
       {
         "id": "63255f5f-c925-4770-a75d-f39c80761a7a",
-        "subtitle": "A theme you tend to like: religion.",
+        "subtitle": "Because you loved There Will Be Blood.\nSame theme: religion.",
         "codes": [
           "similar_themes",
           "hidden_gem"
         ],
-        "cited": []
+        "cited": [
+          "133d95b1-373d-470d-b19f-314c3f66831e"
+        ]
       },
       {
         "id": "0eeb074e-eff3-4f16-8ff5-2de449a24034",
@@ -11448,19 +11428,23 @@
       },
       {
         "id": "2cad09a5-1ee6-4a28-b7b4-44ec3c3ec8df",
-        "subtitle": "A theme you tend to like: religion.",
+        "subtitle": "Because you loved There Will Be Blood.\nSame theme: religion.",
         "codes": [
           "similar_themes"
         ],
-        "cited": []
+        "cited": [
+          "133d95b1-373d-470d-b19f-314c3f66831e"
+        ]
       },
       {
         "id": "3a248585-dc52-4743-894e-f6d756bc2f8e",
-        "subtitle": "A theme you tend to like: California.",
+        "subtitle": "Because you loved There Will Be Blood.\nSame theme: siblings.",
         "codes": [
           "similar_themes"
         ],
-        "cited": []
+        "cited": [
+          "133d95b1-373d-470d-b19f-314c3f66831e"
+        ]
       },
       {
         "id": "914c2dad-6294-43f1-85d0-795966268e6b",
@@ -11530,8 +11514,7 @@
         "id": "4e5e8582-7f2e-43dd-bf51-67151759acdb",
         "subtitle": "Because you loved Ratatouille.\nSame theme: cooking.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "d308f220-4e0c-4ec9-9851-a1c89ed0b65d"
@@ -11560,22 +11543,21 @@
       },
       {
         "id": "54ea4e3d-f318-4100-8abf-41df49dc6f1b",
-        "subtitle": "A theme you tend to like: sibling relationship.",
+        "subtitle": "Because you loved Ratatouille.\nSame theme: siblings.",
         "codes": [
           "similar_themes"
-        ],
-        "cited": []
-      },
-      {
-        "id": "20d40b25-ce9f-43cc-a9e2-b0baf06a6f1f",
-        "subtitle": "Because you loved Ratatouille.\nSame theme: pixar.",
-        "codes": [
-          "because_you_liked",
-          "similar_cast"
         ],
         "cited": [
           "d308f220-4e0c-4ec9-9851-a1c89ed0b65d"
         ]
+      },
+      {
+        "id": "20d40b25-ce9f-43cc-a9e2-b0baf06a6f1f",
+        "subtitle": "With Brad Garrett, who you tend to like.",
+        "codes": [
+          "similar_cast"
+        ],
+        "cited": []
       }
     ],
     "9256a4bf-a50c-4f48-930c-ba29cfcbeb06": [
@@ -11617,7 +11599,7 @@
       },
       {
         "id": "50bb169a-dd1b-4d0f-bf5d-351f25ccf07a",
-        "subtitle": "Because you loved Interstellar.\nSame themes: astronaut and NASA.",
+        "subtitle": "Because you loved Interstellar.\nSame theme: NASA.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -11628,7 +11610,7 @@
       },
       {
         "id": "41648e95-4012-4ed9-be67-d35db2ccf1a2",
-        "subtitle": "Bleak and cerebral, like Interstellar.\nSame themes: astronaut and dystopia.",
+        "subtitle": "Bleak and cerebral, like Interstellar.\nSame themes: astronauts and time travel.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -11650,11 +11632,11 @@
       },
       {
         "id": "bbc5c582-d6e7-4368-8776-be05f415e80f",
-        "subtitle": "If you liked how bleak and cerebral Interstellar was, try this.\nSame theme: dystopia.",
+        "subtitle": "If you liked how bleak and cerebral Interstellar was, try this.\nSame theme: artificial intelligence.",
         "codes": [
           "because_you_liked",
-          "taste_blend",
-          "similar_themes"
+          "similar_themes",
+          "taste_blend"
         ],
         "cited": [
           "9256a4bf-a50c-4f48-930c-ba29cfcbeb06"
@@ -11662,7 +11644,7 @@
       },
       {
         "id": "1c591541-34d9-49d4-b10a-9f5c035480d2",
-        "subtitle": "Bleak, like Interstellar.\nSame themes: dystopia and space.",
+        "subtitle": "Bleak, like Interstellar.\nSame themes: spacecraft and dystopia.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -11673,7 +11655,7 @@
       },
       {
         "id": "b3fe0f4b-b2e4-49fd-9cff-5899776615dc",
-        "subtitle": "Because you loved Interstellar.\nSame themes: NASA and scientist.",
+        "subtitle": "Because you loved Interstellar.\nSame themes: wormhole and NASA.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -11684,11 +11666,10 @@
       },
       {
         "id": "88fdca73-6b58-4a8b-9d1c-e39647b7fc0f",
-        "subtitle": "If you liked how cerebral Interstellar was, try this.\nSame theme: wormhole.",
+        "subtitle": "If you liked how cerebral Interstellar was, try this.\nSame themes: wormhole and time travel.",
         "codes": [
           "because_you_liked",
-          "similar_cast",
-          "similar_themes"
+          "similar_cast"
         ],
         "cited": [
           "9256a4bf-a50c-4f48-930c-ba29cfcbeb06"
@@ -11740,9 +11721,10 @@
       },
       {
         "id": "8c248a1a-b033-4d58-a5de-56f4577271e1",
-        "subtitle": "Because you loved Green Book.\nSame themes: gay theme and LGBT.",
+        "subtitle": "Because you loved Green Book.\nSame theme: being gay.",
         "codes": [
-          "because_you_liked"
+          "because_you_liked",
+          "similar_themes"
         ],
         "cited": [
           "c5a32938-c495-4329-b261-e60ab188b56f"
@@ -11750,9 +11732,10 @@
       },
       {
         "id": "37bed84b-53f4-47c1-8d77-1a636b519b1d",
-        "subtitle": "Because you loved Green Book.\nSame themes: gay theme and LGBT.",
+        "subtitle": "Because you loved Green Book.\nSame theme: being gay.",
         "codes": [
-          "because_you_liked"
+          "because_you_liked",
+          "similar_themes"
         ],
         "cited": [
           "c5a32938-c495-4329-b261-e60ab188b56f"
@@ -11771,9 +11754,10 @@
       },
       {
         "id": "bf79ad86-020d-4121-8cfd-11c92d475b06",
-        "subtitle": "Because you loved Green Book.\nSame themes: gay theme and LGBT.",
+        "subtitle": "Because you loved Green Book.\nSame theme: being gay.",
         "codes": [
-          "because_you_liked"
+          "because_you_liked",
+          "similar_themes"
         ],
         "cited": [
           "c5a32938-c495-4329-b261-e60ab188b56f"
@@ -11833,7 +11817,7 @@
         "codes": [
           "because_you_liked",
           "similar_cast",
-          "similar_themes"
+          "similar_language"
         ],
         "cited": [
           "9f620818-a430-4b47-b9d4-a045e4fe8622"
@@ -11845,7 +11829,6 @@
         "subtitle": "Cerebral, like Princess Mononoke.",
         "codes": [
           "because_you_liked",
-          "similar_themes",
           "similar_language"
         ],
         "cited": [
@@ -11858,7 +11841,7 @@
         "codes": [
           "because_you_liked",
           "hidden_gem",
-          "similar_themes"
+          "similar_language"
         ],
         "cited": [
           "9f620818-a430-4b47-b9d4-a045e4fe8622"
@@ -11866,10 +11849,9 @@
       },
       {
         "id": "c139a66f-6f88-4fbb-b13c-df23e14b05e7",
-        "subtitle": "Anime, like Princess Mononoke.\nSame theme: demon.",
+        "subtitle": "Anime, like Princess Mononoke.\nSame theme: demons.",
         "codes": [
           "because_you_liked",
-          "similar_themes",
           "similar_language"
         ],
         "cited": [
@@ -11892,7 +11874,6 @@
         "subtitle": "Anime, like Princess Mononoke.",
         "codes": [
           "because_you_liked",
-          "similar_themes",
           "similar_language"
         ],
         "cited": [
@@ -11904,7 +11885,6 @@
         "subtitle": "Anime, like Princess Mononoke.",
         "codes": [
           "because_you_liked",
-          "similar_themes",
           "similar_language"
         ],
         "cited": [
@@ -11916,7 +11896,6 @@
         "subtitle": "Cerebral, like Princess Mononoke.",
         "codes": [
           "because_you_liked",
-          "similar_themes",
           "similar_language"
         ],
         "cited": [
@@ -11930,8 +11909,7 @@
         "subtitle": "Because you loved Dune.\nSame director, Denis Villeneuve.",
         "codes": [
           "because_you_liked",
-          "similar_cast",
-          "similar_themes"
+          "similar_cast"
         ],
         "cited": [
           "ff16bc45-9981-46a5-8737-10f5244ce97a"
@@ -11951,10 +11929,9 @@
       },
       {
         "id": "494b01e4-2c4c-4b72-8cf3-a8249fec4fc6",
-        "subtitle": "Bleak, like Dune.",
+        "subtitle": "Bleak, like Dune.\nSame theme: dystopia.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "ff16bc45-9981-46a5-8737-10f5244ce97a"
@@ -11962,10 +11939,9 @@
       },
       {
         "id": "f7832396-b333-4ec8-8989-1ae2c16d91e9",
-        "subtitle": "If you liked how bleak Dune was, try this.\nSame theme: future.",
+        "subtitle": "If you liked how bleak Dune was, try this.\nSame theme: dystopia.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "ff16bc45-9981-46a5-8737-10f5244ce97a"
@@ -11973,11 +11949,10 @@
       },
       {
         "id": "0a98fdfc-a4e5-4dfb-845e-48f354a78cef",
-        "subtitle": "In the same bleak mood as Dune.",
+        "subtitle": "In the same bleak mood as Dune.\nSame theme: dystopia.",
         "codes": [
           "because_you_liked",
-          "similar_cast",
-          "similar_themes"
+          "similar_cast"
         ],
         "cited": [
           "ff16bc45-9981-46a5-8737-10f5244ce97a"
@@ -11985,10 +11960,9 @@
       },
       {
         "id": "6e97db22-199b-4742-9245-15cc07d88536",
-        "subtitle": "Bleak, like Dune.\nSame theme: future.",
+        "subtitle": "Bleak, like Dune.\nSame theme: dystopia.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "ff16bc45-9981-46a5-8737-10f5244ce97a"
@@ -11996,16 +11970,18 @@
       },
       {
         "id": "84644d55-9137-4d07-8563-fc3cd938c1d4",
-        "subtitle": "A theme you tend to like: revenge.",
+        "subtitle": "Because you loved Dune.\nSame theme: revenge.",
         "codes": [
           "similar_themes",
           "discovery"
         ],
-        "cited": []
+        "cited": [
+          "ff16bc45-9981-46a5-8737-10f5244ce97a"
+        ]
       },
       {
         "id": "7c1c517d-523b-444b-991a-ae72b39285bc",
-        "subtitle": "If you liked how bleak Dune was, try this.",
+        "subtitle": "If you liked how bleak Dune was, try this.\nSame theme: revenge.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -12016,10 +11992,9 @@
       },
       {
         "id": "41648e95-4012-4ed9-be67-d35db2ccf1a2",
-        "subtitle": "In the same bleak mood as Dune.",
+        "subtitle": "In the same bleak mood as Dune.\nSame theme: dystopia.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "ff16bc45-9981-46a5-8737-10f5244ce97a"
@@ -12027,10 +12002,9 @@
       },
       {
         "id": "bb31df91-99e9-49f6-8e0f-e7da507508cb",
-        "subtitle": "Bleak, like Dune.",
+        "subtitle": "Bleak, like Dune.\nSame theme: dystopia.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "ff16bc45-9981-46a5-8737-10f5244ce97a"
@@ -12042,8 +12016,7 @@
         "id": "755a6ad8-bda0-468b-9269-3e3953f4c8a9",
         "subtitle": "Because you loved The Social Network.\nSame director, David Fincher.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "2befc1a2-6ac4-429b-80a0-ec1cf00c54bb"
@@ -12065,8 +12038,7 @@
         "id": "cad17662-c327-4ae3-be88-22b8ac2b6294",
         "subtitle": "Because you loved The Social Network.\nAndrew Garfield is in this one too.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "2befc1a2-6ac4-429b-80a0-ec1cf00c54bb"
@@ -12074,10 +12046,9 @@
       },
       {
         "id": "b5584c92-78e0-4745-8600-f02f9a87caca",
-        "subtitle": "Because you loved The Social Network.\nSame themes: biography and university.",
+        "subtitle": "Because you loved The Social Network.\nSame theme: university.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "2befc1a2-6ac4-429b-80a0-ec1cf00c54bb"
@@ -12085,10 +12056,9 @@
       },
       {
         "id": "3530ad43-0d8b-4b48-9e6f-1a9e52c96b45",
-        "subtitle": "Because you loved The Social Network.\nSame themes: docudrama and legal drama.",
+        "subtitle": "Because you loved The Social Network.\nSame themes: social media and legal drama.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "2befc1a2-6ac4-429b-80a0-ec1cf00c54bb"
@@ -12096,14 +12066,11 @@
       },
       {
         "id": "a8aafdf9-0ad3-4768-8bfe-a6fa7178be6c",
-        "subtitle": "Because you loved The Social Network.\nSame theme: biography.",
+        "subtitle": "With Rooney Mara, who you tend to like.",
         "codes": [
-          "because_you_liked",
           "similar_cast"
         ],
-        "cited": [
-          "2befc1a2-6ac4-429b-80a0-ec1cf00c54bb"
-        ]
+        "cited": []
       },
       {
         "id": "fa6b5fbf-3b88-4a34-ae5b-fb104dd5ad7b",
@@ -12118,10 +12085,9 @@
       },
       {
         "id": "eb55713a-6a46-434b-8cdf-41365be657bb",
-        "subtitle": "Because you loved The Social Network.\nSame theme: hacker.",
+        "subtitle": "Because you loved The Social Network.\nSame theme: hackers.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "2befc1a2-6ac4-429b-80a0-ec1cf00c54bb"
@@ -12129,18 +12095,15 @@
       },
       {
         "id": "7c441595-f8f6-4752-8b19-c302f8619f0b",
-        "subtitle": "Because you loved The Social Network.\nSame theme: biography.",
+        "subtitle": "With Christian Bale, who you tend to like.",
         "codes": [
-          "because_you_liked",
           "similar_cast"
         ],
-        "cited": [
-          "2befc1a2-6ac4-429b-80a0-ec1cf00c54bb"
-        ]
+        "cited": []
       },
       {
         "id": "8fcccad4-6fe1-40df-82b4-2195b7903a2d",
-        "subtitle": "Because you liked The Social Network.\nSame theme: legal drama.",
+        "subtitle": "Because you loved The Social Network.\nSame theme: legal drama.",
         "codes": [
           "similar_themes"
         ],
@@ -12155,8 +12118,8 @@
         "subtitle": "Because you loved No Country for Old Men.\nSame director, Joel Coen.",
         "codes": [
           "because_you_liked",
-          "taste_blend",
-          "similar_themes"
+          "similar_themes",
+          "taste_blend"
         ],
         "cited": [
           "072c947a-5b14-40dc-bf39-cfa468c0b1e5"
@@ -12177,11 +12140,11 @@
       },
       {
         "id": "5aef74ae-5597-40b1-924b-3ce33e9700af",
-        "subtitle": "Dark, like No Country for Old Men.\nSame theme: neo-noir.",
+        "subtitle": "Dark, like No Country for Old Men.\nSame theme: psychopaths.",
         "codes": [
           "because_you_liked",
-          "taste_blend",
-          "similar_themes"
+          "similar_themes",
+          "taste_blend"
         ],
         "cited": [
           "072c947a-5b14-40dc-bf39-cfa468c0b1e5"
@@ -12199,11 +12162,11 @@
       },
       {
         "id": "8a76bba8-1a7e-4847-a77a-e37d29f288ff",
-        "subtitle": "In the same dark mood as No Country for Old Men.\nSame theme: neo-noir.",
+        "subtitle": "In the same dark mood as No Country for Old Men.\nSame theme: psychopaths.",
         "codes": [
           "because_you_liked",
-          "taste_blend",
-          "similar_themes"
+          "similar_themes",
+          "taste_blend"
         ],
         "cited": [
           "072c947a-5b14-40dc-bf39-cfa468c0b1e5"
@@ -12232,7 +12195,7 @@
       },
       {
         "id": "2db0d176-60c7-4f70-a025-5e00e95e7282",
-        "subtitle": "Dark, like No Country for Old Men.\nSame theme: neo-noir.",
+        "subtitle": "Dark, like No Country for Old Men.\nSame theme: drug trafficking.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -12243,10 +12206,9 @@
       },
       {
         "id": "4329018a-b140-4612-8100-5789686b2c04",
-        "subtitle": "If you liked how dark No Country for Old Men was, try this.",
+        "subtitle": "If you liked how dark No Country for Old Men was, try this.\nSame theme: the US–Mexico border.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "072c947a-5b14-40dc-bf39-cfa468c0b1e5"
@@ -12254,7 +12216,7 @@
       },
       {
         "id": "27782bf9-a7dd-417d-ab13-d7564f74f2e8",
-        "subtitle": "In the same dark mood as No Country for Old Men.\nSame theme: neo-noir.",
+        "subtitle": "In the same dark mood as No Country for Old Men.\nSame theme: psychopaths.",
         "codes": [
           "because_you_liked",
           "similar_themes"
@@ -12304,8 +12266,7 @@
         "id": "1e624787-dbd4-4a99-a310-5db9d3b7fe6c",
         "subtitle": "Because you loved The Prestige.\nPiper Perabo is in this one too.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "3db69607-d7ff-455c-92c9-5e3055e5d696"
@@ -12326,8 +12287,7 @@
         "id": "76ecafa6-8c4e-40cc-a928-00286071f4a9",
         "subtitle": "Because you loved The Prestige.\nMichael Caine is in this one too.",
         "codes": [
-          "because_you_liked",
-          "similar_themes"
+          "because_you_liked"
         ],
         "cited": [
           "3db69607-d7ff-455c-92c9-5e3055e5d696"
