@@ -21,6 +21,7 @@ from app.application.history_cursor import (
 from app.application.popular_pool import PopularPool, candidate_query
 from app.application.story_cache import get_stories
 from app.application.taste_service import load_profile_titles
+from app.application.theme_cache import get_theme_counts
 from app.core.config import Settings
 from app.core.timing import phase
 from app.data.onboarding_seed import (
@@ -288,6 +289,8 @@ class RecommendationService:
 
         with phase("stories"):
             held_back = waiting_sequels(titles, await get_stories(self._session), seen_ids)
+        with phase("themes"):
+            theme_counts = await get_theme_counts(self._session)
 
         # Ranking is CPU work (numpy + Python); keep it off the event loop.
         with phase("rank"):
@@ -304,6 +307,7 @@ class RecommendationService:
                     explain_memory=explain_memory,
                     taste_mix=mix,
                     held_back=held_back,
+                    theme_counts=theme_counts,
                     max_tv=max_tv,
                 )
             )
