@@ -85,6 +85,15 @@ class Slate:
     fresh: bool
 
 
+@dataclass(frozen=True, slots=True)
+class CitedFilm:
+    """A loved film a reason names, as far as a card shows it."""
+
+    id: UUID
+    name: str
+    poster_path: str | None
+
+
 class RecommendationService:
     """Candidate generation + ranking. Taste *weights* live in domain.taste_signals."""
 
@@ -404,12 +413,14 @@ class RecommendationService:
         ``evidence`` is deliberately absent. It was 95% of a 16.5 KiB payload (781 of
         ~824 bytes per item) and nothing renders it — the user-facing value is entirely
         in ``message``. Titles are not stored either; ``hydrate_slate_payload`` reads
-        them back, so a cached slate costs bytes per id rather than per poster.
+        them back, so a cached slate costs bytes per id rather than per poster. The
+        same goes for ``cited``, the loved films the subtitle names (``cited_films``).
         """
         return [
             {
                 "title_id": str(item.title_id),
                 "score": item.score,
+                "cited": item.cited,
                 "reasons": [
                     {"code": r.code, "message": r.message, "line": r.line} for r in item.reasons
                 ],
@@ -447,10 +458,28 @@ class RecommendationService:
                 )
                 for r in item.get("reasons", [])
             ]
+            if reasons:
+                # Absent from slates cached before it existed: they show no loved film.
+                # Parsed here, so a malformed id is a cache miss and not a failed request.
+                reasons[0].cited = [str(UUID(cited)) for cited in item.get("cited") or []]
             result.append(
                 (title, RankedItem(title_id=tid, score=float(item["score"]), reasons=reasons))
             )
         return result
+
+    async def cited_films(self, items: list[tuple[Title, RankedItem]]) -> dict[str, CitedFilm]:
+        """Name and poster of every loved film the slate's subtitles name, by id.
+
+        One query for the whole slate, fresh or cached: these are films the person has
+        already rated, so they are never among the candidates ranking loaded.
+        """
+        ids = {UUID(cited) for _title, item in items for cited in item.cited}
+        if not ids:
+            return {}
+        rows = await self._session.execute(
+            select(Title.id, Title.name, Title.poster_path).where(Title.id.in_(ids))
+        )
+        return {str(row.id): CitedFilm(row.id, row.name, row.poster_path) for row in rows}
 
     # --------------------------------------------------------------- Onboarding
 
