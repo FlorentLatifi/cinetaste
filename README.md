@@ -29,7 +29,7 @@ rating, ranks a catalog against it, keeps the picks varied, and says why.
 
 | | |
 |---|---|
-| **Picks before an account** | The front page is a set of films to tap. Three are enough for a first evening's picks, and they come with you if you sign up. |
+| **Picks before an account** | The front page is a set of films to tap. Three are enough for a first evening's picks, and they come with you if you sign up. A film that isn't among them can be searched for and tapped the same way. |
 | **Low-friction onboarding** | With an account, rate six films you've seen on a four-step scale (Didn't like it · It was ok · Really liked it · Loved it). A poster you leave alone counts as "haven't seen it" and costs nothing. |
 | **A taste profile, not a genre checkbox** | Every rating moves weights over genres, keywords, directors, writers, cast, tone, decade, language and country. |
 | **Explained recommendations** | Every pick says why in at most two short sentences built from real evidence: a shared director, a shared theme, a mood you keep liking. Nothing that is true of most films, nothing said twice, and nothing that gives an ending away. |

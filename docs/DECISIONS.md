@@ -4,6 +4,22 @@ Lightweight ADR-style log. Newest first.
 
 ---
 
+## 2026-12-25 — The front page searches under the films, and two known films are enough to start
+
+**Decision:** below the films to tap there is a search field. It asks 300 ms after
+the last letter, drops the request before it, and shows the answers as the same
+posters, where a tap means "loved it". The films offered stay the main way in; a
+signed-in person has the Search page.
+**Picks while the API sleeps:** the browser's copy now speaks when it knows two of
+the loved films (before: three). A searched film is never in the copy, so with the
+old rule one search meant half a minute of waiting. The live picks, which can name
+the searched film, join the end of the row. With only one known film among
+several, the visitor still waits.
+**Cost:** for the first half minute the ten cards on screen speak only for the two
+known films.
+
+---
+
 ## 2026-12-25 — Search without an account is a POST, and keeps nothing typed
 
 **Decision:** a guest looks for a film with `POST /guest/search`, over our own
@@ -192,8 +208,8 @@ join the end of the row when they arrive; nothing on screen moves.
 
 The merge (`features/guest/mergePicks.ts`) only combines what the server ranked: the
 films take turns, a pick on several lists goes first, and a director gets two cards
-at most, the server's own cap. If the copy knows fewer than three of the loved films,
-the visitor waits for the server as before.
+at most, the server's own cap. If the copy knows only one of several loved films
+(fewer than three until 2026-12-25), the visitor waits for the server as before.
 
 ### Rationale
 Render's free API sleeps after 15 idle minutes and takes about half a minute to

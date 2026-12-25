@@ -98,8 +98,13 @@ describe("picksFrom", () => {
     expect(picksFrom(small, loved("A", "B", "C", "unknown")).length).toBeGreaterThan(0);
   });
 
-  it("stays silent when it knows too few of the loved films", () => {
-    expect(picksFrom(small, loved("A", "B", "unknown"))).toEqual([]);
+  it("speaks from two films it knows while a third is left to the API", () => {
+    const row = picksFrom(small, loved("A", "B", "searched"));
+    expect(ids(row).sort()).toEqual(["a", "b", "c", "d", "shared"]);
+  });
+
+  it("stays silent when it knows only one of several loved films", () => {
+    expect(picksFrom(small, loved("A", "searched", "another"))).toEqual([]);
     expect(picksFrom(small, [])).toEqual([]);
   });
 
