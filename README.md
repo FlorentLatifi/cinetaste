@@ -1,17 +1,20 @@
 # CineTaste
 
-Tap three films you love and get picks for tonight, **each with its reason
-written under it like a subtitle**, in words you can check.
+Tap three films you love and get picks for tonight, **each with its reason**, in
+words you can check.
 
-> Because you loved Parasite.
-> Same director, Bong Joon Ho.
+> Because you loved La La Land.
+> Same director, Damien Chazelle.
+
+When a reason names one of your films, you see it too: that film in black and
+white, a yellow line, and the new one in colour.
 
 Live at **https://cinetaste-rho.vercel.app**. No account needed to try it.
 
 Not a TMDb browser with a search box: a taste profile that updates on every
 rating, ranks a catalog against it, keeps the picks varied, and says why.
 
-![A pick: a still from the film with the reason as its subtitle, and three buttons](docs/screenshots/02-picks.png)
+![A pick: La La Land in black and white, a yellow line, and tonight's film, Whiplash, in colour. Below them the reason, where to watch it and three buttons](docs/screenshots/02-picks.png)
 
 ---
 
@@ -124,13 +127,13 @@ What the evaluation changed or found:
 
 | Front page | Rating films |
 |---|---|
-| ![The front page: films to tap, and the question of the evening](docs/screenshots/01-front-page.png) | ![Rating films you've seen on a four-step scale](docs/screenshots/03-rating.png) |
+| ![The front page: a still, "What are we watching tonight?" across it, and films to tap](docs/screenshots/01-front-page.png) | ![Rating films you've seen on a four-step scale; an answered film turns black and white](docs/screenshots/03-rating.png) |
 
 | A film | Your taste |
 |---|---|
-| ![A film's page, with the reason it was picked](docs/screenshots/04-film.png) | ![What the app has worked out about your taste](docs/screenshots/05-taste.png) |
+| ![A film's page, opened from a pick and still showing why: "In Korean, like Parasite."](docs/screenshots/04-film.png) | ![What the app has worked out about your taste: the longer the line, the more it counts](docs/screenshots/05-taste.png) |
 
-<img src="docs/screenshots/06-phone-dark.png" width="260" alt="A pick on a phone in dark colours: still, reason and buttons without scrolling">
+<img src="docs/screenshots/06-phone.png" width="260" alt="A pick on a phone: both films, the reason, where to watch it and the buttons without scrolling">
 
 Captured from a running stack by `frontend/scripts/capture-screenshots.mjs`
 (it chooses films as a guest, registers and rates through the real API).
@@ -229,8 +232,8 @@ Errors share one shape: `{code, message, request_id}` (validation adds `errors[]
 cd backend && pytest -m "not integration"   # 605 unit tests
 docker compose up -d db                      # integration needs Postgres
 INTEGRATION_REQUIRED=1 pytest -m integration # 121 API + DB tests, run the migrations
-cd frontend && npm test                     # 233 unit tests (vitest)
-cd frontend && npx playwright test           # 117 e2e + axe accessibility tests
+cd frontend && npm test                     # 334 unit tests (vitest)
+cd frontend && npx playwright test           # 148 e2e + axe accessibility tests
 ```
 
 Integration tests build the schema with `alembic upgrade head` (migrations are
