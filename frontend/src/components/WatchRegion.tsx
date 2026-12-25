@@ -6,9 +6,11 @@ type Props = { region: string | null; onChange: (region: string) => void };
 export function WatchRegion({ region, onChange }: Props) {
   return (
     <p className="watch-region">
-      {region ? "Showing where to watch in " : "To see where to watch, "}
-      <RegionSelect region={region} onChange={onChange} label="Country for where to watch" />
-      {region ? ". Data by JustWatch via TMDB." : "."}
+      <span>
+        {region ? "Showing where to watch in " : "To see where to watch, "}
+        <RegionSelect region={region} onChange={onChange} label="Country for where to watch" />
+      </span>{" "}
+      {region && <span>Data by JustWatch via TMDB</span>}
     </p>
   );
 }

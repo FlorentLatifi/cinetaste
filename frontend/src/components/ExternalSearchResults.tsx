@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ApiError } from "../api/client";
 import * as titlesApi from "../api/titles";
 import type { ExternalTitle } from "../api/titles";
-import { Poster } from "./FilmTile";
+import { Poster } from "./Poster";
 
 type Props = {
   accessToken: string;

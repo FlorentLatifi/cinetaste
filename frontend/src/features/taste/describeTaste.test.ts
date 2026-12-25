@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeTaste, tasteAsText } from "./describeTaste";
+import { chartTaste, describeTaste, tasteAsText } from "./describeTaste";
 
 const feature = (key: string, label = key) => ({
   key,
@@ -68,6 +68,50 @@ describe("taste in words", () => {
   it("leaves out signals it has no words for, and empty groups", () => {
     expect(describeTaste([feature("something:new")])).toEqual([]);
     expect(describeTaste([])).toEqual([]);
+  });
+});
+
+describe("taste as a chart", () => {
+  const weighed = (key: string, weight: number) => ({ ...feature(key), weight });
+
+  it("measures likes and dislikes against the one strongest signal", () => {
+    expect(
+      chartTaste(
+        [weighed("genre:thriller", 4), weighed("genre:drama", 1)],
+        [weighed("genre:horror", -2)],
+      ),
+    ).toEqual([
+      {
+        label: "Genres",
+        likes: [
+          { name: "thriller", share: 1 },
+          { name: "drama", share: 0.25 },
+        ],
+        dislikes: [{ name: "horror", share: 0.5 }],
+      },
+    ]);
+  });
+
+  it("puts the longest bar first, whatever order the signals come in", () => {
+    const [band] = chartTaste([weighed("genre:war", 1), weighed("genre:crime", 2)], []);
+    expect(band.likes.map((mark) => mark.name)).toEqual(["crime", "war"]);
+  });
+
+  it("keeps a group that only counts against a film", () => {
+    expect(chartTaste([], [weighed("tone:whimsical", -1)])).toEqual([
+      { label: "Moods", likes: [], dislikes: [{ name: "whimsical", share: 1 }] },
+    ]);
+  });
+
+  it("draws one bar where two signals have the same name", () => {
+    const [band] = chartTaste([weighed("decade:1990", 1), weighed("decade:1990s", 3)], []);
+    expect(band.likes).toEqual([{ name: "1990s", share: 1 }]);
+  });
+
+  it("draws nothing it can't measure", () => {
+    expect(chartTaste([], [])).toEqual([]);
+    expect(chartTaste([weighed("genre:war", 0)], [])[0].likes[0].share).toBe(0);
+    expect(chartTaste([weighed("genre:war", Number.NaN)], [])[0].likes[0].share).toBe(0);
   });
 });
 

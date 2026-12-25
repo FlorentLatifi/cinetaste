@@ -1,10 +1,11 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { OnboardingAction, Title } from "../../api/titles";
+import { Poster } from "../../components/Poster";
 import { RatingIcon } from "../../components/RatingIcon";
 import { WaitingFrame } from "../../components/WaitingFrame";
-import { posterSrc, posterSrcSet, yearOf } from "../../lib/poster";
+import { posterSrc, yearOf } from "../../lib/poster";
 import type { RatingEvent } from "../taste/ratingScale";
-import { RATE_OPTIONS } from "./constants";
+import { BATCH_SIZE, RATE_OPTIONS } from "./constants";
 import { useOnboardingDeck, type ChosenFilm, type DeckMode } from "./useOnboardingDeck";
 
 type Props = {
@@ -30,7 +31,9 @@ export function Deck({ mode, children }: Props) {
   function remove(titleId: string) {
     deck.unrate(titleId);
     requestAnimationFrame(() => {
-      if (document.activeElement !== document.body) return;
+      // Already on another control. Safari gives a clicked button no focus, so
+      // there it is on the page around it rather than on the body.
+      if (document.activeElement?.matches("a, button, input, select")) return;
       const rest = document.querySelectorAll<HTMLElement>(".dock-film");
       (rest[rest.length - 1] ?? document.getElementById("films"))?.focus({ preventScroll: true });
     });
@@ -38,7 +41,7 @@ export function Deck({ mode, children }: Props) {
 
   if (deck.submitting) {
     return (
-      <WaitingFrame title="Working out your taste">
+      <WaitingFrame title="Working out your taste" loved={deck.chosen.slice(-3)}>
         Going through your films.
       </WaitingFrame>
     );
@@ -48,7 +51,7 @@ export function Deck({ mode, children }: Props) {
     <>
       <section
         id="films"
-        className={guest ? "deck deck-guest" : "deck"}
+        className={guest ? "deck deck-guest wrap" : "deck wrap"}
         aria-label="Choose films"
         tabIndex={-1}
       >
@@ -121,12 +124,14 @@ export function Deck({ mode, children }: Props) {
 
 function DeckSkeleton() {
   return (
-    <div role="status">
+    <div className="skeleton" role="status">
       <p className="sr-only">Loading films</p>
       <ul className="deck-grid" aria-hidden="true">
-        {Array.from({ length: 6 }, (_, i) => (
+        {Array.from({ length: BATCH_SIZE }, (_, i) => (
           <li key={i} className="tile">
-            <div className="tile-poster" />
+            <span className="poster" />
+            <span className="skeleton-line" />
+            <span className="skeleton-line" />
           </li>
         ))}
       </ul>
@@ -136,7 +141,10 @@ function DeckSkeleton() {
 
 const LEFT_TO_CHOOSE = ["", "One more", "Two more", "Three more", "Four more", "Five more", "Six more"];
 
-/** The films chosen so far, and the way on once there are enough. */
+/**
+ * The films chosen so far, and the way on once there are enough: the cut
+ * before it is made, with the place of the next film still open.
+ */
 function Dock({
   chosen,
   needed,
@@ -163,8 +171,8 @@ function Dock({
       : LEFT_TO_CHOOSE[left] || (left > 0 ? `${left} more` : "");
 
   return (
-    <div className="dock" role="region" aria-label="Your films">
-      <div className="dock-inner">
+    <div className="dock cinema" role="region" aria-label="Your films">
+      <div className="dock-inner wrap">
         <ul className="dock-films">
           {shown.map((film) => (
             <li key={film.id}>
@@ -191,6 +199,7 @@ function Dock({
             <li key={`empty-${i}`} className="dock-empty" aria-hidden="true" />
           ))}
         </ul>
+        <span className="dock-cut" aria-hidden="true" />
         <p className="dock-status" aria-live="polite" aria-atomic="true">
           <span className="sr-only">
             {chosen.length} of {needed} chosen.{" "}
@@ -223,30 +232,20 @@ function Tile({
   answer: OnboardingAction | undefined;
   onRate: (action: OnboardingAction) => void;
 }) {
-  const [failed, setFailed] = useState(false);
-  const src = posterSrc(title);
-  const srcSet = posterSrcSet(title);
   const chosen = RATE_OPTIONS.find((o) => o.action === answer);
 
   const poster = (
     <>
-      {src && !failed ? (
-        <img
-          src={src}
-          srcSet={srcSet ?? undefined}
-          sizes={srcSet ? (simple ? "(max-width: 640px) 31vw, 168px" : "(max-width: 640px) 46vw, 168px") : undefined}
-          alt=""
-          loading={eager ? "eager" : "lazy"}
-          decoding="async"
-          draggable={false}
-          onError={() => setFailed(true)}
-        />
-      ) : (
-        <span className="tile-fallback" aria-hidden="true" data-name={title.name} />
-      )}
-      {chosen && (
+      <Poster
+        title={title}
+        eager={eager}
+        sizes={simple ? "(max-width: 40rem) 31vw, 200px" : "(max-width: 40rem) 46vw, 200px"}
+      />
+      {/* On the poster of a guest the heart is also the invitation: it shows
+          under the pointer before the tap, and stays after it. */}
+      {(chosen || simple) && (
         <span className="tile-mark" aria-hidden="true">
-          <RatingIcon event={chosen.action as RatingEvent} />
+          <RatingIcon event={(chosen?.action ?? "rate_4") as RatingEvent} />
         </span>
       )}
     </>

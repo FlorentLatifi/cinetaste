@@ -21,12 +21,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       <a className="skip-link" href="#main-content">
         Skip to main content
       </a>
-      <header className="topbar">
-        <div className="topbar-inner">
+      <header className="topbar cinema">
+        <div className="topbar-inner wrap">
           <Brand />
           <nav className="topbar-nav" aria-label="Main">
             {NAV.map((item) => (
               <NavLink key={item.to} to={item.to} end={item.end} className="topbar-link">
+                {item.icon === "search" && <NavIcon name="search" />}
                 {item.label}
               </NavLink>
             ))}
@@ -34,12 +35,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           <span className="sr-only">Signed in as {user?.display_name || user?.email}</span>
         </div>
       </header>
-      <main id="main-content" className="main" tabIndex={-1}>
+      <main id="main-content" tabIndex={-1}>
         {children}
       </main>
       <SiteFooter />
       {/* On a phone the same places sit under the thumb. */}
-      <nav className="tabs" aria-label="Primary">
+      <nav className="tabs cinema" aria-label="Primary">
         {NAV.map((item) => (
           <NavLink key={item.to} to={item.to} end={item.end} className="tab">
             <NavIcon name={item.icon} />

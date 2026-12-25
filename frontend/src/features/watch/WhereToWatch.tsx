@@ -46,11 +46,13 @@ export function WhereToWatch({ accessToken, titleId }: Props) {
 
   return (
     <section className="where" aria-labelledby="where-heading">
-      <h2 id="where-heading">Where to watch</h2>
-      <p className="where-region">
-        {region ? "In " : "To see which services have it, "}
-        <RegionSelect region={region} onChange={choose} label="Country for where to watch" />
-      </p>
+      <div className="where-head">
+        <h2 id="where-heading">Where to watch</h2>
+        <p className="where-region">
+          {region ? "in " : "To see which services have it, "}
+          <RegionSelect region={region} onChange={choose} label="Country for where to watch" />
+        </p>
+      </div>
       {state === "loading" && (
         <p className="note" role="status">
           Checking the services…
@@ -73,7 +75,7 @@ export function WhereToWatch({ accessToken, titleId }: Props) {
       )}
       {data?.available && (
         <>
-          <dl className="where-list">
+          <dl className="rows where-list">
             <Offers label="With a subscription" offers={data.flatrate} />
             <Offers label="Free" offers={data.free} />
             <Offers label="Free with ads" offers={data.ads} />
@@ -81,16 +83,21 @@ export function WhereToWatch({ accessToken, titleId }: Props) {
             <Offers label="To rent" offers={data.rent.filter((o) => !has(data.buy, o))} />
             <Offers label="To buy" offers={data.buy.filter((o) => !has(data.rent, o))} />
           </dl>
-          {data.link && (
-            <p className="note">
+        </>
+      )}
+      {data && (
+        <p className="where-credit">
+          {data.attribution}
+          {data.available && data.link && (
+            <>
+              .{" "}
               <a href={data.link} target="_blank" rel="noreferrer noopener">
                 Links to each service on TMDB
               </a>
-            </p>
+            </>
           )}
-        </>
+        </p>
       )}
-      {data && <p className="where-credit">{data.attribution}</p>}
     </section>
   );
 }
