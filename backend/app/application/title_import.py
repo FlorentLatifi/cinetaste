@@ -90,9 +90,7 @@ class TitleImportService:
         if not parsed:
             return []
         stored = await self._stored([row.tmdb_id for row in parsed])
-        return [
-            replace(row, title_id=stored.get((row.media_type, row.tmdb_id))) for row in parsed
-        ]
+        return [replace(row, title_id=stored.get((row.media_type, row.tmdb_id))) for row in parsed]
 
     async def import_title(self, *, user_id: UUID, media_type: str, tmdb_id: int) -> UUID:
         """The catalog id for this TMDb title, ingesting it first if needed."""

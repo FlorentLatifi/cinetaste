@@ -76,7 +76,9 @@ async def test_a_missing_film_can_be_found_added_and_rated(
 ) -> None:
     headers = await _user(client, api_prefix)
 
-    local = await client.get(f"{api_prefix}/titles/search", params={"q": "Quiet Harbor"}, headers=headers)
+    local = await client.get(
+        f"{api_prefix}/titles/search", params={"q": "Quiet Harbor"}, headers=headers
+    )
     assert local.status_code == 200
     assert local.json() == []
 

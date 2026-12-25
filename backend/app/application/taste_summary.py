@@ -107,9 +107,7 @@ def feature_family_name(key: str) -> str:
     return "other:"
 
 
-def humanize_feature_key(
-    key: str, names: Mapping[str, str] | None = None
-) -> tuple[str, str]:
+def humanize_feature_key(key: str, names: Mapping[str, str] | None = None) -> tuple[str, str]:
     """Return (family_label, value_label) for a sparse feature key.
 
     ``names`` maps a lowercased person to how their name is really written.

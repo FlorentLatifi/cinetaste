@@ -99,12 +99,16 @@ class DiscoveryPlan:
         this_year = date.today().year
         for decade in self.decades:
             if decade % 10 or not 1880 <= decade <= this_year:
-                raise ValueError(f"decade must be a multiple of 10 in 1880..{this_year}, got {decade}")
+                raise ValueError(
+                    f"decade must be a multiple of 10 in 1880..{this_year}, got {decade}"
+                )
 
     @classmethod
     def disabled(cls) -> DiscoveryPlan:
         """Mainstream passes only (the pre-discovery behaviour)."""
-        return cls(rated_pages=0, decade_pages=0, language_pages=0, tv_rated_pages=0, tv_language_pages=0)
+        return cls(
+            rated_pages=0, decade_pages=0, language_pages=0, tv_rated_pages=0, tv_language_pages=0
+        )
 
 
 @dataclass(frozen=True)

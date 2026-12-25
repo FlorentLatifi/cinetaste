@@ -188,7 +188,13 @@ def test_the_taste_page_lists_a_few_of_each_kind() -> None:
     raw = {**genres, "decade:1990": 0.2, RECURRING_KEY: {"likes": {**genres, "decade:1990": 2}}}
     chips = recurring_chips(raw)
     assert chips is not None
-    assert [c.key for c in chips[0]] == ["genre:g0", "genre:g1", "genre:g2", "genre:g3", "decade:1990"]
+    assert [c.key for c in chips[0]] == [
+        "genre:g0",
+        "genre:g1",
+        "genre:g2",
+        "genre:g3",
+        "decade:1990",
+    ]
 
 
 def test_a_profile_from_before_patterns_has_none_to_show() -> None:

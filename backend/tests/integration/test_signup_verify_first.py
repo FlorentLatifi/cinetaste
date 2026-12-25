@@ -43,9 +43,7 @@ async def _count(session: AsyncSession, model) -> int:
 
 
 async def _register(client: AsyncClient, api: str, email: str, password: str = PASSWORD):
-    return await client.post(
-        f"{api}/auth/register", json={"email": email, "password": password}
-    )
+    return await client.post(f"{api}/auth/register", json={"email": email, "password": password})
 
 
 async def test_no_account_exists_until_the_link_is_used(
@@ -105,7 +103,9 @@ async def test_signing_up_again_replaces_the_earlier_link(
     client: AsyncClient, db_session: AsyncSession, api_prefix: str, verification_required: None
 ) -> None:
     first = (await _register(client, api_prefix, "twice@example.com")).json()
-    second = (await _register(client, api_prefix, "twice@example.com", "another-password-22")).json()
+    second = (
+        await _register(client, api_prefix, "twice@example.com", "another-password-22")
+    ).json()
     assert await _count(db_session, PendingRegistration) == 1
 
     old = await client.post(

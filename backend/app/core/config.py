@@ -300,7 +300,9 @@ class Settings(BaseSettings):
             raise ValueError("APP_DEBUG must be false in production")
 
         if self.jwt_secret in _WEAK_SECRETS or "change-me" in self.jwt_secret.lower():
-            raise ValueError("JWT_SECRET is weak or default — set a strong unique secret in production")
+            raise ValueError(
+                "JWT_SECRET is weak or default — set a strong unique secret in production"
+            )
 
         if len(self.jwt_secret) < 32:
             raise ValueError("JWT_SECRET should be at least 32 characters in production")

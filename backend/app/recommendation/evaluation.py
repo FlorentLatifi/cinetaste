@@ -244,7 +244,9 @@ class _UserContext:
         """
         dataset = self.dataset
         if self.vector is not None and dataset.unit_matrix.shape[1] == len(self.vector):
-            ann_limit = max(PROD_ANN_CANDIDATES, k * 4) + min(len(self.seen), PROD_ANN_OVERFETCH_MAX)
+            ann_limit = max(PROD_ANN_CANDIDATES, k * 4) + min(
+                len(self.seen), PROD_ANN_OVERFETCH_MAX
+            )
             user = np.asarray(self.vector, dtype=np.float64)
             user /= max(float(np.linalg.norm(user)), 1e-12)
             cosine = dataset.unit_matrix @ user
@@ -528,7 +530,9 @@ def _slate_checks(
     ctx = _context(user, dataset)
     features, memory = strip_explain_memory(ctx.features)
     loved = [str(a["name"]) for a in (memory.get("anchors") or [])[: max(k // 4, 1)]]
-    named = {n for item in items for r in item.reasons for n in r.evidence.get("liked_titles") or []}
+    named = {
+        n for item in items for r in item.reasons for n in r.evidence.get("liked_titles") or []
+    }
     codes = [r.code for item in items for r in item.reasons]
     slate = [dataset.by_id[item.title_id] for item in items]
 
@@ -539,7 +543,9 @@ def _slate_checks(
         "loved_named": sum(n in named for n in loved) / len(loved) if loved else None,
         "sequel_first": float(bool(waiting_sequels(slate, dataset.stories, ctx.seen))),
         "kids_unasked": kids,
-        "filler_reasons": sum(c in FILLER_REASON_CODES for c in codes) / len(codes) if codes else None,
+        "filler_reasons": sum(c in FILLER_REASON_CODES for c in codes) / len(codes)
+        if codes
+        else None,
         "reasons_per_card": len(codes) / len(items) if items else None,
     }
 
@@ -548,9 +554,7 @@ def _gem_labelled(items: Sequence[Any]) -> list[UUID] | None:
     """Ids carrying the user-facing "hidden gem" reason; None if the strategy gives no reasons."""
     if not items or not isinstance(items[0], RankedItem):
         return None
-    return [
-        item.title_id for item in items if any(r.code == "hidden_gem" for r in item.reasons)
-    ]
+    return [item.title_id for item in items if any(r.code == "hidden_gem" for r in item.reasons)]
 
 
 def _user_row(
@@ -750,14 +754,15 @@ def paired_deltas_against(
     return out
 
 
-def _percentiles(titles: Sequence[EvalTitle], *, key: Callable[[EvalTitle], float]) -> dict[UUID, float]:
+def _percentiles(
+    titles: Sequence[EvalTitle], *, key: Callable[[EvalTitle], float]
+) -> dict[UUID, float]:
     """0.0 for the title with the highest ``key``, 1.0 for the lowest."""
     if not titles:
         return {}
     ordered = sorted(titles, key=key, reverse=True)
     last = max(len(ordered) - 1, 1)
     return {title.id: index / last for index, title in enumerate(ordered)}
-
 
 
 ACCURACY_COLUMNS = ("recall@{k}", "ndcg@{k}", "hit_rate@{k}", "mrr")

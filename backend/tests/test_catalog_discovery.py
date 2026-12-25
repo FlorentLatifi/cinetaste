@@ -92,7 +92,9 @@ def test_plan_rejects_bad_values(kwargs: dict[str, Any]) -> None:
 
 
 def test_zero_pages_switches_a_pass_off() -> None:
-    plan = DiscoveryPlan(rated_pages=0, language_pages=0, decade_pages=0, tv_rated_pages=0, tv_language_pages=0)
+    plan = DiscoveryPlan(
+        rated_pages=0, language_pages=0, decade_pages=0, tv_rated_pages=0, tv_language_pages=0
+    )
     assert len(build_passes(pages=3, include_tv=True, plan=plan)) == 4
 
 
@@ -126,7 +128,12 @@ async def test_collect_dedupes_keeps_first_seen_order_and_reports_per_pass() -> 
         }
     )
     plan = DiscoveryPlan(
-        rated_pages=5, languages=("ko",), language_pages=3, decades=(), tv_rated_pages=0, tv_language_pages=0
+        rated_pages=5,
+        languages=("ko",),
+        language_pages=3,
+        decades=(),
+        tv_rated_pages=0,
+        tv_language_pages=0,
     )
     passes = build_passes(pages=5, include_tv=False, plan=plan)
     out = await collect_targets(tmdb, passes)
@@ -151,7 +158,14 @@ async def test_a_failing_pass_does_not_stop_the_others() -> None:
     assert out.failed_passes == ["movie:rated"]
     assert ("movie", 9) in out.items and ("movie", 1) in out.items
     # It stopped at the failing page rather than retrying all 3.
-    assert sum(1 for _, kw in tmdb.calls if kw.get("sort_by") == "vote_average.desc" and "original_language" not in kw) == 1
+    assert (
+        sum(
+            1
+            for _, kw in tmdb.calls
+            if kw.get("sort_by") == "vote_average.desc" and "original_language" not in kw
+        )
+        == 1
+    )
 
 
 async def test_throttle_spaces_requests() -> None:
@@ -242,7 +256,13 @@ def test_cli_no_discovery_is_mainstream_only() -> None:
 
 
 @pytest.mark.parametrize(
-    "argv", [["--languages", "korean"], ["--decades", "nineties"], ["--decades", "1995"], ["--rated-pages", "900"]]
+    "argv",
+    [
+        ["--languages", "korean"],
+        ["--decades", "nineties"],
+        ["--decades", "1995"],
+        ["--rated-pages", "900"],
+    ],
 )
 def test_cli_rejects_bad_values(argv: list[str]) -> None:
     with pytest.raises(ValueError):

@@ -104,9 +104,7 @@ async def test_complete_maps_legacy_like_dislike() -> None:
     # 4 likes + 2 dislikes = 6 ratings, 4 positive
     actions = ["like"] * 4 + ["dislike"] * 2
     await service.complete(user, _reactions(actions))
-    event_types = [
-        c.kwargs["event_type"] for c in taste.record_interaction.await_args_list
-    ]
+    event_types = [c.kwargs["event_type"] for c in taste.record_interaction.await_args_list]
     assert event_types.count("rate_3") == 4
     assert event_types.count("rate_1") == 2
 

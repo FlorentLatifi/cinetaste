@@ -341,7 +341,11 @@ async def fetch_into_cache(
                 except httpx.HTTPStatusError as exc:
                     if exc.response.status_code == 404:
                         write(
-                            {"tmdb_id": tmdb_id, "status": STATUS_NOT_FOUND, "fetched_at": fetched_at}
+                            {
+                                "tmdb_id": tmdb_id,
+                                "status": STATUS_NOT_FOUND,
+                                "fetched_at": fetched_at,
+                            }
                         )
                         report.not_found += 1
                         consecutive_failures = 0
@@ -371,7 +375,10 @@ async def fetch_into_cache(
                     done = report.fetched + report.not_found
                     if progress_every and done % progress_every == 0:
                         logger.info(
-                            "tmdb_eval_fetch progress=%d/%d failed=%d", done, len(todo), report.failed
+                            "tmdb_eval_fetch progress=%d/%d failed=%d",
+                            done,
+                            len(todo),
+                            report.failed,
                         )
                 if consecutive_failures >= MAX_CONSECUTIVE_FAILURES:
                     report.stopped_reason = "too_many_consecutive_failures"

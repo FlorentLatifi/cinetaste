@@ -241,7 +241,9 @@ class SharedNumberTmdb(FakeTmdb):
         super().__init__()
         self.mainstream = mainstream
 
-    async def discover(self, media_type: str, *, page: int = 1, sort_by: str = "", **f: Any) -> list[dict]:
+    async def discover(
+        self, media_type: str, *, page: int = 1, sort_by: str = "", **f: Any
+    ) -> list[dict]:
         rated_pass = sort_by == "vote_average.desc"
         return [] if page > 1 or rated_pass == self.mainstream else [{"id": RATED_ID}]
 
@@ -320,7 +322,9 @@ class SagaTmdb(FakeTmdb):
         super().__init__()
         self.collections_asked: list[int] = []
 
-    async def discover(self, media_type: str, *, page: int = 1, sort_by: str = "", **f: Any) -> list[dict]:
+    async def discover(
+        self, media_type: str, *, page: int = 1, sort_by: str = "", **f: Any
+    ) -> list[dict]:
         return [{"id": SAGA_TWO}, {"id": RATED_ID}] if media_type == "movie" and page == 1 else []
 
     async def get_movie(self, tmdb_id: int) -> dict[str, Any]:
@@ -616,7 +620,7 @@ async def test_an_anthology_role_too_long_for_its_column_is_cut_not_the_film(
     """
     from app.application.catalog_ingest import CHARACTER_MAX_LENGTH
 
-    role = " / ".join(f"Role {i} (segment \"Part {i}\")" for i in range(30))
+    role = " / ".join(f'Role {i} (segment "Part {i}")' for i in range(30))
     assert len(role) > CHARACTER_MAX_LENGTH
 
     class Anthology(RichTmdb):

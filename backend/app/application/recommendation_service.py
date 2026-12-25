@@ -154,7 +154,9 @@ class RecommendationService:
                         ).all()
                     )
             except Exception:
-                logger.warning("ann_candidate_query_failed; falling back to popularity", exc_info=True)
+                logger.warning(
+                    "ann_candidate_query_failed; falling back to popularity", exc_info=True
+                )
 
             if self._popular_pool is not None:
                 pop_rows = await self._popular_pool.get(pop_limit)
@@ -208,7 +210,9 @@ class RecommendationService:
             )
         }
 
-        user_vector = list(profile.vector) if profile is not None and profile.vector is not None else None
+        user_vector = (
+            list(profile.vector) if profile is not None and profile.vector is not None else None
+        )
         raw_features = dict(profile.features) if profile and profile.features else {}
         titles, ranked = await self._rank_for_profile(
             user_vector=user_vector,
@@ -326,7 +330,11 @@ class RecommendationService:
             # Every card the guest answered, "haven't seen" included: they have
             # just been shown it and passed.
             exclude_ids={title_id for title_id, _event in reactions},
-            seen_ids={t for t, event in dict(reactions).items() if STATE_FROM_EVENT.get(event) in SEEN_STATES},
+            seen_ids={
+                t
+                for t, event in dict(reactions).items()
+                if STATE_FROM_EVENT.get(event) in SEEN_STATES
+            },
             slate_size=limit,
             who="guest",
             # The guest page promises films; series only if films run out.
@@ -439,7 +447,9 @@ class RecommendationService:
                 )
                 for r in item.get("reasons", [])
             ]
-            result.append((title, RankedItem(title_id=tid, score=float(item["score"]), reasons=reasons)))
+            result.append(
+                (title, RankedItem(title_id=tid, score=float(item["score"]), reasons=reasons))
+            )
         return result
 
     # --------------------------------------------------------------- Onboarding
@@ -472,9 +482,9 @@ class RecommendationService:
                 .options(selectinload(Title.genres))
             )
         ).all()
-        picked = [
-            t for t in order_titles_by_seed(list(seeded_rows), seed_ids) if t.id not in skip
-        ][:limit]
+        picked = [t for t in order_titles_by_seed(list(seeded_rows), seed_ids) if t.id not in skip][
+            :limit
+        ]
         if len(picked) >= limit:
             return picked
 
@@ -578,7 +588,9 @@ class RecommendationService:
             out.setdefault(title_id, []).append(event_type)
         return out
 
-    async def user_title_status(self, user_id: UUID, title_id: UUID) -> tuple[str | None, str | None]:
+    async def user_title_status(
+        self, user_id: UUID, title_id: UUID
+    ) -> tuple[str | None, str | None]:
         """(state, rating) for one title, for the detail page.
 
         Both come from the title's event log via ``resolve_title_state`` — the
@@ -604,8 +616,7 @@ class RecommendationService:
         """
         events = await self._event_types_by_title(user_id, title_ids)
         return {
-            title_id: resolve_title_state(events.get(title_id, [])).rating
-            for title_id in title_ids
+            title_id: resolve_title_state(events.get(title_id, [])).rating for title_id in title_ids
         }
 
     async def existing_title_ids(self, title_ids: list[UUID]) -> set[UUID]:
@@ -616,7 +627,9 @@ class RecommendationService:
 
     async def title_exists(self, title_id: UUID) -> bool:
         return (
-            await self._session.scalar(select(func.count()).select_from(Title).where(Title.id == title_id))
+            await self._session.scalar(
+                select(func.count()).select_from(Title).where(Title.id == title_id)
+            )
         ) == 1
 
     async def get_title(self, title_id: UUID) -> Title | None:
@@ -650,7 +663,9 @@ class RecommendationService:
                 return list(
                     (
                         await self._session.scalars(
-                            neighbours.order_by(Title.embedding.cosine_distance(list(source.embedding)))
+                            neighbours.order_by(
+                                Title.embedding.cosine_distance(list(source.embedding))
+                            )
                         )
                     ).all()
                 )

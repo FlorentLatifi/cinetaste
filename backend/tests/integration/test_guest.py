@@ -140,11 +140,7 @@ async def test_guest_gates_count_only_real_ratings(
 
     all_negative = await client.post(
         url,
-        json={
-            "reactions": [
-                {"title_id": str(t.id), "action": "rate_1"} for t in titles[:4]
-            ]
-        },
+        json={"reactions": [{"title_id": str(t.id), "action": "rate_1"} for t in titles[:4]]},
     )
     assert all_negative.status_code == 400
     assert all_negative.json()["code"] == "guest_insufficient_positive"
@@ -327,7 +323,9 @@ async def test_guest_ranking_is_capped_and_refuses_with_retry_after(
             assert int(refused.headers["Retry-After"]) >= 1
 
             # Not a cost for anyone else: cards and the rest of the API still answer.
-            assert (await client.get(f"{api_prefix}/guest/cards", params={"limit": 8})).status_code == 200
+            assert (
+                await client.get(f"{api_prefix}/guest/cards", params={"limit": 8})
+            ).status_code == 200
 
             release.set()
             assert (await running).status_code == 200
@@ -354,7 +352,12 @@ async def test_slate_is_the_same_with_and_without_the_shared_popular_pool(
 
     def shape(ranked):  # noqa: ANN001, ANN202
         return [
-            (t.id, item.score, [(r.code, r.message) for r in item.reasons], sorted(g.name for g in t.genres))
+            (
+                t.id,
+                item.score,
+                [(r.code, r.message) for r in item.reasons],
+                sorted(g.name for g in t.genres),
+            )
             for t, item in ranked
         ]
 
@@ -397,7 +400,9 @@ def _timing_lines(caplog) -> list[dict[str, str]]:  # noqa: ANN001
     for record in caplog.records:
         message = record.getMessage()
         if message.startswith(("guest_slate_timing", "guest_cards_timing")):
-            lines.append({"event": message.split()[0], **dict(p.split("=", 1) for p in message.split()[1:])})
+            lines.append(
+                {"event": message.split()[0], **dict(p.split("=", 1) for p in message.split()[1:])}
+            )
     return lines
 
 
@@ -420,8 +425,18 @@ async def test_slate_requests_log_where_the_time_went(
 
     ranked = slate[0]
     assert ranked["request_id"] == "req-miss"
-    for key in ("total_ms", "cache_ms", "gate_wait_ms", "validate_ms", "profile_ms",
-                "candidates_ms", "rank_ms", "serialize_ms", "db_ms", "db_max_ms"):
+    for key in (
+        "total_ms",
+        "cache_ms",
+        "gate_wait_ms",
+        "validate_ms",
+        "profile_ms",
+        "candidates_ms",
+        "rank_ms",
+        "serialize_ms",
+        "db_ms",
+        "db_max_ms",
+    ):
         assert key in ranked, f"missing {key}"
     assert int(ranked["db_statements"]) >= 5, "statements are counted through the real engine"
     assert float(ranked["db_ms"]) > 0
@@ -442,11 +457,16 @@ async def test_a_second_miss_reports_the_popular_pool_served_from_memory(
     titles = await seed_catalog(db_session)
     url = f"{api_prefix}/guest/recommendations"
     first = {"reactions": _reactions(titles), "limit": 8}
-    other = {"reactions": [{**_reactions(titles)[0], "action": "rate_3"}, *_reactions(titles)[1:]], "limit": 8}
+    other = {
+        "reactions": [{**_reactions(titles)[0], "action": "rate_3"}, *_reactions(titles)[1:]],
+        "limit": 8,
+    }
     with caplog.at_level(logging.INFO, logger="cinetaste.guest.timing"):
         await client.post(url, json=first)
         await client.post(url, json=other)
-    pools = [line["pool"] for line in _timing_lines(caplog) if line["event"] == "guest_slate_timing"]
+    pools = [
+        line["pool"] for line in _timing_lines(caplog) if line["event"] == "guest_slate_timing"
+    ]
     assert pools == ["loaded", "memory"]
 
 
@@ -484,7 +504,9 @@ async def test_a_refused_request_still_logs_its_wait(
             patch.object(RecommendationService, "guest_slate", slow),
             caplog.at_level(logging.INFO, logger="cinetaste.guest.timing"),
         ):
-            running = asyncio.create_task(client.post(url, json={"reactions": _reactions(titles), "limit": 8}))
+            running = asyncio.create_task(
+                client.post(url, json={"reactions": _reactions(titles), "limit": 8})
+            )
             await asyncio.wait_for(entered.wait(), timeout=5)
             second = asyncio.create_task(client.post(url, json=second_body))
             done, _ = await asyncio.wait({second}, timeout=10)
@@ -592,7 +614,9 @@ async def test_a_failing_deck_build_fails_only_the_leader(
         )
     statuses = sorted(r.status_code for r in responses)
     assert statuses == [200] * 5 + [503], "followers do not inherit the leader's error"
-    assert len(calls) == 6, "each follower then built the deck itself, as it did before single-flight"
+    assert len(calls) == 6, (
+        "each follower then built the deck itself, as it did before single-flight"
+    )
 
 
 # ------------------------------------------------------------ slate single-flight
@@ -647,7 +671,11 @@ async def test_identical_cold_requests_are_ranked_once_and_none_are_shed(
     assert sorted(line["outcome"] for line in slate) == ["miss"] + ["shared"] * 11
     follower = next(line for line in slate if line["outcome"] == "shared")
     assert float(follower["flight_wait_ms"]) > 0
-    assert "rank_ms" not in follower and "gate_wait_ms" not in follower and follower["db_statements"] == "0"
+    assert (
+        "rank_ms" not in follower
+        and "gate_wait_ms" not in follower
+        and follower["db_statements"] == "0"
+    )
 
 
 async def test_different_answers_are_still_capped_not_coalesced(

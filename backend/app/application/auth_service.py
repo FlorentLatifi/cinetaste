@@ -403,18 +403,24 @@ class AuthService:
             .with_for_update()
         )
         if stored is None or stored.used_at is not None:
-            raise AppError("Invalid or expired reset link", status_code=400, code="invalid_reset_token")
+            raise AppError(
+                "Invalid or expired reset link", status_code=400, code="invalid_reset_token"
+            )
 
         now = datetime.now(UTC)
         expires = stored.expires_at
         if expires.tzinfo is None:
             expires = expires.replace(tzinfo=UTC)
         if expires < now:
-            raise AppError("Invalid or expired reset link", status_code=400, code="invalid_reset_token")
+            raise AppError(
+                "Invalid or expired reset link", status_code=400, code="invalid_reset_token"
+            )
 
         user = await self._session.get(User, stored.user_id)
         if user is None:
-            raise AppError("Invalid or expired reset link", status_code=400, code="invalid_reset_token")
+            raise AppError(
+                "Invalid or expired reset link", status_code=400, code="invalid_reset_token"
+            )
 
         user.password_hash = await hash_password_async(new_password)
         # The link was opened from this inbox, which is exactly what email
@@ -435,7 +441,6 @@ class AuthService:
             .values(revoked_at=now)
         )
         await self._session.flush()
-
 
     # ------------------------------------------------------- email verification
 

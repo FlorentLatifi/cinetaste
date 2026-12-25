@@ -137,12 +137,8 @@ async def export_taste(
         has_vector=snapshot["has_vector"],
         feature_count=snapshot["feature_count"],
         anchor_count=snapshot["anchor_count"],
-        likes=[
-            TasteFeatureOut(**row) for row in snapshot["likes"]
-        ],
-        dislikes=[
-            TasteFeatureOut(**row) for row in snapshot["dislikes"]
-        ],
+        likes=[TasteFeatureOut(**row) for row in snapshot["likes"]],
+        dislikes=[TasteFeatureOut(**row) for row in snapshot["dislikes"]],
         anchors=[TasteAnchorOut(**row) for row in snapshot["anchors"]],
     )
 
@@ -213,8 +209,7 @@ async def my_history(
     state: str | None = Query(
         default=None,
         description=(
-            "Optional filter: like | dislike | watchlist | not_interested | "
-            "rated | watched"
+            "Optional filter: like | dislike | watchlist | not_interested | rated | watched"
         ),
     ),
     cursor: str | None = Query(
@@ -233,9 +228,7 @@ async def my_history(
         )
 
     service = RecommendationService(session, settings)
-    rows, next_cursor = await service.history(
-        user.id, limit=limit, state=state, cursor=cursor
-    )
+    rows, next_cursor = await service.history(user.id, limit=limit, state=state, cursor=cursor)
     ratings = await service.effective_ratings(user.id, [title.id for title, _ in rows])
     items = [
         HistoryItemOut(
@@ -265,7 +258,7 @@ async def delete_me(
     """Permanently delete the authenticated account and cascaded taste data."""
     if body.confirm.strip().upper() != "DELETE":
         raise AppError(
-            'Type DELETE to confirm account deletion',
+            "Type DELETE to confirm account deletion",
             status_code=400,
             code="delete_not_confirmed",
         )

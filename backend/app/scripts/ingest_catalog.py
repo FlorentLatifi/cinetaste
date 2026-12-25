@@ -149,7 +149,9 @@ def plan_from_args(args: argparse.Namespace) -> DiscoveryPlan:
     )
 
 
-async def plan_only(tmdb: TmdbClient, args: argparse.Namespace, plan: DiscoveryPlan) -> dict[str, Any]:
+async def plan_only(
+    tmdb: TmdbClient, args: argparse.Namespace, plan: DiscoveryPlan
+) -> dict[str, Any]:
     """Discover pages only. Detail requests would add one per unique title."""
     passes = build_passes(pages=args.pages, include_tv=not args.movies_only, plan=plan)
     collected = await collect_targets(tmdb, passes, throttle=Throttle(args.max_rps))

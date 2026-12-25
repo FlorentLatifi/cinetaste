@@ -92,7 +92,9 @@ async def seed(count: int) -> None:
         if existing:
             marked = int(
                 await session.scalar(
-                    select(func.count()).select_from(Title).where(Title.extra["seed"].astext == SEED_MARK)
+                    select(func.count())
+                    .select_from(Title)
+                    .where(Title.extra["seed"].astext == SEED_MARK)
                 )
                 or 0
             )
@@ -191,7 +193,9 @@ async def pick_reactions(rng: random.Random) -> list[tuple]:
 
     async with async_session_factory() as session:
         ids = list(
-            (await session.scalars(select(Title.id).order_by(Title.popularity.desc()).limit(400))).all()
+            (
+                await session.scalars(select(Title.id).order_by(Title.popularity.desc()).limit(400))
+            ).all()
         )
     picks = rng.sample(ids, 8)
     actions = ["rate_4", "rate_4", "rate_3", "rate_1", "rate_4", "rate_2", "haven't_seen", "rate_3"]
@@ -270,7 +274,9 @@ async def profile(runs: int, limit: int, label: str, use_pool: bool) -> dict:
         phases.start_run()
         t0 = time.perf_counter()
         async with async_session_factory() as session:
-            service = RecommendationService(session, settings, **({'popular_pool': pool} if pool else {}))
+            service = RecommendationService(
+                session, settings, **({"popular_pool": pool} if pool else {})
+            )
             known = await service.existing_title_ids([t for t, _e in normalized])
             kept = [(t, e) for t, e in normalized if t in known]
             ranked = await service.guest_slate(kept, limit=limit)
@@ -291,7 +297,13 @@ async def profile(runs: int, limit: int, label: str, use_pool: bool) -> dict:
     for _ in range(runs):
         size = await one_run()
 
-    report: dict = {"label": label, "runs": runs, "limit": limit, "response_bytes": size, "phases_ms": {}}
+    report: dict = {
+        "label": label,
+        "runs": runs,
+        "limit": limit,
+        "response_bytes": size,
+        "phases_ms": {},
+    }
     names = sorted({k for r in phases.runs for k in r})
     for name in names:
         vals = [r.get(name, 0.0) for r in phases.runs]
@@ -325,7 +337,9 @@ async def profile_http(runs: int, limit: int, label: str) -> dict:
     bodies = []
     for _ in range(runs):
         reactions = await pick_reactions(rng)
-        bodies.append({"reactions": [{"title_id": t, "action": a} for t, a in reactions], "limit": limit})
+        bodies.append(
+            {"reactions": [{"title_id": t, "action": a} for t, a in reactions], "limit": limit}
+        )
     url = "/api/v1/guest/recommendations"
 
     async def timed(client, body) -> tuple[float, dict]:  # noqa: ANN001
@@ -343,14 +357,22 @@ async def profile_http(runs: int, limit: int, label: str) -> dict:
         await reset_cache_for_tests()
         misses = [(await timed(client, b))[0] for b in bodies]  # every body is new: all misses
         same = bodies[0]
-        first_ms, first_json = await timed(client, same)  # may already be cached from the pass above
+        first_ms, first_json = await timed(
+            client, same
+        )  # may already be cached from the pass above
         repeats, identical = [], True
         for _ in range(runs):
             ms, body_json = await timed(client, same)
             repeats.append(ms)
             identical &= body_json == first_json
-    out["unique_answers_ms"] = {"p50": round(statistics.median(misses), 1), "p95": round(_pct(misses, 0.95), 1)}
-    out["repeated_answers_ms"] = {"p50": round(statistics.median(repeats), 1), "p95": round(_pct(repeats, 0.95), 1)}
+    out["unique_answers_ms"] = {
+        "p50": round(statistics.median(misses), 1),
+        "p95": round(_pct(misses, 0.95), 1),
+    }
+    out["repeated_answers_ms"] = {
+        "p50": round(statistics.median(repeats), 1),
+        "p95": round(_pct(repeats, 0.95), 1),
+    }
     out["repeat_bodies_identical"] = identical
     await engine.dispose()
     return out
@@ -358,23 +380,35 @@ async def profile_http(runs: int, limit: int, label: str) -> dict:
 
 def _print(report: dict) -> None:
     print(f"\n== {report['label']} (LOCAL, {report['runs']} runs, limit={report['limit']}) ==")
-    print(f"response body: {report['response_bytes']} bytes, SQL statements/run: {report['statements_per_run']}")
+    print(
+        f"response body: {report['response_bytes']} bytes, SQL statements/run: {report['statements_per_run']}"
+    )
     print(f"{'phase':32} {'p50 ms':>8} {'p95 ms':>8}")
     for name, v in report["phases_ms"].items():
         print(f"{name:32} {v['p50']:8.1f} {v['p95']:8.1f}")
     print("\nstatements (by total time):")
     for s in report["statements"][:8]:
-        print(f"  {s['calls_per_run']:>5}x {s['p50_ms']:>7.1f} ms {s['rows_per_run']:>7.0f} rows  {s['sql']}")
+        print(
+            f"  {s['calls_per_run']:>5}x {s['p50_ms']:>7.1f} ms {s['rows_per_run']:>7.0f} rows  {s['sql']}"
+        )
 
 
 async def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawTextHelpFormatter
+    )
     parser.add_argument("--seed", type=int, default=0, help="seed N synthetic titles, then exit")
     parser.add_argument("--runs", type=int, default=30)
     parser.add_argument("--limit", type=int, default=12)
     parser.add_argument("--label", default="run")
-    parser.add_argument("--pool", action="store_true", help="share the popular-candidate pool (after the fix)")
-    parser.add_argument("--http", action="store_true", help="measure the route in-process: unique vs repeated answers")
+    parser.add_argument(
+        "--pool", action="store_true", help="share the popular-candidate pool (after the fix)"
+    )
+    parser.add_argument(
+        "--http",
+        action="store_true",
+        help="measure the route in-process: unique vs repeated answers",
+    )
     parser.add_argument("--json", help="also write the report to this path")
     args = parser.parse_args()
 

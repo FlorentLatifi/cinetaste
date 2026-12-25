@@ -58,9 +58,14 @@ def test_a_repeated_mood_is_said_another_way() -> None:
         "In the same tense mood as Get Out and Parasite.",
     ]
     assert lines[3] == lines[0]
-    assert "how tense Get Out was" in subtitles.shared_with("loved", ["Get Out"], tones=["tense"], use=1)
+    assert "how tense Get Out was" in subtitles.shared_with(
+        "loved", ["Get Out"], tones=["tense"], use=1
+    )
     # "How a war story X was" is not English: a kind of film is only ever named plainly.
-    assert subtitles.shared_with("loved", ["Dunkirk"], tones=["war"], use=1) == "A war story, like Dunkirk."
+    assert (
+        subtitles.shared_with("loved", ["Dunkirk"], tones=["war"], use=1)
+        == "A war story, like Dunkirk."
+    )
 
 
 def test_a_long_title_costs_the_second_sentence_never_a_film() -> None:
@@ -149,7 +154,9 @@ def test_a_theme_never_repeats_the_mood_beside_it() -> None:
 
 def test_the_message_does_not_repeat_the_mood_either() -> None:
     features = {"tone:tense": 1.0, "kw:psychological thriller": 1.0}
-    lead = _lead([_anchor("Get Out", tones=["tense"], keywords=["psychological thriller"])], features)
+    lead = _lead(
+        [_anchor("Get Out", tones=["tense"], keywords=["psychological thriller"])], features
+    )
     assert "psychological thriller" not in lead.message
 
 
@@ -161,7 +168,9 @@ def test_one_film_with_something_particular_beats_two_with_a_mood() -> None:
         "Tense, like Whiplash.\nSame themes: ambition and obsession."
     )
     # With nothing particular to lose, both are named.
-    assert _lead([whiplash, get_out], {"tone:tense": 1.0}).line == "Tense, like Whiplash and Get Out."
+    assert (
+        _lead([whiplash, get_out], {"tone:tense": 1.0}).line == "Tense, like Whiplash and Get Out."
+    )
 
 
 def test_a_reason_never_gives_the_ending_away() -> None:
@@ -208,8 +217,10 @@ def test_a_language_names_the_film_that_speaks_it() -> None:
 
 
 def test_a_co_production_is_not_a_national_cinema() -> None:
-    """"2001" was offered as British cinema to someone who loved "Inception"."""
-    nolan = _anchor("Inception", languages=["en"], countries=["gb", "us"], genres=["science fiction"])
+    """ "2001" was offered as British cinema to someone who loved "Inception"."""
+    nolan = _anchor(
+        "Inception", languages=["en"], countries=["gb", "us"], genres=["science fiction"]
+    )
     title = {"lang:en": 1.0, "country:gb": 1.0, "country:us": 1.0, "genre:science fiction": 1.0}
     assert "British" not in _only(nolan, title).line
 
@@ -226,7 +237,12 @@ def test_a_co_production_is_not_a_national_cinema() -> None:
 
 _TONES = [None, "tense", "satirical", "coming_of_age", "war", "action_heavy", "meditative"]
 _THEMES = [None, "revenge", "time travel", "south korea", "dark comedy"]
-_PEOPLE = [None, "person:director:greta gerwig", "person:cast:song kang-ho", "person:writer:diablo cody"]
+_PEOPLE = [
+    None,
+    "person:director:greta gerwig",
+    "person:cast:song kang-ho",
+    "person:writer:diablo cody",
+]
 _COUNTRY = [None, "country:FR", "lang:ko"]
 
 
@@ -274,7 +290,9 @@ def test_a_slate_of_one_mood_does_not_repeat_itself() -> None:
     from tests.conftest import FakeTitle
 
     pool = [
-        FakeTitle(name=f"Thriller {n}", genres=["Thriller" if n % 2 else "Mystery"], keywords=["suspense"])
+        FakeTitle(
+            name=f"Thriller {n}", genres=["Thriller" if n % 2 else "Mystery"], keywords=["suspense"]
+        )
         for n in range(12)
     ]
     ranked = rank_titles(

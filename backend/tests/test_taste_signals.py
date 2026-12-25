@@ -311,8 +311,6 @@ def test_state_agrees_with_effective_signal() -> None:
         ["watchlist", "watched"],
     ]
     for seq in sequences:
-        events = [
-            (t, e, SIGNAL_WEIGHTS[e], t0 + timedelta(minutes=i)) for i, e in enumerate(seq)
-        ]
+        events = [(t, e, SIGNAL_WEIGHTS[e], t0 + timedelta(minutes=i)) for i, e in enumerate(seq)]
         effective = effective_title_signals(events)[t].event_type
         assert resolve_title_state(seq).state == STATE_FROM_EVENT[effective], seq
