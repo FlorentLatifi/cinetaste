@@ -246,6 +246,10 @@ openssl rand -hex 32
    `VITE_`, which would publish it in the JavaScript bundle. A changed value
    takes effect with the next deployment.
 
+   Without it for Preview, every preview gets `403 direct_access_refused` from
+   the API (seen and fixed 2026-12-25). With it, a preview uses the production
+   API and database: an account or rating made there is real.
+
    `VITE_SITE_URL` (absolute site URL for link previews) is committed in
    `frontend/.env.production`; change it there if the domain changes.
 
