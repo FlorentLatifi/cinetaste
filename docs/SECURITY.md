@@ -122,7 +122,9 @@ caller is refused before any limit is counted (next section).
 **Per account** ([`core/throttle.py`](../backend/app/core/throttle.py)) —
 counts failed logins and reset requests against the email in the request.
 Neither header forgery nor a botnet changes that key. Only failures count, so
-an active user is never locked out. Identifiers are hashed before they become
+signing in correctly never uses up the budget. The limit is checked before the
+password, though, so someone who knows an address can lock its owner out of
+signing in by failing 10 times in 15 minutes. Identifiers are hashed before they become
 keys, so no address reaches Redis or a log line.
 
 Both fail **closed** on credential routes: if the counter store is unreachable
