@@ -30,7 +30,7 @@ const SHOWN_FILMS = 12;
 /** Everything about one person's account, on one page in the order they'd want it. */
 export function AccountPage() {
   const { user, logout } = useAuth();
-  const films = useLovedFilms().slice(0, SHOWN_FILMS);
+  const { films, loading } = useLovedFilms();
   return (
     <div className="you wrap">
       <PageTitle>You</PageTitle>
@@ -50,7 +50,7 @@ export function AccountPage() {
           </button>
         </div>
       </header>
-      <FilmStrip films={films} />
+      <FilmStrip films={films.slice(0, SHOWN_FILMS)} loading={loading} />
       <TasteSection />
       <DisplaySection />
       <SignInSection />

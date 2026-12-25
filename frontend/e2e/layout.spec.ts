@@ -432,3 +432,63 @@ test("a pick opens its film with the still and the reason already there", async 
   await expect(page.locator(".frame-line")).toHaveText("Fits the drama side of your taste.");
   await expect(page).toHaveTitle("Mock Classic (2010) | CineTaste");
 });
+
+/** Holds the answers to these requests back until the test lets them go. */
+async function hold(page: Page, url: string): Promise<() => void> {
+  let release = () => {};
+  const released = new Promise<void>((resolve) => (release = resolve));
+  await page.route(url, async (route) => {
+    await released;
+    await route.fallback();
+  });
+  return release;
+}
+
+test.describe("while something is still loading", () => {
+  for (const [device, viewport] of [
+    ["a phone", PHONE],
+    ["a laptop", { width: 1280, height: 720 }],
+  ] as const) {
+    test(`the films to rate take the places kept for them, on ${device}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await installApiMock(page, { onboardingComplete: false });
+      const release = await hold(page, "**/api/v1/onboarding/cards**");
+      await page.goto("/onboarding");
+      const poster = page.locator(".deck-grid .poster").first();
+      await expect(page.getByText("Loading films")).toBeAttached();
+      const before = await poster.boundingBox();
+      expect(before!.height).toBeGreaterThan(before!.width);
+
+      release();
+      await expect(page.getByRole("list", { name: "Films to rate" })).toBeVisible();
+      expect(await poster.boundingBox()).toEqual(before);
+    });
+
+    test(`the loved films on You arrive without moving the page, on ${device}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await installApiMock(page, { onboardingComplete: true });
+      const films = Array.from({ length: 7 }, (_, i) => ({
+        title: { ...mockTitle, name: i === 0 ? "E.T." : `Mock Film ${i}` },
+        state: "like",
+        label: "Liked",
+        rating: "rate_4",
+        updated_at: "2026-01-15T12:00:00.000Z",
+      }));
+      await page.route("**/api/v1/me/history**", (route) =>
+        route.fulfill({ json: { items: films, next_cursor: null, has_more: false } }),
+      );
+      const release = await hold(page, "**/api/v1/me/history**");
+      await page.goto("/account");
+      const taste = page.getByRole("region", { name: "Your taste" });
+      await expect(taste.getByText("Ava Voss")).toBeVisible();
+      const before = await taste.boundingBox();
+
+      release();
+      const latest = page.locator('.strip [data-name="E.T."]');
+      await expect(latest).toBeVisible();
+      expect(Math.abs((await taste.boundingBox())!.y - before!.y)).toBeLessThanOrEqual(1);
+      // The row runs backwards, the names in it don't: "E.T.", not ".E.T".
+      await expect(latest).toHaveCSS("direction", "ltr");
+    });
+  }
+});

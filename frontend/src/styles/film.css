@@ -133,6 +133,11 @@
   filter: grayscale(1) contrast(1.06);
 }
 
+/* Only the row runs backwards. A name in place of a picture reads as ever. */
+.strip-films > .poster {
+  direction: ltr;
+}
+
 @media (min-width: 48rem) {
   .strip {
     --film: 8.5rem;

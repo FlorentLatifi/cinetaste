@@ -11,10 +11,10 @@ import { Link } from "react-router-dom";
 import type { Availability } from "../api/availability";
 import type { RecommendationItem } from "../api/titles";
 import { citedFilms, type LovedFilm } from "../lib/citation";
-import { describeTitle } from "../lib/describe";
 import { stillSrc } from "../lib/still";
 import { yearOf } from "../lib/poster";
 import { Cut } from "./Cut";
+import { Facts } from "./Facts";
 import { Headline } from "./Headline";
 import { Reason } from "./Reason";
 import { Stage } from "./Stage";
@@ -358,17 +358,10 @@ function PickCard({
       </h2>
       {line && <Reason>{line}</Reason>}
       <div className="stage-info">
-        <p className="stage-facts">
-          {describeTitle(title)}
-          {title.vote_average > 0 && (
-            <>
-              . <span className="nowrap">Rated {title.vote_average.toFixed(1)}</span>
-              <span className="sr-only"> out of 10 by TMDB users</span>
-              {aside && `, ${aside}`}
-            </>
-          )}
-          .
-        </p>
+        <Facts title={title}>
+          <span className="sr-only"> out of 10 by TMDB users</span>
+          {aside && `, ${aside}`}
+        </Facts>
         <WatchLine region={region} availability={availability} />
         {actions}
       </div>
