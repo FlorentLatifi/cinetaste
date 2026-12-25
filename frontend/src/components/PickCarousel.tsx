@@ -10,16 +10,23 @@ import {
 import { Link } from "react-router-dom";
 import type { Availability } from "../api/availability";
 import type { RecommendationItem } from "../api/titles";
+import { citedFilms, type LovedFilm } from "../lib/citation";
 import { describeTitle } from "../lib/describe";
 import { stillSrc } from "../lib/still";
 import { yearOf } from "../lib/poster";
-import { FilmFrame } from "./FilmFrame";
+import { Cut } from "./Cut";
+import { Headline } from "./Headline";
+import { Reason } from "./Reason";
+import { Stage } from "./Stage";
+import { Story } from "./Story";
 import { WatchLine } from "./WatchLine";
 
 type Props = {
   items: RecommendationItem[];
   /** Accessible name for the whole carousel. */
   label: string;
+  /** The films this person loved, for the pictures beside each reason. */
+  loved?: readonly LovedFilm[];
   /** Per-card controls. Receives the card's index for focus bookkeeping. */
   renderActions: (item: RecommendationItem, index: number) => ReactNode;
   /** Open the detail page from the still (signed-in only). */
@@ -42,7 +49,7 @@ export function pickLine(item: RecommendationItem): string {
  * Tonight's picks, one film at a time.
  *
  * Native scroll-snap does the swiping, so touch, trackpad and mouse all work
- * without a gesture library. On a phone the next still shows at the edge; on
+ * without a gesture library. On a phone the next film shows at the edge; on
  * a wide screen the row of small stills underneath shows the whole evening.
  *
  * Swiping only browses. Deciding is always an explicit button, because a
@@ -51,6 +58,7 @@ export function pickLine(item: RecommendationItem): string {
 export function PickCarousel({
   items,
   label,
+  loved = [],
   renderActions,
   linkToDetail = false,
   leavingIds,
@@ -198,7 +206,7 @@ export function PickCarousel({
 
   return (
     <section
-      className="picks"
+      className="picks bleed"
       aria-roledescription="carousel"
       aria-label={label}
       onKeyDown={onKeyDown}
@@ -210,6 +218,8 @@ export function PickCarousel({
             item={item}
             index={index}
             total={items.length}
+            near={Math.abs(index - active) <= 1}
+            loved={loved}
             linkToDetail={linkToDetail}
             leaving={leavingIds?.has(item.title.id) ?? false}
             region={region}
@@ -241,33 +251,34 @@ export function PickCarousel({
         >
           <Chevron />
         </button>
-        {/* A shortcut for the mouse. The arrows and arrow keys do the same, so
-            it stays out of the tab order instead of adding twenty stops. */}
-        <div className="picks-strip" ref={stripRef} aria-hidden="true">
-          {items.map((item, index) => (
-            <button
-              key={item.title.id}
-              type="button"
-              tabIndex={-1}
-              className={index === active ? "picks-thumb is-current" : "picks-thumb"}
-              title={item.title.name}
-              onClick={() => goTo(index)}
-            >
-              {stillSrc(item.title) && (
-                <img
-                  src={stillSrc(item.title)?.replace("/w780/", "/w300/")}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  draggable={false}
-                  onError={(event) => {
-                    event.currentTarget.style.visibility = "hidden";
-                  }}
-                />
-              )}
-            </button>
-          ))}
-        </div>
+      </div>
+
+      {/* A shortcut for the mouse. The arrows and arrow keys do the same, so
+          it stays out of the tab order instead of adding twenty stops. */}
+      <div className="picks-strip" ref={stripRef} aria-hidden="true">
+        {items.map((item, index) => (
+          <button
+            key={item.title.id}
+            type="button"
+            tabIndex={-1}
+            className={index === active ? "picks-thumb is-current" : "picks-thumb"}
+            title={item.title.name}
+            onClick={() => goTo(index)}
+          >
+            {stillSrc(item.title) && (
+              <img
+                src={stillSrc(item.title)?.replace("/w780/", "/w300/")}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+                onError={(event) => {
+                  event.currentTarget.style.visibility = "hidden";
+                }}
+              />
+            )}
+          </button>
+        ))}
       </div>
     </section>
   );
@@ -285,6 +296,8 @@ function PickCard({
   item,
   index,
   total,
+  near,
+  loved,
   linkToDetail,
   leaving,
   region,
@@ -294,6 +307,9 @@ function PickCard({
   item: RecommendationItem;
   index: number;
   total: number;
+  /** In view, or one step away from it. */
+  near: boolean;
+  loved: readonly LovedFilm[];
   linkToDetail: boolean;
   leaving: boolean;
   region: string | null;
@@ -308,34 +324,28 @@ function PickCard({
   const stretch = reasons.findIndex((r) => r.code === "discovery") > 0;
   const aside = gem ? "little known" : stretch ? "not your usual" : null;
 
-  const picture = (
-    <FilmFrame
-      title={title}
-      priority={index < 2}
-      sizes="(min-width: 960px) 720px, 100vw"
-    >
-      {line}
-    </FilmFrame>
-  );
+  const films = citedFilms(line, loved);
+  const picture = <Cut title={title} loved={films} priority={index === 0} soon={near} />;
 
   return (
-    <li
-      className={`pick${leaving ? " pick-leaving" : ""}`}
+    <Stage
+      as="li"
+      paired={films.length > 0}
+      className={leaving ? "pick pick-leaving" : "pick"}
       aria-roledescription="slide"
       aria-label={`${index + 1} of ${total}: ${title.name}`}
     >
       {linkToDetail ? (
         <Link
           to={`/titles/${title.id}`}
-          // The film and its reason go along, so the page opens with both.
-          state={{ title, line }}
+          // The film, its reason and the films behind it go along, so the page
+          // opens with the frame this one shows.
+          state={{ title, line, loved: films }}
           className="pick-frame"
         >
-          {/* The line under the picture is part of the link, so the name is
-              what is on screen plus where it goes (WCAG 2.5.3). */}
           <span className="sr-only">
             Open {title.name}
-            {year ? ` (${year})` : ""}.{" "}
+            {year ? ` (${year})` : ""}
           </span>
           {picture}
         </Link>
@@ -343,15 +353,16 @@ function PickCard({
         <div className="pick-frame">{picture}</div>
       )}
 
-      <div className="pick-info">
-        <h2 className="pick-title" tabIndex={-1}>
-          {title.name}
-        </h2>
-        <p className="pick-facts">
+      <h2 className="pick-title stage-title" tabIndex={-1}>
+        <Headline>{title.name}</Headline>
+      </h2>
+      {line && <Reason>{line}</Reason>}
+      <div className="stage-info">
+        <p className="stage-facts">
           {describeTitle(title)}
           {title.vote_average > 0 && (
             <>
-              . Rated {title.vote_average.toFixed(1)}
+              . <span className="nowrap">Rated {title.vote_average.toFixed(1)}</span>
               <span className="sr-only"> out of 10 by TMDB users</span>
               {aside && `, ${aside}`}
             </>
@@ -359,45 +370,9 @@ function PickCard({
           .
         </p>
         <WatchLine region={region} availability={availability} />
-        <div className="pick-actions">{actions}</div>
-        {title.overview && <Story name={title.name} text={title.overview} />}
+        {actions}
       </div>
-    </li>
-  );
-}
-
-/** What it's about: a few lines, and the rest for whoever wants it. */
-function Story({ name, text }: { name: string; text: string }) {
-  const [open, setOpen] = useState(false);
-  const [cut, setCut] = useState(false);
-  const paragraph = useRef<HTMLParagraphElement>(null);
-
-  // How much fits depends on the screen, so the button is offered only where
-  // there really is more to read.
-  useEffect(() => {
-    const element = paragraph.current;
-    if (!element || open) return;
-    const measure = () => setCut(element.scrollHeight > element.clientHeight + 1);
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [open, text]);
-
-  return (
-    <div className={open ? "pick-story is-open" : "pick-story"}>
-      <p ref={paragraph}>{text}</p>
-      {(cut || open) && (
-        <button
-          type="button"
-          className="text-button"
-          aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
-        >
-          {open ? "Less" : "More"}
-          <span className="sr-only"> about {name}</span>
-        </button>
-      )}
-    </div>
+      {title.overview && <Story name={title.name} text={title.overview} />}
+    </Stage>
   );
 }

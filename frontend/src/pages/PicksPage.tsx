@@ -18,7 +18,7 @@ import { SiteFooter } from "../components/SiteFooter";
 import { WaitingFrame } from "../components/WaitingFrame";
 import { WatchRegion } from "../components/WatchRegion";
 import {
-  likedFilmNames,
+  likedFilms,
   loadGuestDraft,
   saveGuestDraft,
   type GuestDraft,
@@ -175,7 +175,8 @@ export function PicksPage() {
 
   if (!enough) return <Navigate to="/" replace />;
 
-  const from = likedFilmNames(start);
+  const loved = likedFilms(start);
+  const from = loved.map((film) => film.name);
 
   return (
     <div className="page">
@@ -190,7 +191,7 @@ export function PicksPage() {
       <main
         id="main-content"
         // While waiting the whole page is dark, not only the column of picks.
-        className={items === null && !error ? undefined : "tonight"}
+        className={items === null && !error ? undefined : "tonight cinema"}
         tabIndex={-1}
       >
         {error ? (
@@ -200,12 +201,12 @@ export function PicksPage() {
             </Link>
           </LoadFailed>
         ) : items === null ? (
-          <WaitingFrame title="Finding picks for you">
+          <WaitingFrame title="Finding picks for you" loved={loved.slice(-3)}>
             {from.length > 0 ? `Finding films for someone who loves ${filmList(from)}.` : "Finding your films."}
           </WaitingFrame>
         ) : (
           <>
-            <header className="tonight-head">
+            <header className="tonight-head wrap">
               <h1 ref={headingRef} tabIndex={-1}>
                 Picks for tonight
               </h1>
@@ -221,6 +222,7 @@ export function PicksPage() {
               <PickCarousel
                 items={items}
                 label="Your picks"
+                loved={loved}
                 leavingIds={leaving}
                 region={region}
                 availability={availability}
@@ -242,7 +244,7 @@ export function PicksPage() {
               </div>
             )}
 
-            <div className="tonight-foot">
+            <div className="tonight-foot wrap">
               <aside className="keep" aria-label="Keep your picks">
                 <p>
                   {savedCount > 0 ? (

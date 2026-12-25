@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { CONTACT_EMAIL, ISSUES_URL } from "../lib/contact";
+import { Headline } from "./Headline";
 import { PageTitle } from "./PageTitle";
 import { PublicHeader } from "./PublicHeader";
 import { SiteFooter } from "./SiteFooter";
@@ -15,10 +16,14 @@ export function LegalLayout({ title, updated, children }: Props) {
         Skip to main content
       </a>
       <PublicHeader />
-      <main id="main-content" className="legal" tabIndex={-1}>
-        <h1>{title}</h1>
-        {children}
-        <p className="note">Last changed on {updated}.</p>
+      <main id="main-content" className="legal wrap" tabIndex={-1}>
+        <h1>
+          <Headline>{title}</Headline>
+        </h1>
+        <div className="legal-text">
+          {children}
+          <p className="note">Last changed on {updated}.</p>
+        </div>
       </main>
       <SiteFooter />
     </div>

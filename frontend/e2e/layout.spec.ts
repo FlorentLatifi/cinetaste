@@ -36,12 +36,34 @@ async function expectInPlainSight(page: Page, locator: Locator) {
   expect(page.isClosed()).toBe(false);
 }
 
+/**
+ * Against the width of the device, not window.innerWidth: a phone zooms out to
+ * fit content that is too wide, and innerWidth grows with it.
+ */
 async function expectNoSidewaysScroll(page: Page) {
-  const widths = await page.evaluate(() => ({
-    layout: window.innerWidth,
-    content: document.documentElement.scrollWidth,
-  }));
-  expect(widths.content, JSON.stringify(widths)).toBeLessThanOrEqual(widths.layout);
+  const content = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(content).toBeLessThanOrEqual(page.viewportSize()!.width);
+}
+
+/** On how many lines these words of the element are; 0 when it doesn't have them. */
+function linesTaken(element: Element, words: string): number {
+  const texts = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  while (texts.nextNode()) {
+    const text = texts.currentNode as Text;
+    const at = text.data.indexOf(words);
+    if (at < 0) continue;
+    const range = document.createRange();
+    range.setStart(text, at);
+    range.setEnd(text, at + words.length);
+    return new Set([...range.getClientRects()].map((box) => Math.round(box.top))).size;
+  }
+  return 0;
+}
+
+/** The browser's own text size at 150 %, which every rem follows. */
+async function useLargeText(page: Page) {
+  const browser = await page.context().newCDPSession(page);
+  await browser.send("Page.setFontSizes", { fontSizes: { standard: 24, fixed: 20 } });
 }
 
 test.describe("on a phone", () => {
@@ -112,14 +134,44 @@ test.describe("on a phone", () => {
     await expectInPlainSight(page, page.getByRole("link", { name: "Terms" }));
   });
 
-  for (const path of ["/", "/search?q=mock", "/watchlist", "/history", "/account", `/titles/${mockTitle.id}`]) {
-    test(`${path} never scrolls sideways`, async ({ page }) => {
+  for (const size of ["usual", "large"]) {
+    test(`a long surname stays under its own portrait, with ${size} text`, async ({ page }) => {
+      if (size === "large") await useLargeText(page);
       await installApiMock(page, { onboardingComplete: true });
-      await page.goto(path);
-      await page.getByRole("heading", { level: 1 }).waitFor();
-      await page.waitForLoadState("networkidle");
-      await expectNoSidewaysScroll(page);
+      const cast = ["Arnold Schwarzenegger", "Mary Elizabeth Mastrantonio", "Michael Biehn"];
+      const credits = cast.map((name, i) => ({
+        name,
+        credit_type: "cast",
+        job: null,
+        character: null,
+        billing_order: i,
+        profile_url: null,
+      }));
+      await page.route(`**/api/v1/titles/${mockTitle.id}`, (route) =>
+        route.fulfill({ json: { ...mockTitle, credits, keywords: [], my_state: null, my_rating: null } }),
+      );
+      await page.goto(`/titles/${mockTitle.id}`);
+      const names = page.locator(".cast-name");
+      await expect(names).toHaveText(cast);
+      await page.evaluate(() => document.fonts.ready);
+      const tooWide = await names.evaluateAll((all) =>
+        all.filter((name) => name.scrollWidth > name.clientWidth).map((name) => name.textContent),
+      );
+      expect(tooWide).toEqual([]);
     });
+  }
+
+  for (const path of ["/", "/search?q=mock", "/watchlist", "/history", "/account", `/titles/${mockTitle.id}`]) {
+    for (const size of ["usual", "large"]) {
+      test(`${path} never scrolls sideways, with ${size} text`, async ({ page }) => {
+        if (size === "large") await useLargeText(page);
+        await installApiMock(page, { onboardingComplete: true });
+        await page.goto(path);
+        await page.getByRole("heading", { level: 1 }).waitFor();
+        await page.waitForLoadState("networkidle");
+        await expectNoSidewaysScroll(page);
+      });
+    }
   }
 });
 
@@ -135,6 +187,24 @@ test.describe("on a laptop", () => {
     await expectInPlainSight(page, pick.locator(".frame-line"));
     await expectInPlainSight(page, pick.getByRole("button", { name: /^Not for me/ }));
     await expectInPlainSight(page, page.getByRole("button", { name: "Next pick" }));
+  });
+
+  test("no line of a reason ends in the middle of a film's name", async ({ page }) => {
+    await installApiMock(page, { onboardingComplete: true });
+    await page.route("**/api/v1/recommendations/for-you*", (route) =>
+      route.fulfill({
+        json: {
+          items: [
+            { title: mockTitle, score: 0.9, subtitle: "Tense, like Get Out and Parasite.", reasons: [] },
+          ],
+        },
+      }),
+    );
+    await page.goto("/");
+    const reason = page.locator(".frame-line");
+    await expect(reason).toHaveText("Tense, like Get Out and Parasite.");
+    await page.evaluate(() => document.fonts.ready);
+    expect(await reason.evaluate(linesTaken, "Get Out")).toBe(1);
   });
 });
 
@@ -187,6 +257,45 @@ test.describe("where to watch", () => {
 
       await where.getByRole("button", { name: "Try again" }).click();
       await expect(where.getByText("Netflix")).toBeVisible();
+    });
+
+    test.describe("on a phone", () => {
+      test.use({ viewport: PHONE, isMobile: true, hasTouch: true });
+
+      test("two services next to a saved film wrap, with large text", async ({ page }) => {
+        await useLargeText(page);
+        await installApiMock(page, { onboardingComplete: true });
+        await page.route("**/api/v1/where-to-watch?*", (route) => {
+          const ids = new URL(route.request().url()).searchParams.getAll("ids");
+          const stream = ["MUBI", "Crunchyroll"].map((name) => ({ name, logo_url: null }));
+          const items = Object.fromEntries(ids.map((id) => [id, { stream, paid: [], link: null }]));
+          return route.fulfill({ json: { region: "AL", items, attribution: "" } });
+        });
+        await page.goto("/watchlist");
+        await expect(page.getByText("On MUBI and Crunchyroll")).toBeVisible();
+        await expectNoSidewaysScroll(page);
+      });
+    });
+  });
+
+  test.describe("in London, on a phone", () => {
+    test.use({ ...asPersonIn("Europe/London", "en-GB"), viewport: PHONE, isMobile: true, hasTouch: true });
+
+    test("services with long names take one row too, so no button moves", async ({ page }) => {
+      await installApiMock(page, { onboardingComplete: true });
+      await page.route("**/api/v1/where-to-watch?*", (route) => {
+        const ids = new URL(route.request().url()).searchParams.getAll("ids");
+        const names = ["Sony Pictures Core Amazon Channel", "MGM Plus Amazon Channel", "HBO Max Amazon Channel"];
+        const stream = names.map((name) => ({ name, logo_url: null }));
+        const items = Object.fromEntries(ids.map((id) => [id, { stream, paid: [], link: null }]));
+        return route.fulfill({ json: { region: "GB", items, attribution: "" } });
+      });
+      await page.goto("/");
+      const services = page.getByRole("listitem", { name: /1 of 2/ }).getByText(/^On Sony Pictures Core/);
+      await expectInPlainSight(page, services);
+      await page.evaluate(() => document.fonts.ready);
+      // 1.75rem, the height kept for the line while it loads.
+      expect((await services.locator("..").boundingBox())!.height).toBe(28);
     });
   });
 

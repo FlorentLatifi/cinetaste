@@ -9,11 +9,16 @@ import {
   toastMessage,
   type FeedbackAction,
 } from "../components/ActionToast";
-import { FilmFrame } from "../components/FilmFrame";
+import { Cut } from "../components/Cut";
+import { EmptyFrame } from "../components/EmptyFrame";
 import { FilmTile } from "../components/FilmTile";
+import { Headline } from "../components/Headline";
 import { LoadFailed } from "../components/LoadFailed";
 import { PageTitle } from "../components/PageTitle";
+import { Portrait } from "../components/Portrait";
 import { RatingIcon } from "../components/RatingIcon";
+import { Reason } from "../components/Reason";
+import { Stage } from "../components/Stage";
 import { WaitingFrame } from "../components/WaitingFrame";
 import { useAuth } from "../features/auth/AuthContext";
 import { POST_WATCH_RATINGS, ratingLabel, type RatingEvent } from "../features/taste/ratingScale";
@@ -28,11 +33,14 @@ import {
   type ViewerStatus,
 } from "../features/taste/titleStatus";
 import { WhereToWatch } from "../features/watch/WhereToWatch";
+import type { LovedFilm } from "../lib/citation";
 import { describeTitle, filmList } from "../lib/describe";
+import { columnStretch } from "../lib/headlineShape";
 import { yearOf } from "../lib/poster";
+import { typeset } from "../lib/typeset";
 
 /** What a page that links here already knows, so the film is there at once. */
-type Passed = { title?: Title; line?: string } | null;
+type Passed = { title?: Title; line?: string; loved?: LovedFilm[] } | null;
 
 function people(credits: Credit[]) {
   const crew = credits.filter((c) => c.credit_type === "crew");
@@ -82,6 +90,10 @@ export function TitleDetailPage() {
 
   const passed = location.state as Passed;
   const preview = passed?.title && passed.title.id === titleId ? passed.title : null;
+  // The reason belongs to the pick that was opened, not to the film: from a
+  // grid or a link there is none.
+  const line = preview ? passed?.line : undefined;
+  const loved = (line && passed?.loved) || [];
   const current = detail && detail.id === titleId ? detail : null;
   const title: Title | null = current ?? preview;
 
@@ -226,19 +238,20 @@ export function TitleDetailPage() {
       );
     }
     return (
-      <section className="empty">
+      <div className="boot cinema">
         <PageTitle>Film not found</PageTitle>
-        <h1>This film isn&rsquo;t here</h1>
-        <p>It may have been removed. Search for it by name, or go back to tonight&rsquo;s picks.</p>
-        <div className="empty-actions">
-          <Link className="btn primary" to="/search">
-            Search
-          </Link>
-          <Link className="btn" to="/">
-            Tonight&rsquo;s picks
-          </Link>
-        </div>
-      </section>
+        <EmptyFrame as="h1" line="This film isn’t here.">
+          <p>It may have been removed. Search for it by name, or go back to tonight&rsquo;s picks.</p>
+          <div className="boot-actions">
+            <Link className="btn primary" to="/search">
+              Search
+            </Link>
+            <Link className="btn" to="/">
+              Tonight&rsquo;s picks
+            </Link>
+          </div>
+        </EmptyFrame>
+      </div>
     );
   }
 
@@ -254,8 +267,8 @@ export function TitleDetailPage() {
     <article className="title-page" aria-busy={loading || undefined}>
       <PageTitle>{year ? `${title.name} (${year})` : title.name}</PageTitle>
 
-      <div className="title-body">
-        <div className="title-stage">
+      <div className="title-stage cinema">
+        <div className="wrap">
           <button
             type="button"
             className="title-back"
@@ -267,140 +280,152 @@ export function TitleDetailPage() {
             </svg>
             Back
           </button>
-          <FilmFrame title={title} priority sizes="(min-width: 1100px) 1040px, 100vw">
-            {preview ? passed?.line : null}
-          </FilmFrame>
         </div>
 
-        <header className="title-head">
-          <h1>{title.name}</h1>
-          <p>{describeTitle(title)}</p>
-          {title.vote_average > 0 && (
-            <p>
-              Rated {title.vote_average.toFixed(1)}
-              <span className="sr-only"> out of 10</span> on TMDB
-            </p>
-          )}
-        </header>
+        <div className="bleed">
+          <Stage paired={loved.length > 0}>
+            <Cut title={title} loved={loved} priority />
+            <h1 className="stage-title">
+              <Headline>{title.name}</Headline>
+            </h1>
+            {line && <Reason>{line}</Reason>}
 
-        <div className="title-actions">
-          <div className="choice" role="group" aria-label={`Actions for ${title.name}`}>
-            {offersWatchlist(status) && (
-              <button
-                type="button"
-                className={status.state === "watchlist" ? "btn is-on" : "btn primary"}
-                disabled={busy || !current}
-                aria-pressed={status.state === "watchlist"}
-                aria-label={
-                  status.state === "watchlist"
-                    ? `On your watchlist — remove ${title.name}`
-                    : `Want to watch — ${title.name}`
-                }
-                onClick={() => void act(status.state === "watchlist" ? "clear" : "watchlist")}
-              >
-                {status.state === "watchlist" ? "On your watchlist" : "Want to watch"}
-              </button>
-            )}
-            <button
-              type="button"
-              className={rated ? "btn is-on" : "btn"}
-              disabled={busy || !current}
-              aria-expanded={rateOpen}
-              aria-controls={rateOpen ? "title-rate" : undefined}
-              onClick={() => (rateOpen ? setRateOpen(false) : openRatePanel())}
-            >
-              {rated ? `Seen it: ${rated.charAt(0).toLowerCase()}${rated.slice(1)}` : "Seen it"}
-              <span className="sr-only"> — rate {title.name}</span>
-            </button>
-            {offersNotForMe(status) && (
-              <button
-                type="button"
-                className={status.state === "not_interested" ? "btn is-on" : "btn"}
-                disabled={busy || !current}
-                aria-pressed={status.state === "not_interested"}
-                aria-label={
-                  status.state === "not_interested"
-                    ? `Not for you — undo for ${title.name}`
-                    : `Not for me — ${title.name}`
-                }
-                onClick={() =>
-                  void act(status.state === "not_interested" ? "clear" : "not_interested")
-                }
-              >
-                {status.state === "not_interested" ? "Not for you" : "Not for me"}
-              </button>
-            )}
-          </div>
+            <div className="stage-info">
+              <p className="stage-facts">
+                {describeTitle(title)}
+                {title.vote_average > 0 && (
+                  <>
+                    . <span className="nowrap">Rated {title.vote_average.toFixed(1)}</span>
+                    <span className="sr-only"> out of 10</span> on TMDB
+                  </>
+                )}
+                .
+              </p>
 
-          {rateOpen && (
-            <div id="title-rate" className="rate" role="group" aria-label={`Rate ${title.name}`}>
-              <div className="rate-head">
-                <p>How was it?</p>
-                {offersSkipRating(status) && (
+              <div className="choice" role="group" aria-label={`Actions for ${title.name}`}>
+                {offersWatchlist(status) && (
                   <button
                     type="button"
-                    className="text-button"
-                    disabled={busy}
-                    onClick={() => void act("watched")}
+                    className={status.state === "watchlist" ? "btn is-on" : "btn primary"}
+                    disabled={busy || !current}
+                    aria-pressed={status.state === "watchlist"}
+                    aria-label={
+                      status.state === "watchlist"
+                        ? `On your watchlist — remove ${title.name}`
+                        : `Want to watch — ${title.name}`
+                    }
+                    onClick={() => void act(status.state === "watchlist" ? "clear" : "watchlist")}
                   >
-                    Seen it, no rating
+                    {status.state === "watchlist" ? "On your watchlist" : "Want to watch"}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className={rated ? "btn is-on" : "btn"}
+                  disabled={busy || !current}
+                  aria-expanded={rateOpen}
+                  aria-controls={rateOpen ? "title-rate" : undefined}
+                  onClick={() => (rateOpen ? setRateOpen(false) : openRatePanel())}
+                >
+                  {rated ? `Seen it: ${rated.charAt(0).toLowerCase()}${rated.slice(1)}` : "Seen it"}
+                  <span className="sr-only"> — rate {title.name}</span>
+                </button>
+                {offersNotForMe(status) && (
+                  <button
+                    type="button"
+                    className={status.state === "not_interested" ? "btn is-on" : "btn"}
+                    disabled={busy || !current}
+                    aria-pressed={status.state === "not_interested"}
+                    aria-label={
+                      status.state === "not_interested"
+                        ? `Not for you — undo for ${title.name}`
+                        : `Not for me — ${title.name}`
+                    }
+                    onClick={() =>
+                      void act(status.state === "not_interested" ? "clear" : "not_interested")
+                    }
+                  >
+                    {status.state === "not_interested" ? "Not for you" : "Not for me"}
                   </button>
                 )}
               </div>
-              <div className="rate-row">
-                {POST_WATCH_RATINGS.map((option, i) => (
-                  <button
-                    key={option.event}
-                    ref={i === 0 ? rateFirstRef : undefined}
-                    type="button"
-                    className="rate-btn"
-                    disabled={busy}
-                    aria-pressed={status.rating === option.event}
-                    aria-label={`${option.label} — ${title.name}`}
-                    onClick={() => void act(option.event)}
-                  >
-                    <RatingIcon event={option.event as RatingEvent} />
-                    <span>{option.label}</span>
-                  </button>
-                ))}
-              </div>
+
+              {rateOpen && (
+                <div id="title-rate" className="rate" role="group" aria-label={`Rate ${title.name}`}>
+                  <div className="rate-head">
+                    <p>How was it?</p>
+                    {offersSkipRating(status) && (
+                      <button
+                        type="button"
+                        className="text-button"
+                        disabled={busy}
+                        onClick={() => void act("watched")}
+                      >
+                        Seen it, no rating
+                      </button>
+                    )}
+                  </div>
+                  <div className="rate-row">
+                    {POST_WATCH_RATINGS.map((option, i) => (
+                      <button
+                        key={option.event}
+                        ref={i === 0 ? rateFirstRef : undefined}
+                        type="button"
+                        className="rate-btn"
+                        disabled={busy}
+                        aria-pressed={status.rating === option.event}
+                        aria-label={`${option.label} — ${title.name}`}
+                        onClick={() => void act(option.event)}
+                      >
+                        <RatingIcon event={option.event as RatingEvent} />
+                        <span>{typeset(option.label)}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {error && (
+                <p className="form-error" role="alert">
+                  {error}
+                </p>
+              )}
             </div>
-          )}
 
-          {error && (
-            <p className="form-error" role="alert">
-              {error}
+            <p className="stage-story">
+              {title.overview || "Nobody has written a summary of this one yet."}
             </p>
-          )}
+          </Stage>
         </div>
+      </div>
 
-        <p className="title-story">
-          {title.overview || "Nobody has written a summary of this one yet."}
-        </p>
-
+      <div className="title-more wrap">
         {titleId && <WhereToWatch accessToken={accessToken} titleId={titleId} />}
 
-        <dl className="title-credits">
-          <CreditRow label="Directed by" names={who.directors} />
-          <CreditRow label="Created by" names={who.creators} />
-          <CreditRow label="Written by" names={who.writers} />
-          <CreditRow label="Themes" names={themes} />
-        </dl>
+        {current && (
+          <section className="title-credits" aria-labelledby="credits-heading">
+            <h2 id="credits-heading">Who made it</h2>
+            <dl className="rows">
+              <CreditRow label="Directed by" names={who.directors} />
+              <CreditRow label="Created by" names={who.creators} />
+              <CreditRow label="Written by" names={who.writers} />
+              <CreditRow label="Themes" names={themes} />
+            </dl>
+          </section>
+        )}
       </div>
 
       {who.cast.length > 0 && (
-        <section className="title-section" aria-labelledby="cast-heading">
+        <section className="title-section wrap" aria-labelledby="cast-heading">
           <h2 id="cast-heading">Cast</h2>
           <ul className="cast">
             {who.cast.map((c) => (
               <li key={`${c.name}-${c.character || c.billing_order}`}>
-                <span className="cast-face">
-                  {c.profile_url && <img src={c.profile_url} alt="" loading="lazy" />}
-                </span>
-                <span>
-                  <strong>{c.name}</strong>
-                  {c.character && <span className="cast-role">{c.character}</span>}
-                </span>
+                <Portrait name={c.name} src={c.profile_url} />
+                <p className="cast-name" style={{ fontStretch: `${columnStretch(c.name)}%` }}>
+                  {c.name}
+                </p>
+                {c.character && <p className="cast-role">{c.character}</p>}
               </li>
             ))}
           </ul>
@@ -408,7 +433,7 @@ export function TitleDetailPage() {
       )}
 
       {similar.length > 0 && (
-        <section className="title-section" aria-labelledby="similar-heading">
+        <section className="title-section wrap" aria-labelledby="similar-heading">
           <h2 id="similar-heading">More like this</h2>
           <ul className="film-row">
             {similar.map((t) => (

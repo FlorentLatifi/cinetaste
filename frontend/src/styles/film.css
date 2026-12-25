@@ -1,92 +1,418 @@
-/* A still with its line, and the posters. */
+/* The film itself: the cut between two of them, the name over a frame, and
+   the posters. */
 
-.frame {
-  background: var(--film);
-  color: var(--subtitle);
-}
+/* ---- The stage -------------------------------------------------------------- */
 
-.frame-picture {
+.stage {
+  /* How tall the pictures are. Everything a person needs to decide has to fit
+     under them, so on a short screen it is the pictures that give way. */
+  --h: clamp(9.5rem, min(58vw, 100svh - 26.5rem), 30rem);
+  /* The film you loved, a whole poster where there is room for one. */
+  --was: min(calc(var(--h) * 2 / 3), 30vw);
+  /* How far the name reaches below the pictures. */
+  --hang: calc(var(--display) * 0.42);
+
   position: relative;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  background: var(--film);
+  display: grid;
+  grid-template: "frame" auto "why" auto "info" auto "story" auto / minmax(0, 1fr);
+  align-content: start;
 }
 
-.frame-picture img {
+.stage > :is(.cut, .pick-frame) {
+  grid-area: frame;
+}
+
+.stage > .frame-line {
+  grid-area: why;
+  margin-top: calc(var(--hang) + 0.625rem);
+}
+
+.stage-info {
+  display: grid;
+  grid-area: info;
+  align-content: start;
+  gap: 0.375rem;
+  min-width: 0;
+  margin-top: 0.5rem;
+}
+
+/* With no reason between them, it is this that clears the name. */
+.stage-title + .stage-info {
+  margin-top: calc(var(--hang) + 0.75rem);
+}
+
+.stage-story {
+  grid-area: story;
+  min-width: 0;
+  margin-top: 0.625rem;
+}
+
+.stage > :is(.frame-line, .stage-info, .stage-story) {
+  padding-inline: var(--gutter);
+}
+
+.stage-facts {
+  color: var(--soft);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+/* ---- The cut ---------------------------------------------------------------- */
+
+.cut {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--was) var(--cut-width) minmax(0, 1fr);
+  grid-template-rows: var(--h);
+  overflow: hidden;
+}
+
+/* What you have seen is black and white. */
+.cut-was {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 2px;
+  min-height: 0;
+  background: var(--surface);
+}
+
+.cut-was > .poster {
+  height: 100%;
+  aspect-ratio: auto;
+  filter: grayscale(1) contrast(1.06);
+}
+
+.cut-line {
+  background: var(--cut);
+}
+
+/* What comes next is in colour, and as wide as film ever was: 2.76 to 1. */
+.cut-now {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.cut-now:only-child {
+  grid-column: 1 / -1;
+}
+
+.still {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 50% 32%;
 }
 
 /* A poster standing in for a still: faces are in its upper half. */
-.frame-picture .frame-poster {
+.still-poster {
   object-position: 50% 22%;
 }
 
-.frame-title-card {
+/* Films already loved, in one row up to the cut. The grid takes as many as fit
+   at --film each and the others fall into a second row with no height. The row
+   runs backwards, so the first film, the latest, stands at the line. */
+.strip {
+  --film: 5rem;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--cut-width);
+  max-width: calc(var(--films) * var(--film) * 1.06);
+}
+
+.strip-films {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--film), 1fr));
+  grid-auto-rows: 0;
+  grid-template-rows: auto;
+  column-gap: 2px;
+  direction: rtl;
+  overflow: hidden;
+  filter: grayscale(1) contrast(1.06);
+}
+
+@media (min-width: 48rem) {
+  .strip {
+    --film: 8.5rem;
+  }
+}
+
+/* The cut is made once, when the film arrives: the line comes down, and the
+   new picture opens from it. */
+.cut-line {
+  transform-origin: top;
+  animation: cut-down calc(var(--slow) * 0.55) var(--ease) backwards;
+}
+
+/* The new film is uncovered from the line on, by a cover that slides away. The
+   picture itself is never clipped: a browser doesn't fetch a lazy picture that
+   has nothing in view, so one clipped until it is ready would never be. */
+.cut-line + .cut-now::after {
+  content: "";
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 1rem 2rem;
+  background: var(--surface);
+  transition: transform var(--slow) var(--ease) calc(var(--slow) * 0.35);
 }
 
-.frame-title-card::before {
-  content: attr(data-name);
-  color: var(--film-ink);
-  font-size: 1.75rem;
-  font-stretch: var(--narrow);
-  font-weight: var(--heavy);
-  line-height: 1.1;
-  text-align: center;
-  text-wrap: balance;
+.cut-line + .cut-now:has(> .still[data-ready="true"])::after {
+  transform: translateX(101%);
 }
 
-/* Two lines of room whether it needs them or not, so the pictures and the
-   films below them don't jump from one reason to the next. */
+@keyframes cut-down {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* Still looking: the line runs through the empty frame until it has a film.
+   It moves by itself for as long as the wait, which is what tells a wait from
+   a page that has stopped. */
+.cut.is-waiting {
+  container-type: inline-size;
+}
+
+.is-waiting > .cut-line {
+  position: relative;
+  z-index: 1;
+  animation: cut-search calc(var(--slow) * 4) ease-in-out infinite;
+}
+
+@keyframes cut-search {
+  50% {
+    transform: translateX(calc(100cqi - var(--was) - 100%));
+  }
+}
+
+/* ---- The name over the frame ------------------------------------------------ */
+
+/* The box ends where the pictures end; only the letters reach below it. So a
+   long name grows upwards over the picture and never moves what is under it. */
+.stage-title {
+  --fade: linear-gradient(
+    to top,
+    rgb(var(--shade) / 0.92),
+    rgb(var(--shade) / 0.72) 38%,
+    rgb(var(--shade) / 0.34) 72%,
+    transparent
+  );
+  /* On each side of the yellow line, never over it. */
+  --was-fade: var(--fade) left / var(--was) 100% no-repeat;
+  --now-fade: var(--fade) right / calc(100% - var(--was) - var(--cut-width)) 100% no-repeat;
+
+  position: relative;
+  z-index: 1;
+  grid-area: frame;
+  align-self: end;
+  padding: 4.5rem var(--gutter) 0;
+  background: var(--was-fade), var(--now-fade);
+}
+
+.is-single > .stage-title {
+  background: var(--fade);
+}
+
+.stage-title > .headline {
+  display: block;
+  transform: translateY(0.42em);
+}
+
+/* CineTaste itself, not the name of a film. */
+.stage-title.is-voice {
+  color: var(--voice);
+}
+
+.stage-title:focus-visible {
+  outline: none;
+}
+
+.stage-title:focus-visible > .headline {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+
+/* ---- Why --------------------------------------------------------------------- */
+
 .frame-line {
-  display: grid;
-  place-items: center;
-  min-height: 4.625rem;
-  padding: 0.625rem 1.25rem 0.875rem;
-  color: var(--subtitle);
-  font-size: var(--large);
-  font-stretch: 100%;
-  font-weight: 600;
-  line-height: 1.35;
-  text-align: center;
-}
-
-.frame-line > span {
-  max-width: 36ch;
+  color: var(--ink);
+  font-size: clamp(1.0625rem, 0.72rem + 1vw, 1.75rem);
+  font-weight: 540;
+  letter-spacing: -0.012em;
+  line-height: 1.24;
   text-wrap: balance;
 }
 
-.frame-line > span > span {
+.frame-line > span:first-child {
+  color: var(--voice);
+}
+
+/* One piece, unless it is wider than the column: then it wraps inside. */
+.held {
   display: inline-block;
-  text-wrap: balance;
+  max-width: 100%;
 }
 
-@media (max-width: 47.99rem) {
-  .frame-line.is-long {
-    padding-block: 0.375rem 0.5rem;
-    font-size: 0.9375rem;
-    line-height: 1.3;
+.frame-line.is-long {
+  font-size: clamp(1rem, 0.72rem + 0.8vw, 1.5rem);
+}
+
+/* ---- A frame with no film in it ---------------------------------------------- */
+
+/* The place a pick takes, with CineTaste's sentence where the name would be, so
+   nothing moves when the film arrives. A phone has room for the films it comes
+   from side by side; from there on they share the width of one. */
+.empty-frame {
+  --was: min(calc(var(--h) * 2 / 3 * var(--films, 1)), 56vw);
+}
+
+/* The sentence is as yellow as the line: where one crosses the other, the line
+   goes out behind the words. */
+.empty-frame > .stage-title {
+  background: var(--fade);
+}
+
+.empty-frame-more {
+  display: grid;
+  grid-area: info;
+  justify-items: start;
+  gap: var(--space-5);
+  max-width: calc(34rem + 2 * var(--gutter));
+  margin-top: calc(var(--hang) + var(--space-5));
+  padding-inline: var(--gutter);
+}
+
+/* Nothing to list, or the list didn't come: the same empty frame, on whatever
+   page it happens. */
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: calc(var(--wide) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: 0 var(--gutter);
+}
+
+.browse > .empty {
+  padding-inline: 0;
+}
+
+.empty::before {
+  content: "";
+  width: 100%;
+  height: clamp(8rem, 30svh, 18rem);
+  background:
+    linear-gradient(var(--voice) 45%, transparent 82%) 27.5% 0 / var(--cut-width) 100% no-repeat,
+    var(--sunk);
+}
+
+.empty > :is(h1, h2) {
+  max-width: 18ch;
+  margin-top: calc(-1 * var(--space-3) - 0.52em);
+  padding-inline: var(--space-4);
+  color: var(--voice);
+  font-size: var(--h1);
+  font-stretch: 104%;
+  letter-spacing: -0.025em;
+  line-height: 0.95;
+}
+
+.empty > :is(p, .btn, .empty-actions) {
+  margin-inline: var(--space-4);
+}
+
+/* Straight under the bar: the frame needs its edge. */
+:is(main, .tonight) > .empty:first-child {
+  padding-top: var(--space-5);
+}
+
+.cinema .empty::before {
+  background-color: var(--surface);
+}
+
+.empty > p {
+  max-width: var(--column);
+  margin-top: var(--space-2);
+}
+
+.empty > .btn,
+.empty-actions {
+  margin-top: var(--space-3);
+}
+
+.empty-actions,
+.boot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* ---- While films load --------------------------------------------------------- */
+
+.skeleton-line {
+  display: block;
+  width: 72%;
+  height: 0.875rem;
+  margin-top: 0.75rem;
+  background: var(--sunk);
+}
+
+.skeleton-line + .skeleton-line {
+  width: 38%;
+  height: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.skeleton :is(.poster, .saved-frame) {
+  background: var(--sunk);
+}
+
+.skeleton :is(.poster, .saved-frame)::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0 auto 0 0;
+  width: var(--cut-width);
+  background: var(--voice);
+  transform: scaleY(0);
+  transform-origin: top;
+  animation: skeleton-look calc(var(--slow) * 4) var(--ease) infinite;
+}
+
+/* One after the other, and only the first dozen: the rest are out of view. */
+.skeleton li:nth-child(4n + 2) ::before {
+  animation-delay: calc(var(--slow) * 0.5);
+}
+
+.skeleton li:nth-child(4n + 3) ::before {
+  animation-delay: var(--slow);
+}
+
+.skeleton li:nth-child(4n) ::before {
+  animation-delay: calc(var(--slow) * 1.5);
+}
+
+@keyframes skeleton-look {
+  25%,
+  40% {
+    transform: none;
+    transform-origin: top;
   }
 
-  .frame-line.is-long > span {
-    max-width: 44ch;
+  41% {
+    transform-origin: bottom;
+  }
+
+  65%,
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
   }
 }
 
-.rating-icon {
-  width: 1.5rem;
-  height: 1.5rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.75;
-  stroke-linejoin: round;
-}
+/* ---- Posters ------------------------------------------------------------------ */
 
 .poster {
   container-type: inline-size;
@@ -94,7 +420,6 @@
   display: block;
   aspect-ratio: 2 / 3;
   overflow: hidden;
-  border-radius: 4px;
   background: var(--sunk);
 }
 
@@ -104,37 +429,48 @@
   object-fit: cover;
 }
 
+/* A hairline, so a poster doesn't dissolve into a page of its own colour. */
+.poster::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  pointer-events: none;
+}
+
 .poster-fallback {
   position: absolute;
   inset: 0;
   display: grid;
-  place-items: center;
-  padding: 0.5rem;
-  background: var(--film);
+  align-items: end;
+  padding: 0.625rem;
 }
 
 .poster-fallback::before {
   content: attr(data-name);
   max-width: 100%;
-  color: var(--film-ink);
-  font-size: clamp(0.75rem, 14cqi, 1.375rem);
-  font-stretch: var(--narrow);
-  font-weight: var(--heavy);
-  line-height: 1.1;
-  text-align: center;
+  color: var(--ink);
+  font-size: clamp(0.75rem, 15cqi, 1.75rem);
+  font-stretch: 84%;
+  font-weight: var(--strong);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-wrap: balance;
   overflow-wrap: anywhere;
 }
+
+/* ---- A film in a grid --------------------------------------------------------- */
 
 .film-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
-  gap: 1.5rem 0.75rem;
+  gap: var(--space-5) var(--space-3);
 }
 
 @media (min-width: 48rem) {
   .film-grid {
-    grid-template-columns: repeat(auto-fill, minmax(8.75rem, 1fr));
-    gap: 2rem 1.25rem;
+    grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+    gap: var(--space-6) var(--space-5);
   }
 }
 
@@ -150,18 +486,47 @@
 }
 
 .film-link {
-  color: inherit;
   text-decoration: none;
+}
+
+/* The same yellow line wherever a film can be opened: it comes down the edge
+   of the poster under the pointer or the focus. */
+.film-link .poster::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0 auto 0 0;
+  width: var(--cut-width);
+  background: var(--cut);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform calc(var(--quick) * 2) var(--ease);
+}
+
+.film-link .poster img {
+  transition: filter calc(var(--quick) * 2);
+}
+
+.film-link:is(:hover, :focus-visible) .poster::before {
+  transform: none;
+}
+
+.film-link:active .poster {
+  filter: brightness(0.86);
 }
 
 .film-link:hover .film-name {
   text-decoration: underline;
+  text-decoration-color: var(--link-line);
+  text-underline-offset: 0.2em;
 }
 
 .film-name {
-  margin-top: 0.5rem;
+  margin-top: 0.625rem;
   font-size: 1rem;
-  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1.22;
   text-wrap: pretty;
   overflow-wrap: anywhere;
 }
@@ -174,13 +539,161 @@
 
 .film-answer strong {
   color: var(--ink);
-  font-weight: 620;
+  font-weight: 600;
 }
 
 .film > .btn {
-  margin-top: 0.5rem;
+  margin-top: var(--space-2);
 }
 
+/* As tall as a thumb needs, without pushing the films apart. */
 .film > .text-button {
+  min-height: 2.75rem;
+  margin-block: -0.625rem;
   font-size: var(--small);
+}
+
+/* A film someone has answered is black and white until they look at it again.
+   One they still want to watch is ahead of them, and keeps its colour. */
+.is-past .poster img {
+  filter: grayscale(1) contrast(1.06);
+}
+
+.is-past .film-link:is(:hover, :focus-visible) .poster img {
+  filter: none;
+}
+
+.rating-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+}
+
+/* ---- Wider screens ------------------------------------------------------------ */
+
+@media (min-width: 48rem) {
+  .stage {
+    --h: clamp(
+      13rem,
+      min(calc((100vw - 2 * var(--gutter)) / 2.4444), 100svh - 20.5rem),
+      46rem
+    );
+    --was: calc(var(--h) * 2 / 3);
+
+    grid-template:
+      "frame frame" auto
+      "why info" auto
+      "why story" 1fr
+      / var(--was) minmax(0, 1fr);
+    column-gap: calc(var(--cut-width) + var(--space-5));
+  }
+
+  .stage > :is(.frame-line, .stage-info, .stage-story) {
+    padding-inline: 0;
+  }
+
+  /* The name is over the new film, so the reason stands clear of it, one
+     sentence under the other like the lines of a subtitle. */
+  .stage > .frame-line {
+    margin-top: var(--space-4);
+  }
+
+  .stage:not(.is-single) > .frame-line > span {
+    display: block;
+  }
+
+  .stage-info {
+    gap: 0.625rem;
+    margin-top: calc(var(--hang) + var(--space-4));
+  }
+
+  .stage-facts {
+    font-size: var(--body);
+  }
+
+  .stage-title {
+    padding-inline: calc(var(--was) + var(--cut-width) + var(--space-5)) var(--space-5);
+    background: var(--now-fade);
+  }
+
+  /* One picture: its name starts where the page does, and so does the rest. */
+  .stage.is-single {
+    grid-template: "frame" auto "why" auto "info" auto "story" 1fr / minmax(0, 1fr);
+  }
+
+  .is-single > .stage-title {
+    padding-inline: 0;
+    background: var(--fade);
+  }
+
+  .stage.is-single > .frame-line {
+    margin-top: calc(var(--hang) + var(--space-4));
+  }
+
+  .is-single > .frame-line + .stage-info {
+    margin-top: 0.625rem;
+  }
+
+  .stage-title + .stage-info {
+    margin-top: calc(var(--hang) + var(--space-4));
+  }
+
+  .empty-frame > .stage-title {
+    background: var(--now-fade);
+  }
+
+  .empty-frame-more {
+    padding-inline: 0;
+  }
+
+  .empty::before {
+    background-image: linear-gradient(var(--voice) 0 0);
+  }
+
+  /* What there is to say stands to the right of the line, as on a pick. */
+  .empty > :is(h1, h2, p, .btn, .empty-actions) {
+    margin-left: calc(27.5% + var(--cut-width) + var(--space-5));
+    padding-inline-start: 0;
+  }
+
+  .empty > .btn {
+    padding-inline-start: 1.25rem;
+  }
+}
+
+/* A tablet held upright has height to spare: the pictures take it. */
+@media (min-width: 48rem) and (max-aspect-ratio: 1 / 1) {
+  .stage {
+    --h: min(50vw, 100svh - 26rem);
+    --was: min(calc(var(--h) * 2 / 3), 34vw);
+  }
+}
+
+@media (min-width: 64rem) {
+  .stage {
+    grid-template:
+      "frame frame frame" auto
+      "why info story" auto
+      / var(--was) minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+
+  .stage-story {
+    margin-top: calc(var(--hang) + var(--space-4));
+  }
+
+  .stage.is-single {
+    grid-template:
+      "frame frame" auto
+      "why story" auto
+      "info story" 1fr
+      / minmax(0, 1.25fr) minmax(0, 1fr);
+    --h: clamp(
+      13rem,
+      min(calc((100vw - 2 * var(--gutter)) / 2.4444), 100svh - 22.5rem),
+      46rem
+    );
+  }
 }
