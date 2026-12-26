@@ -111,6 +111,9 @@ class Settings(BaseSettings):
     rate_limit_guest_requests: int = 30
     # Search as you type: more calls than the other guest routes, each far cheaper.
     rate_limit_guest_search_requests: int = 60
+    # Film pages open to anyone. Higher, because the function that writes a shared
+    # link's preview card asks from one address on behalf of everyone who sent one.
+    rate_limit_guest_title_requests: int = 120
     # Guest ranking is CPU + DB work that anyone on the internet can trigger, and
     # the IP limit above is only as strong as X-Forwarded-For handling (the origin
     # is directly reachable; see docs/SECURITY.md). This is the backstop that does

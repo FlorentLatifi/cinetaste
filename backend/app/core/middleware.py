@@ -259,6 +259,15 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
                 self._settings.rate_limit_window_seconds,
                 "guest_search",
             )
+        if path.startswith(f"{self._settings.api_prefix}/guest/titles/"):
+            # Asked mostly by the function behind shared links, so one address stands
+            # for many people. Its own counter: a link sent around never uses up
+            # anyone's picks, and picks never cost a link its preview card.
+            return (
+                self._settings.rate_limit_guest_title_requests,
+                self._settings.rate_limit_window_seconds,
+                "guest_title",
+            )
         if "/guest/" in path:
             return (
                 self._settings.rate_limit_guest_requests,

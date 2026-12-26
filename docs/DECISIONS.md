@@ -4,6 +4,24 @@ Lightweight ADR-style log. Newest first.
 
 ---
 
+## 2026-12-26 — A shared film has its own public route, and the CDN keeps the answer
+
+**Decision:** `GET /guest/titles/{id}` returns a film without an account. The
+CDN may keep it for an hour, and serve it for up to a week while it fetches a new
+copy. It has a limit of its own, 120 a minute.
+**Why:** a film sent to a friend opened the sign-in page. Film details rarely
+change, and a kept copy opens at once even while the free API instance sleeps.
+**The limit:** the function that will write the preview card asks from one address
+for everyone who sends a link. On the guest limit (30, shared with picks), links
+sent around would have counted as one visitor.
+**Cost:** a corrected title or story can show its old text for the first visitor
+after a quiet spell, up to a week.
+**Rejected:** making the account optional on `/titles/{id}`. One address would
+then answer differently per person, and a mistake in the cache rules would show
+someone's rating to a stranger.
+
+---
+
 ## 2026-12-26 — An account attempt is counted before it is judged
 
 **Decision:** the per-account throttle takes an attempt from the budget in one
