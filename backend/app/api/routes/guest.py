@@ -5,12 +5,13 @@ slate back. Nothing about them is stored: the answers arrive in the request,
 are ranked by the same code as For You, and are gone when it returns. If they
 then sign up, the SPA replays the answers into onboarding.
 
-All three routes are public, so they sit behind their own rate limits (see
-``RateLimitMiddleware``; search has a counter of its own) and are shaped to be
-cheap: cards for the unfiltered deck are cached, a slate is capped at 30 titles,
-identical answers are served from a short-lived cache, and ranking and search
-each run under a process-wide concurrency cap, so a flood is refused
-(503 + Retry-After) rather than queued.
+Every route here is public, so they sit behind their own rate limits (see
+``RateLimitMiddleware``; search and film pages have a counter of their own) and
+are shaped to be cheap: cards for the unfiltered deck are cached, a slate is
+capped at 30 titles, identical answers are served from a short-lived cache, a
+film page is kept by the CDN, and ranking and search each run under a
+process-wide concurrency cap, so a flood is refused (503 + Retry-After) rather
+than queued.
 """
 
 from __future__ import annotations
@@ -20,7 +21,7 @@ import logging
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, Query, Request, Response
 
 from app.api.deps import DbSession, get_settings_dep
 from app.api.schemas.titles import (
@@ -28,6 +29,7 @@ from app.api.schemas.titles import (
     GuestSearchOut,
     GuestSearchRequest,
     OnboardingCardsOut,
+    PublicTitleOut,
     RecommendationItemOut,
     RecommendationSlateOut,
     TitleSummaryOut,
@@ -68,6 +70,13 @@ GUEST_MIN_POSITIVE = 1
 # The unfiltered deck is the same for every guest, so one cached copy serves
 # them all. Short enough that a fresh ingest shows up within minutes.
 _CARDS_CACHE_TTL_SECONDS = 600
+
+# For the CDN in front of us; browsers ask it again every time. An hour fresh, then
+# up to a week old while a new copy is fetched behind the answer, so a film that was
+# opened before is there at once even while this service sleeps.
+_TITLE_CACHE_CONTROL = "public, max-age=0, s-maxage=3600, stale-while-revalidate=604800"
+# Short: it only has to absorb the same dead link asked again and again.
+_NO_TITLE_CACHE_CONTROL = "public, max-age=0, s-maxage=60"
 
 # Followers wait at most this long for the request computing the same thing before doing
 # the work themselves. A cold deck or slate takes seconds on a slow database, and the
@@ -175,6 +184,30 @@ async def guest_search(
             secret=settings.jwt_secret,
         )
     return GuestSearchOut(items=[TitleSummaryOut.from_title(t) for t in titles])
+
+
+@router.get("/titles/{title_id}", response_model=PublicTitleOut)
+async def guest_title(
+    title_id: UUID,
+    response: Response,
+    session: DbSession,
+    settings: Annotated[Settings, Depends(get_settings_dep)],
+) -> PublicTitleOut:
+    """One film, for whoever was sent a link to it.
+
+    The same answer for everyone, which is what lets the CDN keep it: the
+    signed-in page has its own route, with the viewer's rating in it.
+    """
+    title = await RecommendationService(session, settings).get_title(title_id)
+    if title is None:
+        raise AppError(
+            "Title not found",
+            status_code=404,
+            code="not_found",
+            headers={"Cache-Control": _NO_TITLE_CACHE_CONTROL},
+        )
+    response.headers["Cache-Control"] = _TITLE_CACHE_CONTROL
+    return PublicTitleOut.from_title_detail(title)
 
 
 @router.post("/recommendations", response_model=RecommendationSlateOut)

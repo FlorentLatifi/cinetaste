@@ -112,6 +112,7 @@ uses; a re-implementation would measure the re-implementation.
 | Every API endpoint | `integration/test_api_endpoints.py` |
 | Ingestion (failures, TV creators, idempotency, earlier films of a franchise, nothing older than TMDb allows) | `integration/test_catalog_ingest.py`, `test_catalog_discovery.py` |
 | A film and a series with one TMDb number, and its migration | `integration/test_shared_tmdb_ids.py`, `integration/test_catalog_ingest.py` |
+| One film without an account: the same for everyone, nothing about the viewer, how long it may be kept | `integration/test_guest_title.py`, `test_title_detail_schema.py`, `test_visitor_limit.py` |
 | Full user journey | `integration/test_api_flow.py`, `frontend/e2e/interactions.spec.ts` |
 
 ## Gaps worth knowing
