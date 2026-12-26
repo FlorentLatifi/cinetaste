@@ -4,6 +4,30 @@ Lightweight ADR-style log. Newest first.
 
 ---
 
+## 2026-12-26 — A small function writes a film's preview card
+
+**Decision:** `/titles/{id}` goes through one Vercel Function that returns the
+app's own page with the film's name, story and still in its tags. Without an
+account the page shows the film and one button, "I love this film", which makes
+it the first of the three films for picks.
+**Why:** WhatsApp and Messenger read a page without running JavaScript, so every
+film had the same card, and the link opened a sign-in form. A shared film is how
+most people will meet the site first.
+**When the API sleeps:** the function waits 2.5 s, then gives the site's own card
+and lets the CDN keep it for 30 s. A chat gives up after a few seconds, and a
+late card is no card.
+**Not a second button:** "Want to watch" needs an account, and saving without one
+belongs to the picks. One next step is easier to take than three.
+**Cost:** the first server-side code in the frontend, and a page load that waits
+for it when the CDN has no copy. If the function breaks, film links break with it;
+the rest of the site does not.
+**Rejected:** rendering the whole app on the server (a new framework for a few
+tags); a page built for each film ahead of time (about 3,750 files, out of date
+between releases); telling chats apart by their user agent (a list to maintain,
+and the app they get would differ from what a person sees).
+
+---
+
 ## 2026-12-26 — A shared film has its own public route, and the CDN keeps the answer
 
 **Decision:** `GET /guest/titles/{id}` returns a film without an account. The

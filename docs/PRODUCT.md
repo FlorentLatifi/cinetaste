@@ -70,6 +70,7 @@ If this loop is weak, no amount of pages will save the product.
 | Home feed | “For you” slate (e.g. 20 items) with diversity + light exploration | Instant value |
 | Explanations | 1–3 short reasons per item | Trust |
 | Detail | Title page: metadata, reasons, actions | Decide to watch / save |
+| Shared film | The title page opens without an account, with the film's own card in a chat, and leads to the first picks | A friend's link shows the film instead of a sign-in form |
 | Actions | Like, dislike, watchlist, not interested | Explicit + training signals |
 | Search | Simple title search (secondary) | Power users / known titles |
 | Performance | Redis cache for slates + catalog hot paths | Speed |

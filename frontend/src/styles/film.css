@@ -51,7 +51,8 @@
   padding-inline: var(--gutter);
 }
 
-.stage-facts {
+.stage-facts,
+.stage-next {
   color: var(--soft);
   font-size: 0.9375rem;
   line-height: 1.4;
@@ -627,7 +628,8 @@
     margin-top: calc(var(--hang) + var(--space-4));
   }
 
-  .stage-facts {
+  .stage-facts,
+  .stage-next {
     font-size: var(--body);
   }
 
