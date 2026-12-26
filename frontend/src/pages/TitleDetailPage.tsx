@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ApiError } from "../api/client";
 import * as titlesApi from "../api/titles";
-import type { Credit, LovedFilm, Title, TitleDetail } from "../api/titles";
+import type { LovedFilm, Title, TitleDetail } from "../api/titles";
 import {
   ActionToast,
   ACTION_TOAST_MS,
@@ -16,10 +16,10 @@ import { FilmTile } from "../components/FilmTile";
 import { Headline } from "../components/Headline";
 import { LoadFailed } from "../components/LoadFailed";
 import { PageTitle } from "../components/PageTitle";
-import { Portrait } from "../components/Portrait";
 import { RatingIcon } from "../components/RatingIcon";
 import { Reason } from "../components/Reason";
 import { Stage } from "../components/Stage";
+import { TitleCast, TitleMakers } from "../components/TitlePeople";
 import { WaitingFrame } from "../components/WaitingFrame";
 import { useAuth } from "../features/auth/AuthContext";
 import { POST_WATCH_RATINGS, ratingLabel, type RatingEvent } from "../features/taste/ratingScale";
@@ -34,26 +34,11 @@ import {
   type ViewerStatus,
 } from "../features/taste/titleStatus";
 import { WhereToWatch } from "../features/watch/WhereToWatch";
-import { filmList } from "../lib/describe";
-import { columnStretch } from "../lib/headlineShape";
 import { yearOf } from "../lib/poster";
 import { typeset } from "../lib/typeset";
 
 /** What a page that links here already knows, so the film is there at once. */
 type Passed = { title?: Title; line?: string; loved?: LovedFilm[] } | null;
-
-function people(credits: Credit[]) {
-  const crew = credits.filter((c) => c.credit_type === "crew");
-  const withJob = (jobs: string[]) => [
-    ...new Set(crew.filter((c) => jobs.includes((c.job || "").toLowerCase())).map((c) => c.name)),
-  ];
-  return {
-    cast: credits.filter((c) => c.credit_type === "cast").slice(0, 8),
-    directors: withJob(["director"]),
-    creators: withJob(["creator"]),
-    writers: withJob(["writer", "screenplay"]),
-  };
-}
 
 /** "loved it", "it was ok"… for a rated title, or null. */
 function ratedLabel(status: ViewerStatus): string | null {
@@ -141,8 +126,6 @@ export function TitleDetailPage() {
       cancelled = true;
     };
   }, [accessToken, titleId, reloadKey]);
-
-  const who = useMemo(() => people(current?.credits ?? []), [current?.credits]);
 
   function dismissToast() {
     if (toastTimer.current) {
@@ -261,8 +244,6 @@ export function TitleDetailPage() {
 
   const year = yearOf(title);
   const rated = ratedLabel(status);
-  const themes = (current?.keywords ?? []).slice(0, 6);
-  const hasCredits = [who.directors, who.creators, who.writers, themes].some((n) => n.length > 0);
 
   return (
     <article className="title-page" aria-busy={loading || undefined}>
@@ -396,35 +377,10 @@ export function TitleDetailPage() {
       <div className="title-more wrap">
         {titleId && <WhereToWatch accessToken={accessToken} titleId={titleId} />}
 
-        {hasCredits && (
-          <section className="title-credits" aria-labelledby="credits-heading">
-            <h2 id="credits-heading">Who made it</h2>
-            <dl className="rows">
-              <CreditRow label="Directed by" names={who.directors} />
-              <CreditRow label="Created by" names={who.creators} />
-              <CreditRow label="Written by" names={who.writers} />
-              <CreditRow label="Themes" names={themes} />
-            </dl>
-          </section>
-        )}
+        <TitleMakers credits={current?.credits ?? []} keywords={current?.keywords ?? []} />
       </div>
 
-      {who.cast.length > 0 && (
-        <section className="title-section wrap" aria-labelledby="cast-heading">
-          <h2 id="cast-heading">Cast</h2>
-          <ul className="cast">
-            {who.cast.map((c) => (
-              <li key={`${c.name}-${c.character || c.billing_order}`}>
-                <Portrait name={c.name} src={c.profile_url} />
-                <p className="cast-name" style={{ fontStretch: `${columnStretch(c.name)}%` }}>
-                  {c.name}
-                </p>
-                {c.character && <p className="cast-role">{c.character}</p>}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <TitleCast credits={current?.credits ?? []} />
 
       {similar.length > 0 && (
         <section className="title-section wrap" aria-labelledby="similar-heading">
@@ -448,15 +404,5 @@ export function TitleDetailPage() {
         />
       )}
     </article>
-  );
-}
-
-function CreditRow({ label, names }: { label: string; names: string[] }) {
-  if (names.length === 0) return null;
-  return (
-    <div>
-      <dt>{label}</dt>
-      <dd>{filmList(names, 6)}</dd>
-    </div>
   );
 }

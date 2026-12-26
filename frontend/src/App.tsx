@@ -34,6 +34,9 @@ const SearchPage = lazy(() =>
 const TitleDetailPage = lazy(() =>
   import("./pages/TitleDetailPage").then((m) => ({ default: m.TitleDetailPage })),
 );
+const SharedTitlePage = lazy(() =>
+  import("./pages/SharedTitlePage").then((m) => ({ default: m.SharedTitlePage })),
+);
 const WatchlistPage = lazy(() =>
   import("./pages/WatchlistPage").then((m) => ({ default: m.WatchlistPage })),
 );
@@ -142,6 +145,30 @@ function LazyProtected({ children }: { children: ReactNode }) {
   );
 }
 
+/** A film's address opens for whoever was sent it; an account adds what it knows. */
+function TitleRoute() {
+  const { user, loading, sessionLikely, signOutReason, bootstrapFailed, retryBootstrap } =
+    useAuth();
+  // "Could not tell" is not "no account": as a visitor's, their answer would
+  // go to a draft that someone already set up never sees again.
+  if (!user && sessionLikely && bootstrapFailed) {
+    return <AppLoading failed onRetry={retryBootstrap} />;
+  }
+  // Someone whose session has just ended goes where every page sends them.
+  if (!user && !signOutReason && !(loading && sessionLikely)) {
+    return (
+      <Suspense fallback={<RouteFallback />}>
+        <SharedTitlePage />
+      </Suspense>
+    );
+  }
+  return (
+    <LazyProtected>
+      <TitleDetailPage />
+    </LazyProtected>
+  );
+}
+
 export default function App() {
   return (
     <ErrorBoundary>
@@ -225,11 +252,7 @@ export default function App() {
         />
         <Route
           path="/titles/:titleId"
-          element={
-            <LazyProtected>
-              <TitleDetailPage />
-            </LazyProtected>
-          }
+          element={<TitleRoute />}
         />
         {/* Not guest-only and not protected: the link arrives by email and
             is often opened on a different device from the one used to sign

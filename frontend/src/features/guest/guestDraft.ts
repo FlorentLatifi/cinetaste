@@ -7,7 +7,8 @@
  * link opens in a new tab, and sessionStorage is per tab. It holds movie
  * opinions only — no identity — and expires after a week.
  */
-import type { OnboardingAction, OnboardingReaction } from "../../api/titles";
+import type { OnboardingAction, OnboardingReaction, Title } from "../../api/titles";
+import { isRating } from "../onboarding/constants";
 
 const KEY = "cinetaste.guestDraft.v1";
 const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -131,6 +132,22 @@ export function clearGuestDraft(): void {
   } catch {
     // Nothing to do.
   }
+}
+
+/** "I love this film", said on the film's own page instead of on the wall. */
+export function loveAsGuest(film: Pick<Title, "id" | "name" | "poster_path">): void {
+  const draft = loadGuestDraft();
+  saveGuestDraft({
+    reactions: [...draft.reactions, { title_id: film.id, action: "rate_4" }],
+    saved: draft.saved,
+    films: { [film.id]: { name: film.name, poster_path: film.poster_path } },
+  });
+}
+
+/** How many films are still missing for picks once this one is rated too. */
+export function filmsLeftAfter(draft: GuestDraft, titleId: string, needed: number): number {
+  const others = draft.reactions.filter((r) => isRating(r.action) && r.title_id !== titleId);
+  return Math.max(0, needed - 1 - others.length);
 }
 
 /** The films the guest liked, in the order they were chosen. */

@@ -59,6 +59,19 @@ export const mockSearched = {
   name: "Mock Searched Film",
 };
 
+/** The film a link leads to: on no wall, so where it shows it came from the link. */
+export const mockSharedTitle = {
+  ...mockTitle,
+  id: "cdcdcdcd-cdcd-4dcd-8dcd-cdcdcdcdcdcd",
+  name: "Mock Shared Film",
+  overview: "A film that a friend sent, with a story of its own.",
+  credits: [
+    { name: "Ava Voss", credit_type: "crew", job: "Director", character: null, billing_order: null, profile_url: null },
+    { name: "Ben Oduya", credit_type: "cast", job: null, character: "The Driver", billing_order: 0, profile_url: null },
+  ],
+  keywords: ["road trip"],
+};
+
 /** The reason the first guest pick gives, as the API words it: two lines. */
 export const mockReason = `Because you loved ${mockTitle.name}.\nSame director, Ava Voss.`;
 
@@ -308,6 +321,18 @@ export async function installApiMock(
     if (method === "GET" && path.startsWith("/guest/cards")) {
       const exclude = new Set(url.searchParams.getAll("exclude"));
       await route.fulfill(json({ items: mockDeck.filter((t) => !exclude.has(t.id)) }));
+      return;
+    }
+
+    if (method === "GET" && path.startsWith("/guest/titles/")) {
+      const id = path.slice("/guest/titles/".length);
+      if (id === mockSharedTitle.id) {
+        await route.fulfill(json(mockSharedTitle));
+      } else if (id.length === 36) {
+        await route.fulfill(json({ message: "Title not found", code: "not_found" }, 404));
+      } else {
+        await route.fulfill(json({ message: "Input should be a valid UUID", code: "validation_error" }, 422));
+      }
       return;
     }
 
@@ -689,7 +714,7 @@ export async function installApiMock(
         json({
           my_state: opts.detailState ?? null,
           my_rating: opts.detailRating ?? null,
-          ...mockTitle,
+          ...(path.endsWith(mockSharedTitle.id) ? mockSharedTitle : mockTitle),
           credits: [
             {
               name: "Jane Director",

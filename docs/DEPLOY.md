@@ -264,6 +264,15 @@ openssl rand -hex 32
 
 `frontend/vercel.json` enables SPA fallback + basic security headers.
 
+It also sends `/titles/:id` to a Vercel Function, `frontend/api/title.ts`, which
+puts the film's own preview card in the page
+([ARCHITECTURE.md](ARCHITECTURE.md#a-films-link-titlesid)). There is nothing to
+set up: Vercel builds it with the site, `includeFiles` gives it the built
+`index.html`, and it finds the live site by `VERCEL_PROJECT_PRODUCTION_URL`,
+which Vercel sets itself (Settings → Environment Variables → *Automatically
+expose System Environment Variables*, on by default). Without that variable the
+page works and every film gets the site's own card.
+
 ---
 
 ## 3. Railway alternative (API)

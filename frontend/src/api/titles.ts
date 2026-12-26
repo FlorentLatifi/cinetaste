@@ -27,9 +27,13 @@ export type Title = {
   poster_url: string | null;
 };
 
-export type TitleDetail = Title & {
+/** A film as anyone may see it. */
+export type PublicTitle = Title & {
   credits: Credit[];
   keywords: string[];
+};
+
+export type TitleDetail = PublicTitle & {
   /** The viewer's relationship to this title (watchlist, like, …), if any. */
   my_state?: string | null;
   /** The exact rating event (rate_1 … rate_4, mid) when they rated it. */
