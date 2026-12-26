@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   clearGuestDraft,
+  filmsLeftAfter,
   hasGuestDraft,
   likedFilmNames,
   likedFilms,
   loadGuestDraft,
+  loveAsGuest,
   saveGuestDraft,
 } from "./guestDraft";
 
@@ -235,5 +237,45 @@ describe("the films behind the answers", () => {
       JSON.stringify({ reactions: [], saved: ["x"], films: "?", savedAt: 1_000 }),
     );
     expect(loadGuestDraft(2_000).films).toEqual({});
+  });
+});
+
+describe("a film loved on its own page", () => {
+  const film = { id: "f", name: "Whiplash", poster_path: "/w.jpg" };
+
+  it("joins the films already answered, saved picks included", () => {
+    saveGuestDraft({ reactions: [{ title_id: "a", action: "rate_4" }], saved: ["x"] });
+    loveAsGuest(film);
+    const draft = loadGuestDraft();
+    expect(draft.reactions).toEqual([
+      { title_id: "a", action: "rate_4" },
+      { title_id: "f", action: "rate_4" },
+    ]);
+    expect(draft.saved).toEqual(["x"]);
+    expect(likedFilms(draft)).toEqual([{ name: "Whiplash", poster_path: "/w.jpg" }]);
+  });
+
+  it("replaces what was said about it before", () => {
+    saveGuestDraft({ reactions: [{ title_id: "f", action: "rate_1" }], saved: [] });
+    loveAsGuest(film);
+    expect(loadGuestDraft().reactions).toEqual([{ title_id: "f", action: "rate_4" }]);
+  });
+
+  it("counts what is still missing, without counting it twice", () => {
+    expect(filmsLeftAfter(loadGuestDraft(), "f", 3)).toBe(2);
+    saveGuestDraft({
+      reactions: [
+        { title_id: "f", action: "rate_4" },
+        { title_id: "a", action: "mid" },
+        { title_id: "b", action: "haven't_seen" },
+      ],
+      saved: [],
+    });
+    expect(filmsLeftAfter(loadGuestDraft(), "f", 3)).toBe(1);
+    saveGuestDraft({
+      reactions: ["a", "b", "c", "d"].map((id) => ({ title_id: id, action: "rate_4" as const })),
+      saved: [],
+    });
+    expect(filmsLeftAfter(loadGuestDraft(), "f", 3)).toBe(0);
   });
 });

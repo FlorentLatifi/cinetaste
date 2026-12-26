@@ -1199,15 +1199,15 @@ test("Guest: a pick you've already seen can be rated, not only passed", async ({
   expect(draft.reactions).toContainEqual({ title_id: mockSecondPick.id, action: "rate_4" });
 });
 
-test("A shared title link survives signing in", async ({ page }) => {
+test("A link to a page that needs an account survives signing in", async ({ page }) => {
   await installApiMock(page, { signedOut: true });
-  await page.goto(`/titles/${mockTitle.id}`);
+  await page.goto("/watchlist");
   await expect(page).toHaveURL(/\/login$/);
 
   await page.getByLabel("Email").fill("someone@example.com");
   await page.getByLabel("Password", { exact: true }).fill(MOCK_SIGNUP_PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
 
-  await expect(page).toHaveURL(new RegExp(`/titles/${mockTitle.id}$`));
-  await expect(page.getByRole("heading", { name: mockTitle.name })).toBeVisible();
+  await expect(page).toHaveURL(/\/watchlist$/);
+  await expect(page.getByRole("heading", { name: "Watchlist", level: 1 })).toBeVisible();
 });

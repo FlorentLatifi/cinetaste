@@ -100,10 +100,11 @@ for its turn gets 503 with `Retry-After`. A two-letter search reads the whole
 catalog, so without this cap one visitor's burst, inside the limit, held every
 database connection and made other requests fail.
 `GET /guest/titles/{id}` has its own as well (`RATE_LIMIT_GUEST_TITLE_REQUESTS`,
-120 a minute). It is higher because it is meant to be asked by the function that
-writes a shared link's preview card, from one address for every link sent.
+120 a minute). It is higher because the function that writes a shared link's
+preview card asks it, from one address for every link sent.
 Someone asking for many made-up ids through that function can use the counter up;
-picks, search and sign-in are not touched by it.
+picks, search and sign-in are not touched by it. Films the CDN already has keep
+their card, and the others get the site's own for up to a minute.
 
 The visitor's address comes from `X-Vercel-Forwarded-For`, which Vercel writes
 itself. It is believed only while `ORIGIN_SECRET` is set, because then nobody
@@ -189,6 +190,23 @@ written down.
   failed deploy and not an open door.
 - The value lives in Vercel and Render only. It must never get a `VITE_` name,
   which would publish it in the JavaScript bundle.
+
+## The function behind a film's link
+
+`frontend/api/title.ts` writes the preview card of `/titles/{id}`
+([ARCHITECTURE.md](ARCHITECTURE.md#a-films-link-titlesid)).
+
+- **It sees the address and nothing else.** A direct call to `/api/title` matches
+  the `routes` rule, so its headers carry `X-Origin-Secret`. The function hands
+  only `request.url` to the code that builds the page, logs nothing, and calls
+  the API through the live site, where Vercel adds the secret again. It never
+  needs the value.
+- **An id is a UUID or nothing.** Anything else is a 404 before any request, so
+  the address cannot steer where the function connects.
+- **A film's words are escaped** before they go into the HTML, and its image is
+  taken only as a TMDb file name, never as an address.
+- `frontend/src/titlePage.test.ts` holds all of this, quotes, `</title>`,
+  `<script>` and `$&` included.
 
 ## Authorization
 

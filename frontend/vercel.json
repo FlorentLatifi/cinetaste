@@ -14,10 +14,21 @@
       "continue": true
     }
   ],
+  "functions": {
+    "api/title.ts": {
+      "includeFiles": "dist/index.html",
+      "regions": ["fra1"],
+      "maxDuration": 10
+    }
+  },
   "rewrites": [
     {
       "source": "/api/:path*",
       "destination": "https://cinetaste-api-eu.onrender.com/api/:path*"
+    },
+    {
+      "source": "/titles/:id",
+      "destination": "/api/title"
     },
     {
       "source": "/((?!api/|assets/).*)",
