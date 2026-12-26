@@ -18,7 +18,7 @@ from app.core.security import (
     hash_token,
     verify_password_async,
 )
-from app.core.throttle import guard_identity, record_attempt
+from app.core.throttle import check_password, count_attempt
 from app.domain.exceptions import AppError, ConflictError, ForbiddenError, UnauthorizedError
 from app.infrastructure.db.models.user import (
     EmailVerificationToken,
@@ -113,8 +113,7 @@ class AuthService:
         normalized = email.strip().lower()
         # Every request counts: the abuse is mailing an address over and over,
         # which looks like success from here.
-        await guard_identity(normalized, scope="signup", settings=self._settings)
-        await record_attempt(normalized, scope="signup", settings=self._settings)
+        await count_attempt(normalized, scope="signup", settings=self._settings)
 
         now = datetime.now(UTC)
         # Housekeeping on the write path keeps the table small without a job.
@@ -208,9 +207,12 @@ class AuthService:
         # The token alone is not enough: someone signing up as another person
         # gets the link sent to that person, who must not be able to finish an
         # account whose password the impostor chose.
-        await guard_identity(stored.email, scope="confirm", settings=self._settings)
-        if not await verify_password_async(password, stored.password_hash):
-            await record_attempt(stored.email, scope="confirm", settings=self._settings)
+        if not await check_password(
+            stored.email,
+            scope="confirm",
+            settings=self._settings,
+            check=lambda: verify_password_async(password, stored.password_hash),
+        ):
             raise UnauthorizedError(
                 "That isn't the password you chose when signing up.",
                 code="invalid_credentials",
@@ -242,20 +244,23 @@ class AuthService:
 
     async def login(self, *, email: str, password: str) -> tuple[User, str, str]:
         normalized = email.strip().lower()
+
+        async def matching_user() -> User | None:
+            user = await self._session.scalar(select(User).where(User.email == normalized))
+            if user is None:
+                # Same cost as a real check, so response time doesn't reveal accounts.
+                await burn_password_check(password)
+                return None
+            return user if await verify_password_async(password, user.password_hash) else None
+
         # Throttle per account as well as per IP: the IP key is only as honest
         # as the proxy chain, and this one also covers attempts spread over
-        # many addresses. Checked before the lookup so an exhausted budget
+        # many addresses. Counted before the lookup so an exhausted budget
         # answers identically whether or not the account exists.
-        await guard_identity(normalized, scope="login", settings=self._settings)
-
-        user = await self._session.scalar(select(User).where(User.email == normalized))
+        user = await check_password(
+            normalized, scope="login", settings=self._settings, check=matching_user
+        )
         if user is None:
-            # Same cost as a real check, so response time doesn't reveal accounts.
-            await burn_password_check(password)
-            await record_attempt(normalized, scope="login", settings=self._settings)
-            raise UnauthorizedError("Invalid email or password", code="invalid_credentials")
-        if not await verify_password_async(password, user.password_hash):
-            await record_attempt(normalized, scope="login", settings=self._settings)
             raise UnauthorizedError("Invalid email or password", code="invalid_credentials")
 
         # Only failures are counted, so an active user is never locked out.
@@ -353,10 +358,9 @@ class AuthService:
         normalized = email.strip().lower()
         # Every request counts here, not just failures: the abuse is mailing a
         # real address repeatedly, which from the server's side looks like
-        # success. Guard and count before the lookup so the behaviour is
-        # identical for registered and unregistered addresses.
-        await guard_identity(normalized, scope="reset", settings=self._settings)
-        await record_attempt(normalized, scope="reset", settings=self._settings)
+        # success. Count before the lookup so the behaviour is identical for
+        # registered and unregistered addresses.
+        await count_attempt(normalized, scope="reset", settings=self._settings)
 
         user = await self._session.scalar(select(User).where(User.email == normalized))
         if user is None:
@@ -480,8 +484,7 @@ class AuthService:
                 code="email_unavailable",
             )
 
-        await guard_identity(user.email, scope="verify", settings=self._settings)
-        await record_attempt(user.email, scope="verify", settings=self._settings)
+        await count_attempt(user.email, scope="verify", settings=self._settings)
 
         await self._session.execute(
             update(EmailVerificationToken)
@@ -580,9 +583,12 @@ class AuthService:
         token could otherwise use this endpoint to brute-force the password.
         """
         identity = str(user.id)
-        await guard_identity(identity, scope="delete", settings=self._settings)
-        if not await verify_password_async(password, user.password_hash):
-            await record_attempt(identity, scope="delete", settings=self._settings)
+        if not await check_password(
+            identity,
+            scope="delete",
+            settings=self._settings,
+            check=lambda: verify_password_async(password, user.password_hash),
+        ):
             raise ForbiddenError("Password is incorrect", code="invalid_credentials")
 
         await self._session.execute(delete(RefreshToken).where(RefreshToken.user_id == user.id))

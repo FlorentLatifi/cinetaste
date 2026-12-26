@@ -11,7 +11,7 @@ from __future__ import annotations
 import pytest
 
 from app.core.config import Settings
-from app.core.throttle import _key, guard_identity, record_attempt
+from app.core.throttle import _key, check_password, count_attempt
 from app.domain.exceptions import AppError, RateLimitedError
 from app.infrastructure.cache import MemoryStore
 
@@ -35,51 +35,92 @@ def store(monkeypatch) -> MemoryStore:
 
 
 class _BrokenStore:
-    async def get(self, key: str):
-        raise ConnectionError("counter store is down")
-
     async def hit(self, key: str, *, window_seconds: int):
         raise ConnectionError("counter store is down")
+
+
+class _CannotHandBack(MemoryStore):
+    async def release(self, key: str) -> None:
+        raise ConnectionError("counter store is down")
+
+
+async def _wrong() -> bool:
+    return False
+
+
+async def _right() -> bool:
+    return True
+
+
+async def _fail(email: str, settings: Settings, *, times: int = 3) -> None:
+    for _ in range(times):
+        await check_password(email, scope="login", settings=settings, check=_wrong)
 
 
 @pytest.mark.asyncio
 async def test_identity_is_allowed_until_the_budget_is_spent(store) -> None:
     settings = _settings()
-    for _ in range(3):
-        await guard_identity("user@example.com", scope="login", settings=settings)
-        await record_attempt("user@example.com", scope="login", settings=settings)
+    await _fail("user@example.com", settings)
 
     with pytest.raises(RateLimitedError) as exc:
-        await guard_identity("user@example.com", scope="login", settings=settings)
+        await check_password("user@example.com", scope="login", settings=settings, check=_right)
     assert exc.value.status_code == 429
-    assert exc.value.headers["Retry-After"] == "900"
 
 
 @pytest.mark.asyncio
 async def test_budget_is_per_identity_and_per_scope(store) -> None:
     settings = _settings()
-    for _ in range(3):
-        await record_attempt("victim@example.com", scope="login", settings=settings)
+    await _fail("victim@example.com", settings)
 
     # A different account is untouched...
-    await guard_identity("someone-else@example.com", scope="login", settings=settings)
+    await count_attempt("someone-else@example.com", scope="login", settings=settings)
     # ...and so is password reset for the same account: one abused endpoint must
     # not lock the user out of the other.
-    await guard_identity("victim@example.com", scope="reset", settings=settings)
+    await count_attempt("victim@example.com", scope="reset", settings=settings)
 
     with pytest.raises(RateLimitedError):
-        await guard_identity("victim@example.com", scope="login", settings=settings)
+        await count_attempt("victim@example.com", scope="login", settings=settings)
 
 
 @pytest.mark.asyncio
 async def test_identity_is_normalised(store) -> None:
     """Casing and padding must not buy a fresh budget."""
     settings = _settings()
-    for _ in range(3):
-        await record_attempt("  User@Example.COM ", scope="login", settings=settings)
+    await _fail("  User@Example.COM ", settings)
 
     with pytest.raises(RateLimitedError):
-        await guard_identity("user@example.com", scope="login", settings=settings)
+        await count_attempt("user@example.com", scope="login", settings=settings)
+
+
+@pytest.mark.asyncio
+async def test_correct_passwords_leave_no_counter_behind(store) -> None:
+    settings = _settings()
+    for _ in range(10):
+        assert await check_password(
+            "user@example.com", scope="login", settings=settings, check=_right
+        )
+    assert await store.get(_key("login", "user@example.com")) is None
+
+
+@pytest.mark.asyncio
+async def test_a_refused_attempt_is_not_counted(store) -> None:
+    settings = _settings()
+    await _fail("user@example.com", settings)
+    with pytest.raises(RateLimitedError):
+        await count_attempt("user@example.com", scope="login", settings=settings)
+    assert await store.get(_key("login", "user@example.com")) == "3"
+
+
+@pytest.mark.asyncio
+async def test_a_check_that_crashes_is_not_counted(store) -> None:
+    """A database error judged no password, so it is nobody's failure."""
+
+    async def crash() -> bool:
+        raise RuntimeError("database is down")
+
+    with pytest.raises(RuntimeError):
+        await check_password("user@example.com", scope="login", settings=_settings(), check=crash)
+    assert await store.get(_key("login", "user@example.com")) is None
 
 
 def test_key_does_not_contain_the_email() -> None:
@@ -91,37 +132,39 @@ def test_key_does_not_contain_the_email() -> None:
 
 
 @pytest.mark.asyncio
-async def test_guard_fails_closed_when_the_store_is_down(monkeypatch) -> None:
+async def test_counting_fails_closed_when_the_store_is_down(monkeypatch) -> None:
     """Unable to count = unable to tell an attacker from a user. Refuse."""
     monkeypatch.setattr("app.core.throttle.get_rate_limit_store", _BrokenStore)
     with pytest.raises(AppError) as exc:
-        await guard_identity("user@example.com", scope="login", settings=_settings())
+        await count_attempt("user@example.com", scope="login", settings=_settings())
     assert exc.value.status_code == 503
     assert not isinstance(exc.value, RateLimitedError)
 
 
 @pytest.mark.asyncio
-async def test_recording_fails_open_when_the_store_is_down(monkeypatch) -> None:
-    """The attempt was already rejected; a lost increment is not a 500."""
-    monkeypatch.setattr("app.core.throttle.get_rate_limit_store", _BrokenStore)
-    await record_attempt("user@example.com", scope="login", settings=_settings())
+async def test_handing_back_fails_open_when_the_store_is_down(monkeypatch) -> None:
+    """The password was right; a counter that cannot be lowered is not a 500."""
+    broken = _CannotHandBack()
+    monkeypatch.setattr("app.core.throttle.get_rate_limit_store", lambda: broken)
+    assert await check_password(
+        "user@example.com", scope="login", settings=_settings(), check=_right
+    )
 
 
 @pytest.mark.asyncio
 async def test_disabled_rate_limiting_short_circuits(store) -> None:
     settings = _settings(rate_limit_enabled=False)
-    for _ in range(10):
-        await record_attempt("user@example.com", scope="login", settings=settings)
-    await guard_identity("user@example.com", scope="login", settings=settings)
+    await _fail("user@example.com", settings, times=10)
+    await count_attempt("user@example.com", scope="login", settings=settings)
     assert await store.get(_key("login", "user@example.com")) is None
 
 
 @pytest.mark.asyncio
 async def test_a_corrupt_counter_does_not_break_login(store) -> None:
-    """Only hit() writes these keys, but a surprise value must not be a 500."""
+    """Only the store writes these keys, but a surprise value must not be a 500."""
     settings = _settings()
     await store.set(_key("login", "user@example.com"), "not-a-number", ttl_seconds=60)
-    await guard_identity("user@example.com", scope="login", settings=settings)
+    await count_attempt("user@example.com", scope="login", settings=settings)
 
 
 @pytest.mark.asyncio

@@ -13,12 +13,17 @@ Only failures are counted. Someone who keeps signing in correctly is never
 locked out, while an attacker — whose attempts are failures by definition —
 runs out of budget. The identifier is hashed before it becomes a key so no
 email address lands in Redis or in a log line.
+
+An attempt is counted *before* it is judged, in one atomic step, and handed back
+if the password was right. Reading the counter first and adding to it afterwards
+let every request sent at the same moment pass on the same reading.
 """
 
 from __future__ import annotations
 
 import hashlib
 import logging
+from collections.abc import Awaitable, Callable
 
 from app.core.config import Settings
 from app.domain.exceptions import AppError, RateLimitedError
@@ -32,8 +37,8 @@ def _key(scope: str, identifier: str) -> str:
     return f"rl:acct:{scope}:{digest[:32]}"
 
 
-async def guard_identity(identifier: str, *, scope: str, settings: Settings) -> None:
-    """Reject the request when this identity is out of failure budget.
+async def count_attempt(identifier: str, *, scope: str, settings: Settings) -> None:
+    """Take one attempt from this identity's budget, or reject the request.
 
     Fails **closed**: if the counter store is unreachable we cannot tell an
     attacker from a legitimate user, and an open door on a credential endpoint
@@ -44,7 +49,9 @@ async def guard_identity(identifier: str, *, scope: str, settings: Settings) -> 
 
     window = settings.rate_limit_account_window_seconds
     try:
-        raw = await get_rate_limit_store().get(_key(scope, identifier))
+        attempts, _ = await get_rate_limit_store().hit(
+            _key(scope, identifier), window_seconds=window
+        )
     except Exception as exc:  # noqa: BLE001 — store down; do not guess
         logger.warning("account_throttle_unavailable scope=%s", scope, exc_info=True)
         raise AppError(
@@ -53,32 +60,46 @@ async def guard_identity(identifier: str, *, scope: str, settings: Settings) -> 
             code="rate_limit_unavailable",
         ) from exc
 
-    try:
-        failures = int(raw) if raw is not None else 0
-    except (TypeError, ValueError):
-        # Only hit() writes these keys, so this should not happen — but a
-        # surprising value must not turn a login into a 500.
-        logger.warning("account_throttle_unreadable_counter scope=%s", scope)
-        failures = 0
-
-    if failures >= settings.rate_limit_account_failures:
+    if attempts > settings.rate_limit_account_failures:
+        # A refused attempt was never made, so it must not stay counted: it would
+        # outlast an attempt that is handed back and keep the budget spent.
+        await _hand_back(identifier, scope=scope, settings=settings)
         # Deliberately the same wording for every scope: the response must not
         # confirm that the address belongs to an account.
         raise RateLimitedError(retry_after=window)
 
 
-async def record_attempt(identifier: str, *, scope: str, settings: Settings) -> None:
-    """Count one attempt against this identity.
+async def check_password[Result](
+    identifier: str,
+    *,
+    scope: str,
+    settings: Settings,
+    check: Callable[[], Awaitable[Result]],
+) -> Result:
+    """Run a password ``check`` inside this identity's failure budget.
 
-    Fails **open**: the attempt has already been rejected, and losing a counter
-    increment must never turn into a 500 on a login that correctly said no.
+    A falsy result is a failure and stays counted. A truthy one is handed back,
+    and so is a check that raised, because no password was judged.
+    """
+    await count_attempt(identifier, scope=scope, settings=settings)
+    try:
+        result = await check()
+    except Exception:
+        await _hand_back(identifier, scope=scope, settings=settings)
+        raise
+    if result:
+        await _hand_back(identifier, scope=scope, settings=settings)
+    return result
+
+
+async def _hand_back(identifier: str, *, scope: str, settings: Settings) -> None:
+    """Return one counted attempt to the budget.
+
+    Fails **open**: losing this must never turn a correct password into a 500.
     """
     if not settings.rate_limit_enabled:
         return
     try:
-        await get_rate_limit_store().hit(
-            _key(scope, identifier),
-            window_seconds=settings.rate_limit_account_window_seconds,
-        )
+        await get_rate_limit_store().release(_key(scope, identifier))
     except Exception:  # noqa: BLE001
         logger.warning("account_throttle_write_failed scope=%s", scope, exc_info=True)

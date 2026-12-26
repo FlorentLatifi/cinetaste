@@ -4,6 +4,24 @@ Lightweight ADR-style log. Newest first.
 
 ---
 
+## 2026-12-26 — An account attempt is counted before it is judged
+
+**Decision:** the per-account throttle takes an attempt from the budget in one
+atomic step (`hit`), before the password is checked, and hands it back
+(`release`) if the password was right or the check crashed. Reset, sign-up and
+resend count every request and hand nothing back.
+**Why:** reading the counter and adding to it later let parallel requests all
+pass on the same reading. A test sent 30 wrong logins at once against a budget
+of 10, and all 30 were checked.
+**Kept:** only failures stay counted, so someone who signs in correctly is never
+locked out. Counting fails closed; handing back fails open.
+**Cost:** more correct sign-ins to one account at the same moment than the budget
+has left get a 429. Nothing is recorded, and the next try works.
+**Rejected:** a lock per account around the password check. It holds only within
+one process, so with Redis and several workers it would not hold at all.
+
+---
+
 ## 2026-12-25 — The front page searches under the films, and two known films are enough to start
 
 **Decision:** below the films to tap there is a search field. It asks 300 ms after
