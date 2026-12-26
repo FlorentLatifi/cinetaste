@@ -668,6 +668,17 @@ class RecommendationService:
         rows = await self._session.scalars(select(Title.id).where(Title.id.in_(title_ids)))
         return set(rows.all())
 
+    async def ids_with_a_story(self, *, limit: int) -> list[UUID]:
+        """Titles whose page says something; without an overview it is a name and a picture."""
+        rows = await self._session.scalars(
+            select(Title.id)
+            .where(func.trim(func.coalesce(Title.overview, "")) != "")
+            # The same films in the same order, so a new copy differs only by real changes.
+            .order_by(Title.id)
+            .limit(limit)
+        )
+        return list(rows.all())
+
     async def title_exists(self, title_id: UUID) -> bool:
         return (
             await self._session.scalar(

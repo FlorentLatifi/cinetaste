@@ -199,7 +199,7 @@ The same address serves a chat, a visitor and someone signed in.
 A chat reads a page's tags without running JavaScript, so the app cannot write
 them itself. The function takes the built `index.html` and changes the title,
 the description and the `og:` and `twitter:` tags; the rest is the app, to the
-letter. It is the only server-side code in the frontend, and the logic is in
+letter. The logic is in
 `frontend/api/_titlePage.ts` (a leading `_` keeps Vercel from publishing it).
 
 | Case | Answer | Kept by the CDN |
@@ -213,6 +213,19 @@ visitor and `TitleDetailPage` to an account. The visitor's page has one button,
 "I love this film": it puts the film in the guest draft and opens the front page,
 where two more give picks. `vite` and `vite preview` don't run the function;
 there the page opens with the site's own card.
+
+## The sitemap: `/sitemap.xml`
+
+`frontend/api/sitemap.ts`, the other function in the frontend, asks
+`GET /api/v1/guest/titles` for the ids of every film with a story and writes the
+front page and those films as XML. The CDN keeps both answers for a day, then up
+to a week more while a new copy is made. When the API can't answer, the sitemap
+is a 503 that asks to come back, never a shorter list. One file holds 50,000
+addresses; the catalog has about 3,750.
+
+`robots.txt` names the sitemap and lets a search engine read
+`/api/v1/guest/titles/`. A film's page is drawn in the browser from that answer,
+so with the whole API closed a search engine would see it empty.
 
 ## Cross-cutting
 

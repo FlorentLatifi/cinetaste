@@ -296,6 +296,12 @@ class GuestSearchRequest(StrictModel):
         return value
 
 
+class PublicTitleIdsOut(BaseModel):
+    """Every film with a page worth finding, for the sitemap."""
+
+    ids: list[UUID]
+
+
 class GuestSearchOut(BaseModel):
     items: list[TitleSummaryOut]
 
