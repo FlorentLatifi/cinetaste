@@ -273,6 +273,12 @@ which Vercel sets itself (Settings → Environment Variables → *Automatically
 expose System Environment Variables*, on by default). Without that variable the
 page works and every film gets the site's own card.
 
+`/sitemap.xml` is a second function, `frontend/api/sitemap.ts`. It asks the live
+site, so on a preview it lists what production has. When a release adds an API
+route, Vercel can be live minutes before Render: until then it answers 503.
+`robots.txt` holds the site's full address; change it there too if the domain
+changes.
+
 ---
 
 ## 3. Railway alternative (API)

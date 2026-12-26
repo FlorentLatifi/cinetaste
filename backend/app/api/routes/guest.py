@@ -29,6 +29,7 @@ from app.api.schemas.titles import (
     GuestSearchOut,
     GuestSearchRequest,
     OnboardingCardsOut,
+    PublicTitleIdsOut,
     PublicTitleOut,
     RecommendationItemOut,
     RecommendationSlateOut,
@@ -77,6 +78,10 @@ _CARDS_CACHE_TTL_SECONDS = 600
 _TITLE_CACHE_CONTROL = "public, max-age=0, s-maxage=3600, stale-while-revalidate=604800"
 # Short: it only has to absorb the same dead link asked again and again.
 _NO_TITLE_CACHE_CONTROL = "public, max-age=0, s-maxage=60"
+# The catalog changes about once a week, and a crawler can wait a day to hear of it.
+_TITLE_IDS_CACHE_CONTROL = "public, max-age=0, s-maxage=86400, stale-while-revalidate=604800"
+# What one sitemap file may list, less the front page.
+_MAX_TITLE_IDS = 49_999
 
 # Followers wait at most this long for the request computing the same thing before doing
 # the work themselves. A cold deck or slate takes seconds on a slow database, and the
@@ -184,6 +189,21 @@ async def guest_search(
             secret=settings.jwt_secret,
         )
     return GuestSearchOut(items=[TitleSummaryOut.from_title(t) for t in titles])
+
+
+@router.get("/titles", response_model=PublicTitleIdsOut)
+async def guest_title_ids(
+    response: Response,
+    session: DbSession,
+    settings: Annotated[Settings, Depends(get_settings_dep)],
+) -> PublicTitleIdsOut:
+    """The films a search engine may list, asked by the function behind /sitemap.xml.
+
+    Only ids: their pages are public already, and the rest is on them.
+    """
+    ids = await RecommendationService(session, settings).ids_with_a_story(limit=_MAX_TITLE_IDS)
+    response.headers["Cache-Control"] = _TITLE_IDS_CACHE_CONTROL
+    return PublicTitleIdsOut(ids=ids)
 
 
 @router.get("/titles/{title_id}", response_model=PublicTitleOut)

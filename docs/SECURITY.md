@@ -205,6 +205,8 @@ written down.
   the address cannot steer where the function connects.
 - **A film's words are escaped** before they go into the HTML, and its image is
   taken only as a TMDb file name, never as an address.
+- **The sitemap's function** (`frontend/api/sitemap.ts`) takes nothing at all from
+  the request, and writes an id into the XML only if it is a UUID.
 - `frontend/src/titlePage.test.ts` holds all of this, quotes, `</title>`,
   `<script>` and `$&` included.
 
@@ -219,6 +221,9 @@ written under the authenticated user's id.
 to everyone, so nothing about the viewer may be in it: its schema
 (`PublicTitleOut`) has no such field, the route never reads the token, and
 `tests/integration/test_guest_title.py` asks with a session and compares.
+`/guest/titles` lists the ids of those same public films and nothing else. It
+makes copying the catalog easier, but opens nothing that was closed, and each
+film asked for still counts against the limit above.
 
 `get_current_user` loads the user from the database on every request rather
 than trusting the token's contents, so deleting an account invalidates its
