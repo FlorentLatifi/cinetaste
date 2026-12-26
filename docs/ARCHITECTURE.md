@@ -184,6 +184,36 @@ One film for someone who was sent a link to it. It is the signed-in
 CDN may keep it: an hour fresh, then up to a week old while a new copy is
 fetched. An unknown film is a 404, kept for a minute.
 
+## A film's link: `/titles/{id}`
+
+The same address serves a chat, a visitor and someone signed in.
+
+```
+/titles/{id} ──▶ Vercel's CDN ──miss──▶ frontend/api/title.ts (Node, Frankfurt)
+                                           │ GET /api/v1/guest/titles/{id}
+                                           │ through the live site, at most 2.5 s
+                                           ▼
+                             the built index.html, with the film's tags
+```
+
+A chat reads a page's tags without running JavaScript, so the app cannot write
+them itself. The function takes the built `index.html` and changes the title,
+the description and the `og:` and `twitter:` tags; the rest is the app, to the
+letter. It is the only server-side code in the frontend, and the logic is in
+`frontend/api/_titlePage.ts` (a leading `_` keeps Vercel from publishing it).
+
+| Case | Answer | Kept by the CDN |
+|---|---|---|
+| The film exists | its name, story and still | 1 hour, then up to a day old while a new copy is made |
+| No such film, or not an id | 404 with the app, which says so | 1 minute |
+| The API sleeps, is busy or fails | the site's own card | 30 seconds |
+
+In the browser, `TitleRoute` (`App.tsx`) then shows `SharedTitlePage` to a
+visitor and `TitleDetailPage` to an account. The visitor's page has one button,
+"I love this film": it puts the film in the guest draft and opens the front page,
+where two more give picks. `vite` and `vite preview` don't run the function;
+there the page opens with the site's own card.
+
 ## Cross-cutting
 
 - **Config** — `pydantic-settings`, one `Settings` object. `APP_ENV` is

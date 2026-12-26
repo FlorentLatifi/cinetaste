@@ -1,6 +1,6 @@
 import { apiFetch } from "./client";
 import { retryWhileUnavailable } from "./retry";
-import type { OnboardingReaction, RecommendationItem, Title } from "./titles";
+import type { OnboardingReaction, PublicTitle, RecommendationItem, Title } from "./titles";
 
 /**
  * Guest mode: no token is sent and nothing is stored server-side. The answers
@@ -13,6 +13,13 @@ export function getGuestCards(opts?: { limit?: number; exclude?: string[] }) {
   for (const id of opts?.exclude ?? []) params.append("exclude", id);
   const qs = params.toString();
   return apiFetch<{ items: Title[] }>(`/guest/cards${qs ? `?${qs}` : ""}`, {}, null);
+}
+
+/** One film, for whoever was sent a link to it. */
+export function getGuestTitle(titleId: string) {
+  return retryWhileUnavailable(() =>
+    apiFetch<PublicTitle>(`/guest/titles/${encodeURIComponent(titleId)}`, {}, null),
+  );
 }
 
 /** Three rows of posters on a phone, one on a wide screen. The API allows ten. */

@@ -28,6 +28,7 @@ export default defineConfig({
       // are covered by the Playwright suite, and counting them here would turn
       // one number into a blend of two different kinds of testing.
       include: [
+        "api/_titlePage.ts",
         "src/lib/**/*.ts",
         "src/features/taste/**/*.ts",
         "src/api/tokenStore.ts",
