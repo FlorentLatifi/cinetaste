@@ -4,6 +4,27 @@ Lightweight ADR-style log. Newest first.
 
 ---
 
+## 2026-12-26 — A sitemap, with modest hopes
+
+**Decision:** `/sitemap.xml` lists the front page and every film with a story.
+`robots.txt` names it and opens the one API route a film's page is drawn from.
+**Why:** no page a search engine may read links to a film, so it had no way to
+find them. Listing them alone would not have helped: with all of `/api/` closed it
+would have seen every film page empty.
+**What to expect:** little. The stories are TMDb's words, which many sites carry,
+and search engines rarely rank a copy. It is here because it is small.
+**No dates in it:** the only one we have moves with every refetch from TMDb, and
+Google ignores dates that are not reliably right.
+**Cost:** a second small function, and the domain written once more, in
+`robots.txt`, which needs a full address.
+**Rejected:** a file made at build time (the build would need the API, and it
+would age between releases); pointing `robots.txt` straight at the API (Google
+recommends the root, because a sitemap counts for the folder it is in); a second
+`routes` rule that adds the origin secret for `/sitemap.xml` (one place for the
+secret is easier to keep right).
+
+---
+
 ## 2026-12-26 — A small function writes a film's preview card
 
 **Decision:** `/titles/{id}` goes through one Vercel Function that returns the

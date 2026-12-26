@@ -29,6 +29,7 @@ export default defineConfig({
       // one number into a blend of two different kinds of testing.
       include: [
         "api/_titlePage.ts",
+        "api/_sitemap.ts",
         "src/lib/**/*.ts",
         "src/features/taste/**/*.ts",
         "src/api/tokenStore.ts",

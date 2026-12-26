@@ -19,6 +19,10 @@
       "includeFiles": "dist/index.html",
       "regions": ["fra1"],
       "maxDuration": 10
+    },
+    "api/sitemap.ts": {
+      "regions": ["fra1"],
+      "maxDuration": 60
     }
   },
   "rewrites": [
@@ -29,6 +33,10 @@
     {
       "source": "/titles/:id",
       "destination": "/api/title"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
     },
     {
       "source": "/((?!api/|assets/).*)",
