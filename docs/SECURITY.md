@@ -134,6 +134,15 @@ password, though, so someone who knows an address can lock its owner out of
 signing in by failing 10 times in 15 minutes. Identifiers are hashed before they become
 keys, so no address reaches Redis or a log line.
 
+An attempt is counted before the password is checked, in one atomic step, and
+handed back if the password was right. Before 2026-12-26 the counter was read
+first and added to after the check, so attempts sent at the same moment all
+passed: in a test, 30 of 30 wrong logins against a budget of 10
+([`test_account_throttle_concurrency.py`](../backend/tests/integration/test_account_throttle_concurrency.py)).
+The price: an attempt holds its place while it is being checked, so correct
+sign-ins to one account sent at once beyond what is left of the budget get a 429
+and can be sent again.
+
 Both fail **closed** on credential routes: if the counter store is unreachable
 we cannot distinguish an attacker from a user, and an open login form is worse
 than a brief outage. Everything else fails open.
