@@ -99,6 +99,11 @@ searches run at once (`GUEST_SEARCH_MAX_CONCURRENT`), and one that waits a secon
 for its turn gets 503 with `Retry-After`. A two-letter search reads the whole
 catalog, so without this cap one visitor's burst, inside the limit, held every
 database connection and made other requests fail.
+`GET /guest/titles/{id}` has its own as well (`RATE_LIMIT_GUEST_TITLE_REQUESTS`,
+120 a minute). It is higher because it is meant to be asked by the function that
+writes a shared link's preview card, from one address for every link sent.
+Someone asking for many made-up ids through that function can use the counter up;
+picks, search and sign-in are not touched by it.
 
 The visitor's address comes from `X-Vercel-Forwarded-For`, which Vercel writes
 itself. It is believed only while `ORIGIN_SECRET` is set, because then nobody
@@ -191,6 +196,11 @@ There is no endpoint that takes a user identifier from the client. Every
 `/me*` route derives the user from the bearer token, and `/titles/{id}` refers
 to the shared public catalog, not to per-user rows. Interactions are always
 written under the authenticated user's id.
+
+`/guest/titles/{id}` is the same film without an account. The CDN hands one copy
+to everyone, so nothing about the viewer may be in it: its schema
+(`PublicTitleOut`) has no such field, the route never reads the token, and
+`tests/integration/test_guest_title.py` asks with a session and compares.
 
 `get_current_user` loads the user from the database on every request rather
 than trusting the token's contents, so deleting an account invalidates its

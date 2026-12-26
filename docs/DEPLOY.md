@@ -167,7 +167,10 @@ Nothing is written server-side. Both share a lower rate-limit bucket
 (`RATE_LIMIT_GUEST_REQUESTS`, default 30/min per IP), the unfiltered deck is
 cached for 10 minutes, and a slate is capped at 30 titles. `POST /guest/search`
 finds a title in the catalog, on a counter of its own
-(`RATE_LIMIT_GUEST_SEARCH_REQUESTS`, default 60/min per IP). `/try`, the old
+(`RATE_LIMIT_GUEST_SEARCH_REQUESTS`, default 60/min per IP).
+`GET /guest/titles/{id}` returns one film for a shared link, also on its own
+counter (`RATE_LIMIT_GUEST_TITLE_REQUESTS`, default 120/min per IP); its
+`Cache-Control` lets Vercel's CDN answer repeats. `/try`, the old
 address, redirects to the front page.
 
 ### Auth cookies (SPA)
