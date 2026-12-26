@@ -279,6 +279,10 @@ route, Vercel can be live minutes before Render: until then it answers 503.
 `robots.txt` holds the site's full address; change it there too if the domain
 changes.
 
+`frontend/public/google321fe1f7696c931b.html` proves to Google Search Console
+that the site is ours. It is public by design, and Google checks it again from
+time to time, so deleting it ends the access. A new domain needs its own file.
+
 ---
 
 ## 3. Railway alternative (API)
