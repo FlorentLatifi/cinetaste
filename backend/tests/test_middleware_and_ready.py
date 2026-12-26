@@ -176,6 +176,12 @@ def test_guest_search_has_a_counter_of_its_own() -> None:
     assert limiter._limits_for("/api/v1/guest/search")[0::2] == (60, "guest_search")
 
 
+def test_shared_film_pages_have_a_counter_of_their_own() -> None:
+    """One address asks for them on behalf of everyone who was sent a link."""
+    limiter = _limiter(rate_limit_guest_requests=30, rate_limit_guest_title_requests=120)
+    assert limiter._limits_for("/api/v1/guest/titles/some-id")[0::2] == (120, "guest_title")
+
+
 def test_register_shares_the_login_budget() -> None:
     """Both mint sessions from an email + password, so one budget covers them."""
     limiter = _limiter()

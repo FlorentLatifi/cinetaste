@@ -215,6 +215,7 @@ The threat model and the controls behind these routes are written up in
 | DELETE | `/me` | Delete the account and its data |
 | GET/POST | `/guest/cards` · `/guest/recommendations` | Films to tap and picks without an account; nothing is stored |
 | POST | `/guest/search` | Find a title in our catalog without an account; what is typed is not kept |
+| GET | `/guest/titles/{id}` | One film, for whoever was sent a link to it; the same answer for everyone |
 | GET/POST | `/onboarding/cards` · `/onboarding/complete` | Cold-start deck and gate |
 | GET | `/recommendations/for-you` | Ranked slate with reasons, each also worded as a film subtitle |
 | GET | `/titles/search` · `/titles/{id}` · `/titles/{id}/similar` | Catalog (fuzzy search via pg_trgm) |
@@ -230,9 +231,9 @@ Errors share one shape: `{code, message, request_id}` (validation adds `errors[]
 ## Testing
 
 ```bash
-cd backend && pytest -m "not integration"   # 692 unit tests
+cd backend && pytest -m "not integration"   # 703 unit tests
 docker compose up -d db                      # integration needs Postgres
-INTEGRATION_REQUIRED=1 pytest -m integration # 121 API + DB tests, run the migrations
+INTEGRATION_REQUIRED=1 pytest -m integration # 167 API + DB tests, run the migrations
 cd frontend && npm run lint && npm run typecheck
 cd frontend && npm test                     # 308 unit tests (vitest)
 cd frontend && npx playwright test           # 160 e2e + axe accessibility tests

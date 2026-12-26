@@ -176,6 +176,14 @@ with film descriptions. Two run at once at most, on a gate of their own so that
 typing never holds up picks. It is a POST although it only reads: see
 [SECURITY.md](SECURITY.md#what-a-visitor-types).
 
+## Request path: `GET /guest/titles/{id}`
+
+One film for someone who was sent a link to it. It is the signed-in
+`/titles/{id}` without the viewer's own state (`PublicTitleOut`, which
+`TitleDetailOut` extends), so the answer is the same for everyone and Vercel's
+CDN may keep it: an hour fresh, then up to a week old while a new copy is
+fetched. An unknown film is a 404, kept for a minute.
+
 ## Cross-cutting
 
 - **Config** — `pydantic-settings`, one `Settings` object. `APP_ENV` is

@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 from uuid import uuid4
 
-from app.api.schemas.titles import TitleDetailOut
+from app.api.schemas.titles import PublicTitleOut, TitleDetailOut
 
 
 def test_title_detail_includes_ordered_credits_and_keywords() -> None:
@@ -49,3 +49,10 @@ def test_title_detail_includes_ordered_credits_and_keywords() -> None:
     assert out.credits[0].name == "Lead Actor"
     assert out.credits[0].credit_type == "cast"
     assert out.credits[1].job == "Director"
+
+
+def test_what_depends_on_the_viewer_is_only_in_the_signed_in_card() -> None:
+    """The public card is kept by the CDN and handed to everyone."""
+    viewer_fields = set(TitleDetailOut.model_fields) - set(PublicTitleOut.model_fields)
+    assert viewer_fields == {"my_state", "my_rating"}
+    assert not [name for name in PublicTitleOut.model_fields if name.startswith("my_")]

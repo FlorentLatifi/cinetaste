@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import Literal
+from typing import Literal, Self
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -92,18 +92,18 @@ class CreditOut(BaseModel):
     profile_url: str | None = None
 
 
-class TitleDetailOut(TitleSummaryOut):
-    """Full title card with ordered cast/crew for the detail page."""
+class PublicTitleOut(TitleSummaryOut):
+    """Full title card with ordered cast/crew: the same for everyone who asks.
+
+    Served without an account and kept by the CDN, so nothing that depends on the
+    viewer may be added here. That belongs in ``TitleDetailOut``.
+    """
 
     credits: list[CreditOut] = Field(default_factory=list)
     keywords: list[str] = Field(default_factory=list, description="Themes, without spoilers")
-    # The viewer's own relationship to this title, so the page can say
-    # "In your watchlist" or "You loved it" instead of offering it afresh.
-    my_state: str | None = None
-    my_rating: str | None = None
 
     @classmethod
-    def from_title_detail(cls, title) -> TitleDetailOut:
+    def from_title_detail(cls, title) -> Self:
         base = TitleSummaryOut.from_title(title)
         credits: list[CreditOut] = []
         for c in title.credits or []:
@@ -138,6 +138,15 @@ class TitleDetailOut(TitleSummaryOut):
         tags = filter_keywords((k.name for k in title.keywords or []), limit=100)
         keywords = [keyword_label(tag) for tag in tags if is_theme(tag)][:20]
         return cls(**base.model_dump(), credits=credits, keywords=keywords)
+
+
+class TitleDetailOut(PublicTitleOut):
+    """The title card for the signed-in detail page."""
+
+    # The viewer's own relationship to this title, so the page can say
+    # "In your watchlist" or "You loved it" instead of offering it afresh.
+    my_state: str | None = None
+    my_rating: str | None = None
 
 
 class CitedFilmOut(BaseModel):

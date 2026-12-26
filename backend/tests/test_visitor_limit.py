@@ -16,6 +16,9 @@ LIMIT = 3
 PATH = "/api/v1/guest/cards?limit=1"
 SEARCH_PATH = "/api/v1/guest/search"
 SEARCH_LIMIT = 40
+# Not an id, so it answers 422 without a database.
+TITLE_PATH = "/api/v1/guest/titles/not-an-id"
+TITLE_LIMIT = 20
 
 Send = Callable[..., int]
 
@@ -35,6 +38,7 @@ def make_send(monkeypatch: pytest.MonkeyPatch) -> Iterator[Callable[[str], Send]
                 "rate_limit_enabled": True,
                 "rate_limit_guest_requests": LIMIT,
                 "rate_limit_guest_search_requests": SEARCH_LIMIT,
+                "rate_limit_guest_title_requests": TITLE_LIMIT,
             }
         )
         monkeypatch.setattr(main, "get_settings", lambda: settings)
@@ -93,3 +97,15 @@ def test_searching_as_you_type_does_not_use_up_the_requests_for_picks(make_send)
 
     assert searches == [422] * SEARCH_LIMIT + [429]
     assert send(*visitor) == 422, "the other guest routes still answer"
+
+
+def test_shared_links_and_picks_do_not_use_up_each_others_requests(make_send) -> None:
+    send = make_send(SECRET)
+    visitor = ("203.0.113.7", _chain("203.0.113.7", 1))
+
+    picks = [send(*visitor) for _ in range(LIMIT + 1)]
+    pages = [send(*visitor, path=TITLE_PATH) for _ in range(TITLE_LIMIT + 1)]
+
+    assert picks[-1] == 429
+    assert pages == [422] * TITLE_LIMIT + [429]
+    assert send(*visitor, path=SEARCH_PATH) == 422, "search still answers"
