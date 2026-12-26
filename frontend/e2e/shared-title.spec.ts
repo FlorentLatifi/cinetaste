@@ -130,6 +130,18 @@ test.describe("a shared film", () => {
     expect(guestRequests).toEqual([]);
   });
 
+  test("asks a signed-in person to try again when their session can't be checked", async ({
+    page,
+  }) => {
+    await installApiMock(page, { failOnce: ["/auth/refresh"] });
+    await page.goto(FILM);
+    await expect(page.getByRole("heading", { name: "We can’t reach CineTaste." })).toBeVisible();
+    await expect(love(page)).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect(page.getByRole("group", { name: /^Actions for/ })).toBeVisible();
+  });
+
   test("is called a series when it is one", async ({ page }) => {
     await installApiMock(page, { signedOut: true });
     await page.route(`**/guest/titles/*`, (route) =>

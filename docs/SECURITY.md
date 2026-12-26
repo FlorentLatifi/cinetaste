@@ -104,7 +104,7 @@ database connection and made other requests fail.
 preview card asks it, from one address for every link sent.
 Someone asking for many made-up ids through that function can use the counter up;
 picks, search and sign-in are not touched by it. Films the CDN already has keep
-their card, and the others get the site's own for up to a minute.
+their card, and the others get the site's own for up to a minute and a half.
 
 The visitor's address comes from `X-Vercel-Forwarded-For`, which Vercel writes
 itself. It is believed only while `ORIGIN_SECRET` is set, because then nobody

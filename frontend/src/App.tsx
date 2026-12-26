@@ -147,7 +147,13 @@ function LazyProtected({ children }: { children: ReactNode }) {
 
 /** A film's address opens for whoever was sent it; an account adds what it knows. */
 function TitleRoute() {
-  const { user, loading, sessionLikely, signOutReason } = useAuth();
+  const { user, loading, sessionLikely, signOutReason, bootstrapFailed, retryBootstrap } =
+    useAuth();
+  // "Could not tell" is not "no account": as a visitor's, their answer would
+  // go to a draft that someone already set up never sees again.
+  if (!user && sessionLikely && bootstrapFailed) {
+    return <AppLoading failed onRetry={retryBootstrap} />;
+  }
   // Someone whose session has just ended goes where every page sends them.
   if (!user && !signOutReason && !(loading && sessionLikely)) {
     return (
