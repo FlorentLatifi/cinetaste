@@ -3,6 +3,8 @@
 # anyway; the API is not a page.
 User-agent: *
 Allow: /
+# A film's page reads the film from here; without it a search engine sees it empty.
+Allow: /api/v1/guest/titles/
 Disallow: /api/
 Disallow: /picks
 Disallow: /account
@@ -13,3 +15,5 @@ Disallow: /onboarding
 Disallow: /confirm-registration
 Disallow: /verify-email
 Disallow: /reset-password
+
+Sitemap: https://cinetaste-rho.vercel.app/sitemap.xml

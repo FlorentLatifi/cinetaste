@@ -114,13 +114,14 @@ uses; a re-implementation would measure the re-implementation.
 | A film and a series with one TMDb number, and its migration | `integration/test_shared_tmdb_ids.py`, `integration/test_catalog_ingest.py` |
 | One film without an account: the same for everyone, nothing about the viewer, how long it may be kept | `integration/test_guest_title.py`, `test_title_detail_schema.py`, `test_visitor_limit.py` |
 | A film's link: the card a chat reads, odd names and ids, a slow or failing API; then the visitor's page and its way to picks | `frontend/src/titlePage.test.ts`, `frontend/e2e/shared-title.spec.ts` |
+| The sitemap: which films, the exact XML, a 503 rather than a short list, and what `robots.txt` opens | `integration/test_guest_title_ids.py`, `frontend/src/sitemap.test.ts` |
 | Full user journey | `integration/test_api_flow.py`, `frontend/e2e/interactions.spec.ts` |
 
 ## Gaps worth knowing
 
 - Frontend unit tests cover only the pure-logic modules; components, pages and
   hooks are covered indirectly through e2e.
-- `frontend/api/title.ts` itself runs only on Vercel. Its logic is unit tested;
+- `frontend/api/title.ts` and `sitemap.ts` run only on Vercel. Their logic is unit tested;
   that it finds the built page, and that the CDN keeps its answers with every
   security header, is checked by hand on a preview.
 - No load testing; latency claims come from micro-benchmarks, not a load run.

@@ -199,6 +199,6 @@ describe("the way there", () => {
   });
 
   it("is open to the chats that ask robots.txt first", () => {
-    expect(robots).not.toContain("/titles");
+    expect(robots).not.toMatch(/^Disallow: .*\/titles/m);
   });
 });
