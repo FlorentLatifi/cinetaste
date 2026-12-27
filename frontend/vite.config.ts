@@ -32,6 +32,7 @@ export default defineConfig({
         "api/_sitemap.ts",
         "src/lib/**/*.ts",
         "src/features/taste/**/*.ts",
+        "src/features/letterboxd/**/*.ts",
         "src/api/tokenStore.ts",
         "src/features/auth/sessionChannel.ts",
         "src/features/auth/sessionHint.ts",

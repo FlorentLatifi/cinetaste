@@ -6,7 +6,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { ApiError } from "../api/client";
 import * as authApi from "../api/auth";
 import type { TasteSummary } from "../api/auth";
@@ -17,6 +17,7 @@ import { PageTitle } from "../components/PageTitle";
 import { PasswordField } from "../components/PasswordField";
 import { useAuth } from "../features/auth/AuthContext";
 import { useLovedFilms } from "../features/for-you/useLovedFilms";
+import { LetterboxdImport } from "../features/letterboxd/LetterboxdImport";
 import { describeTaste, tasteAsText, type TasteRow } from "../features/taste/describeTaste";
 import { parseTasteSnapshot, type TasteSnapshotV1 } from "../features/taste/snapshot";
 import { TasteChart } from "../features/taste/TasteChart";
@@ -30,7 +31,9 @@ const SHOWN_FILMS = 12;
 /** Everything about one person's account, on one page in the order they'd want it. */
 export function AccountPage() {
   const { user, logout } = useAuth();
-  const { films, loading } = useLovedFilms();
+  // Counts up when the ratings change from this page, so what they feed reloads.
+  const [changes, setChanges] = useState(0);
+  const { films, loading } = useLovedFilms(changes);
   return (
     <div className="you wrap">
       <PageTitle>You</PageTitle>
@@ -51,7 +54,8 @@ export function AccountPage() {
         </div>
       </header>
       <FilmStrip films={films.slice(0, SHOWN_FILMS)} loading={loading} />
-      <TasteSection />
+      <TasteSection changes={changes} />
+      <LetterboxdSection onChange={() => setChanges((n) => n + 1)} />
       <DisplaySection />
       <SignInSection />
       <DeleteSection />
@@ -96,7 +100,21 @@ function TasteTable({ rows }: { rows: TasteRow[] }) {
   );
 }
 
-function TasteSection() {
+function LetterboxdSection({ onChange }: { onChange: () => void }) {
+  const { hash } = useLocation();
+  const loaded = hash === "#letterboxd";
+  // Onboarding links here; the router does not scroll to a fragment by itself.
+  useEffect(() => {
+    if (loaded) document.getElementById("letterboxd")?.scrollIntoView();
+  }, [loaded]);
+  return (
+    <Section id="letterboxd" title="From Letterboxd">
+      <LetterboxdImport onChange={onChange} />
+    </Section>
+  );
+}
+
+function TasteSection({ changes }: { changes: number }) {
   const { accessToken } = useAuth();
   const [taste, setTaste] = useState<TasteSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -108,7 +126,10 @@ function TasteSection() {
     (async () => {
       try {
         const data = await authApi.getTasteSummary(accessToken);
-        if (!cancelled) setTaste(data);
+        if (!cancelled) {
+          setTaste(data);
+          setError(null);
+        }
       } catch (err) {
         if (!cancelled) {
           setError(err instanceof ApiError ? err.message : "Your taste didn't load. Try again later.");
@@ -120,7 +141,7 @@ function TasteSection() {
     return () => {
       cancelled = true;
     };
-  }, [accessToken]);
+  }, [accessToken, changes]);
 
   const likes = taste?.likes ?? [];
   const dislikes = taste?.dislikes ?? [];
