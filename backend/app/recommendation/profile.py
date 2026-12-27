@@ -10,7 +10,8 @@ collapsed to the user's current opinion and time-decayed.
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping, Sequence
+from collections import Counter
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 from uuid import UUID
@@ -21,7 +22,11 @@ from app.domain.taste_signals import (
     EffectiveSignal,
 )
 from app.recommendation.embeddings import blend_vectors, normalize_feature_families
-from app.recommendation.explanations import build_anchor_from_title, merge_explain_memory
+from app.recommendation.explanations import (
+    MAX_ANCHORS,
+    build_anchor_from_title,
+    merge_explain_memory,
+)
 from app.recommendation.mix import TASTE_MIX_KEY, TasteMix, taste_mix
 from app.recommendation.recurring import RECURRING_KEY, recurring_features
 
@@ -54,10 +59,12 @@ class BuiltProfile:
     mix: TasteMix = field(default_factory=TasteMix)
     # What two or more rated titles share, for the taste page (app.recommendation.recurring).
     recurring: dict[str, dict[str, int]] = field(default_factory=dict)
+    # Ids of the titles whose current rating was imported (see merge_explain_memory).
+    imported: frozenset[str] = frozenset()
 
     def features_with_memory(self) -> dict[str, Any]:
         """Scoring features plus the blocks stored beside them on TasteProfile."""
-        out = merge_explain_memory(self.features, self.anchors)
+        out = merge_explain_memory(self.features, self.anchors, imported=self.imported)
         out[TASTE_MIX_KEY] = self.mix.as_json()
         out[RECURRING_KEY] = self.recurring
         return out
@@ -68,6 +75,7 @@ def build_profile(
     titles: Mapping[UUID, ProfileTitle],
     *,
     import_overlay: Mapping[str, float] | None = None,
+    imported_ids: Collection[UUID] = (),
 ) -> BuiltProfile:
     """Turn effective signals into sparse features, a dense vector and anchors.
 
@@ -87,6 +95,10 @@ def build_profile(
     anchors: list[dict[str, Any]] = []
     weighted_snapshots: list[tuple[Mapping[str, Any], float]] = []
     rated: list[tuple[str, Mapping[str, Any]]] = []
+    imported = frozenset(imported_ids)
+    # Anchors built so far per (strength, imported): no group can fill more than
+    # every place, and describing a film is too costly to do for the rest.
+    built: Counter[tuple[float, bool]] = Counter()
 
     # Most recent first so equally strong anchors are ordered by recency.
     for signal in sorted(signals, key=lambda s: s.created_at, reverse=True):
@@ -107,10 +119,13 @@ def build_profile(
         weighted_snapshots.append((title.feature_snapshot, signal.weight))
         rated.append((signal.event_type, title.feature_snapshot))
 
+        group = (signal.raw_weight, signal.title_id in imported)
         if (
             signal.event_type in EXPLAIN_ANCHOR_EVENT_TYPES
             and signal.raw_weight >= EXPLAIN_ANCHOR_MIN_WEIGHT
+            and built[group] < MAX_ANCHORS
         ):
+            built[group] += 1
             anchors.append(
                 build_anchor_from_title(
                     title_id=title.id,
@@ -137,4 +152,5 @@ def build_profile(
         anchors=anchors,
         mix=taste_mix(weighted_snapshots),
         recurring=recurring_features(rated, import_overlay=import_overlay),
+        imported=frozenset(str(title_id) for title_id in imported),
     )

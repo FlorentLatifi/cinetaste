@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 import zlib
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 from uuid import UUID
@@ -24,7 +24,7 @@ EXPLAIN_MEMORY_KEY = "__explain_memory__"
 
 # Positive interactions strong enough to cite as "you liked X" (policy).
 _ANCHOR_MIN_WEIGHT = EXPLAIN_ANCHOR_MIN_WEIGHT
-_MAX_ANCHORS = 16
+MAX_ANCHORS = 16
 # More than a title keeps (embeddings.filter_keywords): all of its themes.
 _ALL_KEYWORDS = 40
 
@@ -560,10 +560,12 @@ def build_anchor_from_title(
 def merge_explain_memory(
     features: dict[str, float],
     anchors: list[dict[str, Any]],
+    *,
+    imported: Collection[str] = (),
 ) -> dict[str, Any]:
     """Attach explain memory without polluting sparse feature keys used for scoring."""
     # Prefer highest weight, keep recency order among equals (caller orders events).
-    ranked = sorted(anchors, key=lambda a: float(a.get("weight") or 0), reverse=True)
+    ranked = _take_turns(anchors, imported)
     # Dedupe by title_id keeping strongest
     seen: set[str] = set()
     unique: list[dict[str, Any]] = []
@@ -573,11 +575,29 @@ def merge_explain_memory(
             continue
         seen.add(tid)
         unique.append(a)
-        if len(unique) >= _MAX_ANCHORS:
+        if len(unique) >= MAX_ANCHORS:
             break
     out: dict[str, Any] = dict(features)
     out[EXPLAIN_MEMORY_KEY] = {"version": 1, "anchors": unique}
     return out
+
+
+def _take_turns(anchors: list[dict[str, Any]], imported: Collection[str]) -> list[dict[str, Any]]:
+    """Strongest first; among equals, films rated here and imported ones alternate.
+
+    An import is newer than every rating made before it, so by recency alone a
+    large one would take all the places and nothing rated here would be named.
+    """
+    places: dict[tuple[float, bool], int] = {}
+    keyed: list[tuple[float, int, bool, dict[str, Any]]] = []
+    for anchor in anchors:
+        weight = float(anchor.get("weight") or 0)
+        is_imported = str(anchor.get("title_id") or "") in imported
+        place = places.get((weight, is_imported), 0)
+        places[(weight, is_imported)] = place + 1
+        keyed.append((-weight, place, is_imported, anchor))
+    keyed.sort(key=lambda k: k[:3])
+    return [anchor for *_key, anchor in keyed]
 
 
 def _feature_snapshot(title_extra: dict[str, Any] | None) -> dict[str, float]:
