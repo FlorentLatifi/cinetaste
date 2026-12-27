@@ -170,9 +170,10 @@ once per computed slate, not per cache hit.
 
 ## Request path: `POST /me/ratings/import`
 
-The browser reads the Letterboxd file and sends name, year and stars only,
-oldest first, at most 2,000 rows a request. The server
-(`application/ratings_import.py`):
+*You* reads the Letterboxd file in the browser (`features/letterboxd`: columns
+by name, 5 MB at most), shows what it holds, and sends name, year and stars only,
+oldest first, at most 2,000 rows and 200 KiB a request, one request after
+another. The server (`application/ratings_import.py`):
 
 1. takes a per-user lock, so a double submit adds nothing the second time;
 2. loads the catalog's names once and matches in Python (`domain/letterboxd.py`):

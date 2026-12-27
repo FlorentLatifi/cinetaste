@@ -89,6 +89,24 @@
   background: var(--surface);
 }
 
+.you-imported,
+.you-result {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+/* A whole line to press, not only the words. */
+.you-missing summary {
+  padding-block: var(--space-3);
+  cursor: pointer;
+}
+
+.you-missing ul {
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+
 .you-preview .rows > div {
   grid-template-columns: 7rem minmax(0, 1fr);
 }

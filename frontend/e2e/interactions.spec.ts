@@ -9,6 +9,7 @@ import {
   mockReason,
   mockSecondPick,
   mockTitle,
+  mockUserComplete,
 } from "./helpers/mockApi";
 import { servePictures } from "./helpers/pictures";
 
@@ -493,6 +494,207 @@ test("Account: a file that isn't a taste is refused in plain words", async ({ pa
     buffer: Buffer.from('{"hello": "world"}'),
   });
   await expect(page.getByRole("alert")).toHaveText("This isn't a taste file from CineTaste.");
+});
+
+/** Invented rows in the shape of a Letterboxd export. */
+const RATINGS_CSV = [
+  "Date,Name,Year,Letterboxd URI,Rating",
+  "2025-07-30,Newest,2010,x,5",
+  '2021-01-09,"Oldest, with a comma",2001,x,2',
+  "2024-05-02,Unknown Film,1999,x,4",
+].join("\n");
+
+function chooseRatings(page: Page, text: string, name = "ratings.csv") {
+  return page
+    .getByLabel("Letterboxd ratings file")
+    .setInputFiles({ name, mimeType: "text/csv", buffer: Buffer.from(text) });
+}
+
+test("Account: ratings from Letterboxd are shown, added oldest first, and taken back", async ({
+  page,
+}) => {
+  await installApiMock(page, { onboardingComplete: true });
+  await page.goto("/account");
+  await chooseRatings(page, RATINGS_CSV);
+
+  const preview = page.getByRole("group", { name: "What is in the file" });
+  await expect(preview).toBeFocused();
+  await expect(preview.getByRole("heading")).toHaveText("3 ratings, 1 of them loved");
+
+  const sent = page.waitForRequest(
+    (r) => r.url().endsWith("/me/ratings/import") && r.method() === "POST",
+  );
+  await preview.getByRole("button", { name: "Add them", exact: true }).click();
+  expect((await sent).postDataJSON()).toEqual({
+    source: "letterboxd",
+    ratings: [
+      { name: "Oldest, with a comma", year: 2001, rating: 2 },
+      { name: "Unknown Film", year: 1999, rating: 4 },
+      { name: "Newest", year: 2010, rating: 5 },
+    ],
+  });
+  await expect(page.getByText("Added 2 ratings.")).toBeVisible();
+  await page.getByText("1 isn’t in CineTaste yet").click();
+  await expect(page.getByText("Unknown Film, 1999")).toBeVisible();
+  await expect(page.getByText("2 ratings here came from Letterboxd.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Undo the import" }).click();
+  await page
+    .getByRole("dialog", { name: "Remove 2 ratings from Letterboxd?" })
+    .getByRole("button", { name: "Remove", exact: true })
+    .click();
+  await expect(page.getByText("Removed 2 ratings. What you rated here is as it was.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Undo the import" })).toHaveCount(0);
+});
+
+test("Account: a file that isn't the ratings file is refused, naming the right one", async ({
+  page,
+}) => {
+  await installApiMock(page, { onboardingComplete: true });
+  await page.goto("/account");
+  await chooseRatings(page, "Date,Name,Year\n2024-01-01,Heat,1995", "watched.csv");
+  await expect(page.getByRole("alert")).toContainText("That isn’t ratings.csv from Letterboxd");
+  await chooseRatings(page, "Name,Year,Rating\n");
+  await expect(page.getByRole("alert")).toHaveText("There are no ratings in this file.");
+  await chooseRatings(page, "x".repeat(5 * 1024 * 1024 + 1));
+  await expect(page.getByRole("alert")).toHaveText("That file is too big to be a ratings file.");
+});
+
+test("Account: an import the server fails keeps the file, ready to send again", async ({
+  page,
+}) => {
+  await installApiMock(page, { onboardingComplete: true, ratingsImportFails: true });
+  await page.goto("/account");
+  await chooseRatings(page, RATINGS_CSV);
+  await page.getByRole("button", { name: "Add them", exact: true }).click();
+  await expect(page.getByRole("alert")).toHaveText("Something went wrong on our side.");
+  await expect(page.getByRole("button", { name: "Add them", exact: true })).toBeEnabled();
+});
+
+test("Account: an earlier import can be undone before the address is confirmed", async ({
+  page,
+}) => {
+  await installApiMock(page, {
+    onboardingComplete: true,
+    emailUnverified: true,
+    verificationEnforced: true,
+    importedRatings: 40,
+  });
+  await page.goto("/account");
+  await expect(page.getByText("40 ratings here came from Letterboxd.")).toBeVisible();
+});
+
+test("Account: the import fits a 320 px phone with large text", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const browser = await page.context().newCDPSession(page);
+  await browser.send("Page.setFontSizes", { fontSizes: { standard: 24, fixed: 24 } });
+  await installApiMock(page, { onboardingComplete: true });
+  await page.goto("/account");
+  const sideways = () =>
+    page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+
+  await chooseRatings(page, `${RATINGS_CSV}\n2025-01-01,Unknown${"x".repeat(80)},2001,x,3`);
+  await page.getByRole("button", { name: "Add them", exact: true }).waitFor();
+  expect(await sideways()).toBeLessThanOrEqual(0);
+  await page.getByRole("button", { name: "Add them", exact: true }).click();
+  await page.getByText("2 aren’t in CineTaste yet").click();
+  expect(await sideways()).toBeLessThanOrEqual(0);
+});
+
+/** A promise the test settles when it wants the server to answer. */
+function held() {
+  let release = () => {};
+  const until = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  return { until, release: () => release() };
+}
+
+test("Account: signing out stops an import that was still sending", async ({ page }) => {
+  await installApiMock(page, { onboardingComplete: true });
+  const first = held();
+  let sent = 0;
+  await page.route("**/api/v1/me/ratings/import", async (route) => {
+    if (route.request().method() !== "POST") return route.fallback();
+    sent += 1;
+    await first.until;
+    await route.fulfill({ json: { added: 2000, already_rated: 0, not_found: [] } });
+  });
+  await page.goto("/account");
+  // More than one request's worth of films.
+  const films = Array.from({ length: 2500 }, (_, i) => `Film ${i},2000,4`);
+  await chooseRatings(page, ["Name,Year,Rating", ...films].join("\n"));
+  await page.getByRole("button", { name: "Add them", exact: true }).click();
+  await expect.poll(() => sent).toBe(1);
+
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  const answered = page.waitForResponse("**/api/v1/me/ratings/import");
+  first.release();
+  await answered;
+  // A second request would leave at once; give it the chance to.
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done))));
+  expect(sent).toBe(1);
+});
+
+test("Account: an import that finishes the first ratings leads to the picks", async ({ page }) => {
+  await installApiMock(page, { onboardingComplete: false });
+  const profile = held();
+  await page.goto("/account");
+  await chooseRatings(page, RATINGS_CSV);
+  await page.route("**/api/v1/me", async (route) => {
+    await profile.until;
+    await route.fulfill({ json: mockUserComplete });
+  });
+  const asked = page.waitForRequest("**/api/v1/me");
+  await page.getByRole("button", { name: "Add them", exact: true }).click();
+  await asked;
+  // Until the account is read again, nothing is said about what comes next.
+  await expect(page.getByRole("link", { name: "Rate films here" })).toHaveCount(0);
+  profile.release();
+  await expect(page.getByRole("link", { name: "See tonight’s pick" })).toBeVisible();
+});
+
+test("Account: a failed import can be sent again without waiting for the page", async ({
+  page,
+}) => {
+  await installApiMock(page, { onboardingComplete: true, ratingsImportFails: true });
+  await page.goto("/account");
+  await chooseRatings(page, RATINGS_CSV);
+  // What the page reads again afterwards never answers.
+  await page.route("**/api/v1/me/ratings/import", async (route) => {
+    if (route.request().method() === "GET") return;
+    await route.fallback();
+  });
+  await page.getByRole("button", { name: "Add them", exact: true }).click();
+  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add them", exact: true })).toBeEnabled();
+});
+
+test("Account: an undo whose answer is lost still shows what is left", async ({ page }) => {
+  await installApiMock(page, { onboardingComplete: true });
+  let count = 40;
+  await page.route("**/api/v1/me/ratings/import", async (route) => {
+    if (route.request().method() === "DELETE") {
+      count = 0;
+      return route.abort();
+    }
+    await route.fulfill({ json: { count, imported_at: null } });
+  });
+  await page.goto("/account");
+  await page.getByRole("button", { name: "Undo the import" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Remove", exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText("Could not reach the server");
+  await expect(page.getByRole("button", { name: "Undo the import" })).toHaveCount(0);
+});
+
+test("Onboarding: the way to Letterboxd lands on its section", async ({ page }) => {
+  await installApiMock(page, { onboardingComplete: false });
+  await page.goto("/onboarding");
+  await page.getByRole("link", { name: "Bring your ratings from Letterboxd" }).click();
+  await expect(page.getByRole("heading", { name: "From Letterboxd" })).toBeInViewport();
 });
 
 test("Picks: malformed item with null poster does not crash", async ({

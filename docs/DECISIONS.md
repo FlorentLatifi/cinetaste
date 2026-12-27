@@ -8,6 +8,10 @@ Lightweight ADR-style log. Newest first.
 
 **Decision:** `/me/ratings/import` writes real rating events marked
 `source = letterboxd`; undo deletes them and nothing else.
+**The screen:** a section on *You*, linked from onboarding rather than put
+there, so the first screen stays about six posters. The file is read in the
+browser, columns by name. CSV only for now: reading the ZIP needs code or a
+dependency, and comes separately if people stumble on it.
 **Stars:** the MovieLens table, except that 2.5 is "it was ok": a rated film has
 been seen, which decides when a sequel is offered.
 **Dates:** not sent. Events are stamped with the import's time, in file order.
