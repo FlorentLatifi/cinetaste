@@ -174,7 +174,9 @@ The browser reads the Letterboxd file and sends name, year and stars only,
 oldest first, at most 2,000 rows a request. The server
 (`application/ratings_import.py`):
 
-1. takes a per-user lock, so a double submit adds nothing the second time;
+1. takes a per-user lock, and answers 409 if the account already has an import
+   or undo running; then waits for the process's one slot (503 if it stays taken)
+   and commits before answering;
 2. loads the catalog's names once and matches in Python (`domain/letterboxd.py`):
    name without case, accents and punctuation, the year one off at most, films
    before series. What is missing is reported, never fetched from TMDb;

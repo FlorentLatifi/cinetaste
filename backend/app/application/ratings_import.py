@@ -11,6 +11,7 @@ merges a CineTaste export into the profile and records no ratings.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -24,8 +25,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.application.onboarding_service import complete_if_earned, ratings_meet_gates
 from app.application.recommendation_service import RecommendationService
 from app.application.taste_service import TasteService
+from app.core.concurrency import get_ratings_import_gate
 from app.core.config import Settings
-from app.domain.exceptions import RateLimitedError
+from app.domain.exceptions import ConflictError, RateLimitedError
 from app.domain.letterboxd import (
     SOURCE,
     CatalogEntry,
@@ -48,8 +50,13 @@ from app.infrastructure.db.models.user import User
 logger = logging.getLogger(__name__)
 
 MAX_ROWS = 2000
-# Imports and undos together: a large file arrives in several requests.
+# Counted apart for imports and for undos, so that importing never uses up the
+# way back. A large file arrives in several requests.
 REQUESTS_PER_HOUR = 20
+# One at a time: the work is CPU on a tenth of a core, and every request waiting
+# for its turn holds a database connection.
+GATE_LIMIT = 1
+GATE_WAIT_SECONDS = 15.0
 _WINDOW_SECONDS = 3600
 # Advisory lock space for "one import or undo per user at a time". The two-key
 # form cannot collide with the one-key locks of the profile rebuild.
@@ -84,11 +91,19 @@ class RatingsImportService:
 
     async def add(self, user: User, rows: Sequence[RatingRow]) -> ImportOutcome:
         """Record the rows (oldest first) that rate a film not yet judged here."""
-        await self._spend_budget(user.id)
-        await self._lock(user.id)
+        await self._spend_budget("import", user.id)
+        await self._claim(user.id)
+        async with get_ratings_import_gate(GATE_LIMIT, GATE_WAIT_SECONDS).slot():
+            outcome = await self._add(user, rows)
+            # Now, not after the response: the next part of a large file must
+            # find this one finished, and so must the count the page asks for.
+            await self._session.commit()
+        return outcome
 
-        index = await self._catalog_index()
-        found = match_ratings(rows, index)
+    async def _add(self, user: User, rows: Sequence[RatingRow]) -> ImportOutcome:
+        catalog = await self._catalog()
+        # Off the event loop: thousands of names are compared, letter by letter.
+        found = await asyncio.to_thread(lambda: match_ratings(rows, CatalogIndex(catalog)))
         events_by_title = await self._lock_titles(user.id, list(found.matched))
 
         order = {id(row): position for position, row in enumerate(rows)}
@@ -129,9 +144,14 @@ class RatingsImportService:
 
     async def undo(self, user: User) -> int:
         """Delete every imported rating and derive the rest again. Safe to repeat."""
-        await self._spend_budget(user.id)
-        await self._lock(user.id)
+        await self._spend_budget("undo", user.id)
+        await self._claim(user.id)
+        async with get_ratings_import_gate(GATE_LIMIT, GATE_WAIT_SECONDS).slot():
+            removed = await self._undo(user)
+            await self._session.commit()
+        return removed
 
+    async def _undo(self, user: User) -> int:
         title_ids = list(
             await self._session.scalars(
                 select(InteractionEvent.title_id).where(*_imported(user.id))
@@ -201,31 +221,40 @@ class RatingsImportService:
 
     # ------------------------------------------------------------------ helpers
 
-    async def _spend_budget(self, user_id: UUID) -> None:
+    async def _spend_budget(self, kind: str, user_id: UUID) -> None:
         """Count one request against this user; refuse past the hourly cap.
 
         Fails open, like the title import: the IP rate limit still applies.
         """
         try:
             count, retry_after = await get_rate_limit_store().hit(
-                f"rl:ratings-import:{user_id}", window_seconds=_WINDOW_SECONDS
+                f"rl:ratings-{kind}:{user_id}", window_seconds=_WINDOW_SECONDS
             )
         except Exception:  # noqa: BLE001
             logger.warning("ratings_import_budget_unavailable", exc_info=True)
             return
         if count > REQUESTS_PER_HOUR:
             raise RateLimitedError(
-                "You've imported many times in the last hour. Try again later.",
+                "You've done that many times in the last hour. Try again later.",
                 retry_after=retry_after,
             )
 
-    async def _lock(self, user_id: UUID) -> None:
-        """Held until the transaction ends, so a double submit waits, then adds nothing."""
-        await self._session.execute(
-            select(func.pg_advisory_xact_lock(_LOCK_NAMESPACE, func.hashtext(str(user_id))))
-        )
+    async def _claim(self, user_id: UUID) -> None:
+        """One import or undo per account at a time, held until the commit.
 
-    async def _catalog_index(self) -> CatalogIndex:
+        A second one is refused, not queued: a queue of them would take every
+        database connection and leave none for anyone else.
+        """
+        free = await self._session.scalar(
+            select(func.pg_try_advisory_xact_lock(_LOCK_NAMESPACE, func.hashtext(str(user_id))))
+        )
+        if not free:
+            raise ConflictError(
+                "Your last import or undo is still running. Try again in a moment.",
+                code="import_running",
+            )
+
+    async def _catalog(self) -> list[CatalogEntry]:
         rows = await self._session.execute(
             select(
                 Title.id,
@@ -236,7 +265,7 @@ class RatingsImportService:
                 Title.vote_count,
             )
         )
-        return CatalogIndex(
+        return [
             CatalogEntry(
                 id=row.id,
                 name=row.name,
@@ -246,7 +275,7 @@ class RatingsImportService:
                 vote_count=row.vote_count,
             )
             for row in rows
-        )
+        ]
 
     async def _lock_titles(self, user_id: UUID, title_ids: list[UUID]) -> dict[UUID, list[_Event]]:
         """Lock this user's state rows for these titles, then read their events.
