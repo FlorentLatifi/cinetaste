@@ -22,6 +22,9 @@ remembered films could all be imported ones, so those now alternate with films
 rated here.
 **Inline, not deferred:** the taste is rebuilt inside the request, so the next
 picks already know the import.
+**Refused, not queued:** a request waiting its turn holds a database
+connection, and there are few. A second request from the same account is refused
+and one import runs at a time.
 **How long it takes:** measured locally in the API image with 0.1 CPU and 512 MB,
 like Render's free instance, against 3,750 titles: 530 ratings 3.8 s, 1,500
 10 s, 2,000 16 s; memory peaked at 161 MB. Most of it is the taste rebuild.
