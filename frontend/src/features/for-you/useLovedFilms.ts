@@ -5,8 +5,11 @@ import { useAuth } from "../auth/AuthContext";
 /** The most the server gives at once. */
 const LIMIT = 100;
 
-/** The films this person loved, latest first, for the strip on *You*. */
-export function useLovedFilms() {
+/**
+ * The films this person loved, latest first, for the strip on *You*. Raise
+ * `changes` to read them again.
+ */
+export function useLovedFilms(changes = 0) {
   const { accessToken } = useAuth();
   const [films, setFilms] = useState<LovedFilm[]>([]);
   const [loading, setLoading] = useState(true);
@@ -26,7 +29,7 @@ export function useLovedFilms() {
     return () => {
       cancelled = true;
     };
-  }, [accessToken]);
+  }, [accessToken, changes]);
 
   return { films, loading };
 }

@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { clearLegacyTokenStorage, getAccessToken, setAccessToken } from "./tokenStore";
+import {
+  clearLegacyTokenStorage,
+  getAccessToken,
+  sessionGeneration,
+  setAccessToken,
+} from "./tokenStore";
 
 /**
  * Small module, load-bearing contract: the access token lives in memory and
@@ -25,6 +30,18 @@ describe("the access token", () => {
     setAccessToken("x");
     setAccessToken(null);
     expect(getAccessToken()).toBeNull();
+  });
+
+  it("marks a sign-out, so work begun before it can stop", () => {
+    setAccessToken("first");
+    const before = sessionGeneration();
+
+    setAccessToken("refreshed");
+    expect(sessionGeneration()).toBe(before);
+
+    setAccessToken(null);
+    setAccessToken("someone else's");
+    expect(sessionGeneration()).not.toBe(before);
   });
 
   it("never reaches web storage", () => {

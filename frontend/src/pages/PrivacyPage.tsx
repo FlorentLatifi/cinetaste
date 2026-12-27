@@ -10,7 +10,7 @@ import { ContactLink, LegalLayout } from "../components/LegalLayout";
  */
 export function PrivacyPage() {
   return (
-    <LegalLayout title="Privacy" updated="23 December 2026">
+    <LegalLayout title="Privacy" updated="27 December 2026">
       <p className="lead">
         CineTaste needs to know which films you like, and an email address if you want an account.
         It keeps that and little else, and none of it is sold or used for advertising.
@@ -39,6 +39,15 @@ export function PrivacyPage() {
           Every rating, every film you saved or turned down, and every time you took one back, with
           the time. Taking something back adds a line rather than erasing one, because your taste
           is worked out from the whole list.
+        </dd>
+
+        <dt>Ratings you bring from Letterboxd</dt>
+        <dd>
+          The file you choose is read in your browser and isn&rsquo;t uploaded. Only each
+          film&rsquo;s name, year and your stars are sent, in the order you rated them; the dates
+          stay on your device. They are stored like any rating, marked as imported; films we
+          don&rsquo;t have are listed back to you and not kept. Undoing the import erases those
+          ratings, though a weekly backup made before keeps them for up to 90 days.
         </dd>
 
         <dt>Your taste</dt>
