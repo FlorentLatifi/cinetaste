@@ -237,8 +237,11 @@ had a session. `users.password_changed_at` records the cut-off and
 
 An import of ratings (`/me/ratings/import`) is the same: rows name films, never
 accounts, and undo deletes only the caller's imported events. It takes at most
-2,000 rows a request and 20 requests an hour per account, imports and undos
-together. The file itself stays in the browser.
+2,000 rows a request, and 20 imports and 20 undos an hour per account. The work
+is heavy for a small server and each request holds a database connection, so one
+account runs one at a time (409 for a second), one runs in the whole process
+while a few wait their turn (503 after 15 s), and a refused body names only its
+first 20 errors. The file itself stays in the browser.
 
 ## Injection
 
