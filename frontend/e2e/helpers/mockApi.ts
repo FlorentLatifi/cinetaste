@@ -147,12 +147,16 @@ export async function installApiMock(
     detailState?: string;
     /** The viewer's rating on the title detail page (my_rating). */
     detailRating?: string;
+    /** Imported Letterboxd ratings already on the account. */
+    importedRatings?: number;
+    ratingsImportFails?: boolean;
   } = {},
 ): Promise<ApiMockHandle> {
   const onboardingComplete = opts.onboardingComplete !== false;
   const base = onboardingComplete ? mockUserComplete : mockUserNeedsOnboarding;
   const user = opts.emailUnverified ? { ...base, email_verified_at: null } : base;
   let interactionPosts = 0;
+  let importedRatings = opts.importedRatings ?? 0;
   const interactionLog: InteractionLogEntry[] = [];
   const startedAt = Date.now();
   const failedOnce = new Set<string>();
@@ -388,7 +392,9 @@ export async function installApiMock(
       opts.verificationEnforced &&
       !path.startsWith("/auth/") &&
       path !== "/me" &&
-      path !== "/me/taste"
+      path !== "/me/taste" &&
+      // Seeing and undoing an import needs no confirmed address; adding does.
+      !(path === "/me/ratings/import" && method !== "POST")
     ) {
       await route.fulfill(
         json(
@@ -433,6 +439,46 @@ export async function installApiMock(
 
     if (method === "GET" && path === "/me") {
       await route.fulfill(json(user));
+      return;
+    }
+
+    if (path === "/me/ratings/import") {
+      if (method === "GET") {
+        await route.fulfill(
+          json({
+            count: importedRatings,
+            imported_at: importedRatings ? "2026-01-16T12:00:00.000Z" : null,
+          }),
+        );
+        return;
+      }
+      if (method === "DELETE") {
+        const removed = importedRatings;
+        importedRatings = 0;
+        await route.fulfill(json({ removed }));
+        return;
+      }
+      if (opts.ratingsImportFails) {
+        await route.fulfill(
+          json({ message: "Something went wrong on our side.", code: "internal_error" }, 500),
+        );
+        return;
+      }
+      const { ratings } = route.request().postDataJSON() as {
+        ratings: { name: string; year: number | null }[];
+      };
+      // One film the catalog knows nothing of, the rest are added.
+      const missing = ratings.filter((r) => r.name.startsWith("Unknown"));
+      const added = importedRatings ? 0 : ratings.length - missing.length;
+      const already = ratings.length - missing.length - added;
+      importedRatings += added;
+      await route.fulfill(
+        json({
+          added,
+          already_rated: already,
+          not_found: missing.map(({ name, year }) => ({ name, year })),
+        }),
+      );
       return;
     }
 

@@ -52,6 +52,28 @@ for (const theme of THEMES) {
   });
 }
 
+for (const theme of THEMES) {
+  test(`axe (auth): /account, bringing ratings from Letterboxd, ${theme}`, async ({ page }) => {
+    await chooseTheme(page, theme);
+    await installApiMock(page, { onboardingComplete: true });
+    await page.goto("/account");
+    await page.getByLabel("Letterboxd ratings file").setInputFiles({
+      name: "ratings.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from("Name,Year,Rating\nHeat,1995,4.5\nUnknown Film,2001,3"),
+    });
+    await page.getByRole("button", { name: "Add them", exact: true }).waitFor();
+    await expectTheme(page, theme);
+    await expectNoViolations(page);
+    await page.getByRole("button", { name: "Add them", exact: true }).click();
+    await page.getByText("1 isn’t in CineTaste yet").click();
+    await expectNoViolations(page);
+    await page.getByRole("button", { name: "Undo the import" }).click();
+    await page.getByRole("dialog").waitFor();
+    await expectNoViolations(page);
+  });
+}
+
 test("axe (auth): deleting an account", async ({ page }) => {
   await installApiMock(page, { onboardingComplete: true });
   await page.goto("/account");
