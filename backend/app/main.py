@@ -84,7 +84,9 @@ def create_app() -> FastAPI:
                 "field": ".".join(str(part) for part in err.get("loc", ()) if part != "body"),
                 "message": err.get("msg", "Invalid value"),
             }
-            for err in exc.errors()
+            # A body of thousands of bad rows would otherwise come back many
+            # times its own size, and only the first is ever shown.
+            for err in exc.errors()[:20]
         ]
         first = errors[0] if errors else {"field": "", "message": "Invalid request"}
         message = f"{first['field']}: {first['message']}" if first["field"] else first["message"]

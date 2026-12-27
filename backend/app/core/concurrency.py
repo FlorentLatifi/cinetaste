@@ -142,6 +142,16 @@ def get_guest_search_gate(limit: int, max_wait_seconds: float) -> ConcurrencyGat
     )
 
 
+def get_ratings_import_gate(limit: int, max_wait_seconds: float) -> ConcurrencyGate:
+    """The one gate imports of ratings and their undos share."""
+    return _shared_gate(
+        "import_busy",
+        limit,
+        max_wait_seconds,
+        message="Imports are busy right now. Please try again in a moment.",
+    )
+
+
 def reset_guest_rank_gate() -> None:
     """Forget the shared gates (test isolation only)."""
     _gates.clear()

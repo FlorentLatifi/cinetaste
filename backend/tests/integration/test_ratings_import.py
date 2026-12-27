@@ -6,13 +6,14 @@ from uuid import uuid4
 
 import pytest
 from httpx import AsyncClient
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_settings_dep
-from app.application import recommendation_service
+from app.application import ratings_import, recommendation_service
 from app.application.ratings_import import REQUESTS_PER_HOUR
 from app.application.recommendation_service import RecommendationService
+from app.core.concurrency import get_ratings_import_gate
 from app.core.config import get_settings
 from app.infrastructure.db.models.catalog import Title
 from app.infrastructure.db.models.interaction import InteractionEvent, UserTitleState
@@ -327,6 +328,75 @@ async def test_one_account_can_only_import_so_often(
     res = await client.delete(f"{api_prefix}/me/ratings/import", headers=headers)
 
     assert res.status_code == 429 and int(res.headers["Retry-After"]) > 0
+
+
+_ONE_FILM = {"source": "letterboxd", "ratings": [{"name": "A", "year": 2000, "rating": 4}]}
+
+
+async def test_importing_never_uses_up_the_way_back(
+    client: AsyncClient, integration_ready: None, api_prefix: str
+) -> None:
+    headers = await _signed_in(client, api_prefix)
+    for _ in range(REQUESTS_PER_HOUR):
+        await _import(client, api_prefix, headers, _ONE_FILM["ratings"])
+
+    res = await client.post(f"{api_prefix}/me/ratings/import", headers=headers, json=_ONE_FILM)
+
+    assert res.status_code == 429
+    assert await _undo(client, api_prefix, headers) == 0
+
+
+async def test_a_second_request_while_one_is_running_is_refused_at_once(
+    client: AsyncClient, integration_ready: None, api_prefix: str, db_session: AsyncSession
+) -> None:
+    headers = await _signed_in(client, api_prefix)
+    user_id = await _user_id(client, api_prefix, headers)
+    url = f"{api_prefix}/me/ratings/import"
+    # Hold the account's lock as a running import would.
+    await db_session.execute(
+        select(func.pg_advisory_xact_lock(ratings_import._LOCK_NAMESPACE, func.hashtext(user_id)))
+    )
+
+    refused = [
+        await client.post(url, headers=headers, json=_ONE_FILM),
+        await client.delete(url, headers=headers),
+    ]
+    await db_session.rollback()
+
+    assert [(r.status_code, r.json()["code"]) for r in refused] == [(409, "import_running")] * 2
+    assert (await client.post(url, headers=headers, json=_ONE_FILM)).status_code == 200
+
+
+async def test_an_import_waits_its_turn_and_gives_up_if_it_does_not_come(
+    client: AsyncClient,
+    integration_ready: None,
+    api_prefix: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    headers = await _signed_in(client, api_prefix)
+    url = f"{api_prefix}/me/ratings/import"
+    monkeypatch.setattr(ratings_import, "GATE_WAIT_SECONDS", 0.0)
+
+    async with get_ratings_import_gate(ratings_import.GATE_LIMIT, 0.0).slot():
+        busy = await client.post(url, headers=headers, json=_ONE_FILM)
+
+    assert busy.status_code == 503 and busy.json()["code"] == "import_busy"
+    assert (await client.post(url, headers=headers, json=_ONE_FILM)).status_code == 200
+
+
+async def test_a_body_of_bad_rows_is_answered_briefly(
+    client: AsyncClient, integration_ready: None, api_prefix: str
+) -> None:
+    headers = await _signed_in(client, api_prefix)
+    row = {"name": "A", "year": 2000, "rating": 4} | {f"extra{i}": 1 for i in range(200)}
+
+    res = await client.post(
+        f"{api_prefix}/me/ratings/import",
+        headers=headers,
+        json={"source": "letterboxd", "ratings": [row]},
+    )
+
+    assert res.status_code == 422 and len(res.json()["errors"]) == 20
 
 
 @pytest.mark.parametrize("with_vector", [True, False], ids=["taste-nearest", "popular"])
