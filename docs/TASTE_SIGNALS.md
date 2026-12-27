@@ -63,6 +63,33 @@ scaled (`IMPORT_MERGE_SCALE`) so live ratings still dominate. For You slate cach
 is invalidated after merge/clear. Account shows **Clear imported snapshot** when
 an overlay is present.
 
+### Ratings from Letterboxd (`POST /me/ratings/import`)
+
+Unlike the snapshot above, this writes real rating events, marked with
+`source = letterboxd`.
+
+| Stars | Event | On screen |
+|---|---|---|
+| 4.5, 5 | `rate_4` | Loved it |
+| 4 | `rate_3` | Really liked it |
+| 3.5 | `rate_2` | Liked it |
+| 2.5, 3 | `mid` | It was ok |
+| 0.5–2 | `rate_1` | Didn't like it |
+
+It is the table MovieLens is measured with ([EVALUATION.md](EVALUATION.md)),
+except 2.5: there it is "not interested", but a film someone rated is a film
+they saw.
+
+* Events are stamped with the time of the import, in the order of the dates in
+  the file. With the real dates, the one-year half-life would leave most of an
+  old library almost no weight.
+* A title with an opinion here (a rating, like, dislike or not interested) is
+  not touched. A watchlisted or merely watched one takes the rating.
+* A title imported before is not imported again, even if its rating was cleared.
+* At equal weight, explanation anchors alternate between films rated here and
+  imported ones, so an import does not take all 16 places.
+* `DELETE /me/ratings/import` deletes the imported events only.
+
 ### History page
 
 `GET /me/history` returns a page of current `UserTitleState` rows in  
@@ -242,6 +269,7 @@ Source: `FEED_EXCLUDE_STATES` derived from policies where `exclude_from_feed=Tru
 | Endpoint | Allowed actions |
 |----------|-----------------|
 | `POST /onboarding/complete` | `haven't_seen`, `not_interested`, `mid`, `rate_1`…`rate_4` (+ legacy `like`/`dislike` → `rate_3`/`rate_1`) |
+| `POST /me/ratings/import` | `mid`, `rate_1`…`rate_4` |
 | `POST /titles/{id}/interactions` | `like`, `dislike`, `watchlist`, `not_interested`, `clear`, `skip`, `view`, `haven't_seen`, `mid`, `rate_1`…`rate_4`, `watched`, `watched_liked`, `watched_disliked` |
 
 ---

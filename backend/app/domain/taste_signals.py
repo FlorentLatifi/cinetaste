@@ -381,6 +381,15 @@ ACTIVE_INTERACTION_EVENT_TYPES: frozenset[str] = frozenset(
 FUTURE_INTERACTION_EVENT_TYPES: frozenset[str] = frozenset()
 
 
+# States that carry the person's own judgement of a title. An import never
+# writes over one of these.
+OPINION_STATES: frozenset[str] = frozenset(
+    policy.user_title_state
+    for policy in SIGNAL_POLICIES.values()
+    if policy.tier == "opinion" and policy.user_title_state is not None
+)
+
+
 def get_policy(event_type: str) -> SignalPolicy:
     try:
         return SIGNAL_POLICIES[event_type]
