@@ -4,7 +4,17 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import DateTime, Float, ForeignKey, Integer, String, UniqueConstraint, func
+from sqlalchemy import (
+    DateTime,
+    Float,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    UniqueConstraint,
+    func,
+    text,
+)
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -15,6 +25,17 @@ class InteractionEvent(Base):
     """Append-only signal log for learning and analytics."""
 
     __tablename__ = "interaction_events"
+    # One imported rating per title and source; also what undo and its status read.
+    __table_args__ = (
+        Index(
+            "uq_interaction_events_import",
+            "user_id",
+            "title_id",
+            "source",
+            unique=True,
+            postgresql_where=text("source IS NOT NULL"),
+        ),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     user_id: Mapped[uuid.UUID] = mapped_column(
@@ -29,6 +50,8 @@ class InteractionEvent(Base):
     #         watched | watched_liked | watched_disliked
     event_type: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
     weight: Mapped[float] = mapped_column(Float, default=1.0, nullable=False)
+    # Where an imported signal came from ("letterboxd"); NULL = made in CineTaste.
+    source: Mapped[str | None] = mapped_column(String(32), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False, index=True
     )

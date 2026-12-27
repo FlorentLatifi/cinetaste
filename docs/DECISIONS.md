@@ -4,6 +4,34 @@ Lightweight ADR-style log. Newest first.
 
 ---
 
+## 2026-12-27 — Ratings from Letterboxd
+
+**Decision:** `/me/ratings/import` writes real rating events marked
+`source = letterboxd`; undo deletes them and nothing else.
+**Stars:** the MovieLens table, except that 2.5 is "it was ok": a rated film has
+been seen, which decides when a sequel is offered.
+**Dates:** not sent. Events are stamped with the import's time, in file order.
+Taste halves in a year, so real dates would leave an old library worth little.
+**Judged here already:** left alone. A watchlisted film takes the rating and
+leaves the list, as it would when rated by hand.
+**Matching:** by name and year against our own catalog only. Missing films are
+listed, not fetched: TMDb imports are capped and the database holds 0.5 GB.
+**Heavy raters:** two things broke quietly at a few hundred ratings. The pool of
+candidates could be almost all rated films, so it is now topped up; and the 16
+remembered films could all be imported ones, so those now alternate with films
+rated here.
+**Inline, not deferred:** the taste is rebuilt inside the request, so the next
+picks already know the import.
+**How long it takes:** measured locally in the API image with 0.1 CPU and 512 MB,
+like Render's free instance, against 3,750 titles: 530 ratings 3.8 s, 1,500
+10 s, 2,000 16 s; memory peaked at 161 MB. Most of it is the taste rebuild.
+**Downgrade:** refused once imports exist, because without the column they could
+never be undone.
+**Rejected:** sending the file to the server (it holds more than we need); a
+`batch` table (one source per title is enough to undo); keeping the real dates.
+
+---
+
 ## 2026-12-26 — A sitemap, with modest hopes
 
 **Decision:** `/sitemap.xml` lists the front page and every film with a story.
