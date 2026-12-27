@@ -95,6 +95,8 @@ outcome AS (
           AND ie.created_at >= s.created_at
           AND ie.created_at < s.created_at + make_interval(days => :window_days)
           AND ie.event_type = ANY(:counted)
+          -- An imported rating is not a reaction to a pick.
+          AND ie.source IS NULL
         ORDER BY ie.created_at
         LIMIT 1
     ) a ON true

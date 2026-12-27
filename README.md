@@ -212,6 +212,7 @@ The threat model and the controls behind these routes are written up in
 | POST | `/auth/verify-email` · `/auth/resend-verification` | One-time email-ownership tokens |
 | GET | `/me` · `/me/taste` · `/me/history` | Account, learned taste, activity (keyset paginated) |
 | GET/POST/DELETE | `/me/taste/export` · `/me/taste/import` | Portable taste snapshot |
+| GET/POST/DELETE | `/me/ratings/import` | Ratings from Letterboxd: how many, add them, take them back |
 | DELETE | `/me` | Delete the account and its data |
 | GET/POST | `/guest/cards` · `/guest/recommendations` | Films to tap and picks without an account; nothing is stored |
 | POST | `/guest/search` | Find a title in our catalog without an account; what is typed is not kept |

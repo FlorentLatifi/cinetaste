@@ -56,7 +56,7 @@ ranking code with no database at all.
 |---|---|---|
 | `titles` | catalog + `embedding vector(384)` + `extra` JSONB | HNSW index (`vector_cosine_ops`), trigram indexes on names |
 | `genres`, `keywords`, `people`, `credits` | normalised metadata | `credits` carries role and billing order |
-| `interaction_events` | append-only log of every action | indexed by `(user_id, created_at)` |
+| `interaction_events` | append-only log of every action | indexed by `(user_id, created_at)`; `source` marks imported ratings, one per title |
 | `user_title_state` | current state per user+title | drives feed exclusion, watchlist, history |
 | `taste_profiles` | dense vector + sparse features JSONB + version | version bump invalidates cached slates |
 | `recommendation_impressions` | what each slate showed | offline evaluation and future engagement metrics |
@@ -64,6 +64,8 @@ ranking code with no database at all.
 
 Events are the source of truth; the profile is derived and can be rebuilt after
 any scoring change. That is why Undo is a `clear` event rather than a delete.
+The one exception is undoing an import: its events are deleted, so that the
+account is as it was before.
 
 ## Recommendation pipeline
 
@@ -82,7 +84,10 @@ any scoring change. That is why Undo is a `clear` event rather than a delete.
    rated titles. Strong positives become explanation anchors.
 4. **Candidates** (`application/recommendation_service.py`) — pgvector ANN
    (cosine, `hnsw.ef_search` raised to match the requested limit) plus a
-   popularity slice; cold start is popularity-ordered.
+   popularity slice; cold start is popularity-ordered. Rated titles are dropped
+   afterwards, not in the query. When that leaves fewer than 120, as it can
+   after an import, one more query takes the nearest titles not yet judged
+   (an exact scan: the HNSW index filters after it searches).
 5. **Ranking** (`recommendation/pipeline.py`, `rank_titles` =
    `candidate_channels` → `blend_scores` → `select_slate`) —
    `0.2·cosine + 0.6·overlap − 0.5·penalty + gem + 0.05·quality − 0.3·low rating + cold prior`, then MMR
@@ -162,6 +167,25 @@ auth (JWT) → profile row → cached slate? ──yes──▶ hydrate titles �
 The cache key contains the profile version, so any rating invalidates it
 without an explicit purge; the TTL only bounds memory. Impressions are written
 once per computed slate, not per cache hit.
+
+## Request path: `POST /me/ratings/import`
+
+The browser reads the Letterboxd file and sends name, year and stars only,
+oldest first, at most 2,000 rows a request. The server
+(`application/ratings_import.py`):
+
+1. takes a per-user lock, so a double submit adds nothing the second time;
+2. loads the catalog's names once and matches in Python (`domain/letterboxd.py`):
+   name without case, accents and punctuation, the year one off at most, films
+   before series. What is missing is reported, never fetched from TMDb;
+3. locks the state rows of the matched titles, then reads their events, so a
+   rating made meanwhile is seen. A title already judged here, or imported
+   before, is left alone;
+4. writes events and states with one statement each, stamped with the time of
+   the import in the order of the file, and rebuilds the taste once.
+
+`GET` says how many imported ratings there are; `DELETE` removes them all,
+derives the states again from what is left, and rebuilds the taste.
 
 ## Request path: `POST /guest/search`
 

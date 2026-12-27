@@ -235,6 +235,11 @@ the rest of its lifetime — the attacker the victim had just locked out still
 had a session. `users.password_changed_at` records the cut-off and
 `_issued_before_password_change` rejects anything older.
 
+An import of ratings (`/me/ratings/import`) is the same: rows name films, never
+accounts, and undo deletes only the caller's imported events. It takes at most
+2,000 rows a request and 20 requests an hour per account, imports and undos
+together. The file itself stays in the browser.
+
 ## Injection
 
 No SQL is built by string concatenation anywhere in the codebase. Catalog

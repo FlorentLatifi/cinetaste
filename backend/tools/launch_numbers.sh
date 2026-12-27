@@ -55,4 +55,5 @@ PORT="$(docker port "$NAME" 5432/tcp | head -1 | sed 's/.*://')"
 DATABASE_URL="postgresql+asyncpg://postgres:scratch@localhost:$PORT/restored" \
   JWT_SECRET="unused-by-the-report-but-required-by-settings" \
   APP_ENV=development PYTHONUTF8=1 \
-  python -m app.scripts.engagement_report "$@"
+  bash -c '# A copy taken before a newer migration lacks columns the report reads.
+    python -m alembic upgrade head >&2 && python -m app.scripts.engagement_report "$@"' _ "$@"

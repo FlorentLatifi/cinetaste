@@ -78,6 +78,50 @@ def onboarding_gates_met(rated: int, positive: int) -> bool:
     return rated >= MIN_ONBOARDING_RATINGS and positive >= MIN_ONBOARDING_POSITIVE
 
 
+async def ratings_meet_gates(session: AsyncSession, user_id: UUID) -> bool:
+    """Do the current ratings, however they were given, pass the deck's gates?
+
+    Applied to each title's current rating: an undone one does not count.
+    """
+    rows = await session.execute(
+        select(InteractionEvent.title_id, InteractionEvent.event_type)
+        .where(InteractionEvent.user_id == user_id)
+        .order_by(InteractionEvent.created_at)
+    )
+    events_by_title: dict[UUID, list[str]] = {}
+    for title_id, event_type in rows:
+        events_by_title.setdefault(title_id, []).append(event_type)
+    current = [
+        (title_id, rating)
+        for title_id, events in events_by_title.items()
+        if (rating := resolve_title_state(events).rating) is not None
+    ]
+    return onboarding_gates_met(*count_ratings(current))
+
+
+async def complete_if_earned(
+    session: AsyncSession, user: User, *, at: datetime | None = None
+) -> bool:
+    """Finish onboarding for someone who rated enough titles another way.
+
+    The For You feed waits for onboarding. Ratings given from search, a title
+    page or an import never completed it, so a person who skipped the deck and
+    rated ten films they love still saw "Train your taste" instead of
+    recommendations.
+
+    Only reads the log while onboarding is unfinished, so it costs one small
+    query for new accounts and nothing afterwards. ``at`` is the time to
+    record; an import gives its own, so that undoing it can tell.
+    """
+    if user.onboarding_completed_at is not None:
+        return False
+    if not await ratings_meet_gates(session, user.id):
+        return False
+    user.onboarding_completed_at = at or datetime.now(UTC)
+    await session.flush()
+    return True
+
+
 class OnboardingService:
     def __init__(
         self,
@@ -176,37 +220,7 @@ class OnboardingService:
         return user
 
     async def complete_if_earned(self, user: User) -> bool:
-        """Finish onboarding for someone who rated enough titles another way.
-
-        The For You feed waits for onboarding. Ratings given from search or a
-        title page never completed it, so a person who skipped the deck and
-        rated ten films they love still saw "Train your taste" instead of
-        recommendations. The gates are the deck's own, applied to each title's
-        current rating (an undone rating does not count).
-
-        Only reads the log while onboarding is unfinished, so it costs one
-        small query for new accounts and nothing afterwards.
-        """
-        if user.onboarding_completed_at is not None:
-            return False
-        rows = await self._session.execute(
-            select(InteractionEvent.title_id, InteractionEvent.event_type)
-            .where(InteractionEvent.user_id == user.id)
-            .order_by(InteractionEvent.created_at)
-        )
-        events_by_title: dict[UUID, list[str]] = {}
-        for title_id, event_type in rows:
-            events_by_title.setdefault(title_id, []).append(event_type)
-        current = [
-            (title_id, rating)
-            for title_id, events in events_by_title.items()
-            if (rating := resolve_title_state(events).rating) is not None
-        ]
-        if not onboarding_gates_met(*count_ratings(current)):
-            return False
-        user.onboarding_completed_at = datetime.now(UTC)
-        await self._session.flush()
-        return True
+        return await complete_if_earned(self._session, user)
 
     async def _known_title_ids(self, title_ids: list[UUID]) -> set[UUID]:
         if not title_ids:

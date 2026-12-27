@@ -62,6 +62,10 @@ _HNSW_EF_SEARCH_MAX = 1000
 # ef_search tracks the fetch size, so this trades graph-search cost for pool
 # size and the return diminishes quickly.
 _ANN_OVERFETCH_MAX = 150
+# Fewer candidates than this left after exclusions and the pool is topped up with
+# titles the person has not judged. Only someone with hundreds of ratings, an
+# import for instance, gets there.
+_MIN_USABLE_CANDIDATES = 120
 _WATCHLIST_LIMIT = 200
 # A misspelled title is kept when it is at least this close, as a share of the
 # best match. Measured on 9,619 titles: an exact title brought 6.2 others with
@@ -125,6 +129,31 @@ class RecommendationService:
         popular slice so we don't overfit to nearest neighbours only.
         Cold start (no vector): popularity-ordered pool.
         """
+        pool = await self._first_candidates(user_vector=user_vector, exclude_ids=exclude_ids)
+        usable = sum(1 for t in pool if t.id not in exclude_ids)
+        if usable >= _MIN_USABLE_CANDIDATES or usable == len(pool):
+            return pool
+
+        # The exclusions ate the pool: the nearest titles to someone's taste are
+        # largely the ones they have rated. Ask again for the rest only.
+        rest = candidate_query().where(Title.id.not_in(list(exclude_ids)))
+        if user_vector:
+            # "+ 0" keeps Postgres off the HNSW index, which filters after it
+            # searches and would return next to nothing here.
+            rest = rest.order_by(Title.embedding.cosine_distance(user_vector) + 0)
+        else:
+            rest = rest.order_by(Title.popularity.desc())
+        topped = {t.id: t for t in pool}
+        for title in await self._session.scalars(rest.limit(self._settings.rec_ann_candidates)):
+            topped.setdefault(title.id, title)
+        return list(topped.values())
+
+    async def _first_candidates(
+        self,
+        *,
+        user_vector: list[float] | None,
+        exclude_ids: set[UUID],
+    ) -> list[Title]:
         base = candidate_query()
         # Deliberately no `NOT IN (exclude_ids)`: rank_titles filters the same
         # set again, so this only ever kept the candidate pool full — and the

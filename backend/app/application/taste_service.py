@@ -22,9 +22,11 @@ Bulk flows (onboarding complete) use ``recompute=False`` and recompute once.
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from functools import partial
 from typing import Any
 from uuid import UUID, uuid4
 
+from anyio import to_thread
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -306,6 +308,7 @@ class TasteService:
                     InteractionEvent.event_type,
                     InteractionEvent.weight,
                     InteractionEvent.created_at,
+                    InteractionEvent.source,
                 ).where(InteractionEvent.user_id == user_id)
             )
         ).all()
@@ -323,7 +326,22 @@ class TasteService:
         await self._session.flush()
         profile = await self._session.get(TasteProfile, user_id, populate_existing=True)
         import_overlay = _read_import_overlay(profile)
-        built = build_profile(signals.values(), titles, import_overlay=import_overlay)
+        imported_events = {(e.title_id, e.created_at) for e in events if e.source is not None}
+        # Numpy and Python over every rated title: an import brings thousands, so
+        # keep it off the event loop.
+        built = await to_thread.run_sync(
+            partial(
+                build_profile,
+                signals.values(),
+                titles,
+                import_overlay=import_overlay,
+                imported_ids=[
+                    s.title_id
+                    for s in signals.values()
+                    if (s.title_id, s.created_at) in imported_events
+                ],
+            )
+        )
 
         features: dict[str, Any] = built.features_with_memory()
         if import_overlay:
