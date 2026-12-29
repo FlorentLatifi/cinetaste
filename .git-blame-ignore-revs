@@ -2,4 +2,4 @@
 # Locally: git config blame.ignoreRevsFile .git-blame-ignore-revs
 
 # ruff format over the whole backend
-2a0aae4df0d519f1f1e0731dca1b56c0a14ecc19
+6dee6684fa29dbc4d92f5d2d94a5809a853d54ef
