@@ -4,6 +4,35 @@ Lightweight ADR-style log. Newest first.
 
 ---
 
+## 2026-12-30 — The catalog holds what people have seen; a film's rating counts for more
+
+**Decision:** each catalog run also takes the 2,000 films with the most votes on
+TMDb, whatever their rating, and the most-voted films in Albanian, Macedonian,
+Serbian, Bosnian, Serbo-Croatian and Turkish from 10 votes up. A visitor whose search
+finds nothing is told that we may lack the film and that an account can add it.
+**Ranking:** the quality prior goes from 0.05 to **0.2** (the owner's choice).
+**Why:** of 42 titles searched on the live site, 21 were missing: 16 of 20 well-known
+films with average reviews (*Grown Ups*, *The Proposal*, *Bird Box*) and 4 of 6 from
+the region. Past the first 200, every pass went by rating.
+**Counted against TMDb:** 3,401 titles from the old passes, 5,367 with the new ones.
+They hold 19 of the 21; *Norbit* is just below the 2,000 and *Emily in Paris* is a
+series, which these passes don't cover.
+**Why the ranking changed with it:** at 0.05 the new films took a third of the picks, and
+people with a long history were offered a film they came to love less often (39.8% to
+35.3%). At 0.2 that is 38.5%, not measurably different from today, and newcomers go from
+22.7% to 25.6% ([EVALUATION.md](EVALUATION.md#a-deeper-catalog-december-2026)).
+**The price:** picks lean towards better-known films, and carry about 1.9 hidden-gem
+labels in 20 instead of 2.4. That is why 0.1 was turned down on 2026-11-22; with this
+catalog the accuracy it buys is needed.
+**Stretch picks:** whether one fits the person is judged without the quality prior, or a
+highly rated film unlike anything they chose would pass on its rating.
+**After the release:** run the Catalog workflow, then refresh the first picks the site
+bundles, which are ranked by the live server ([RUNBOOK.md](RUNBOOK.md)).
+**Rejected:** keeping the lower-rated new films out of the picks (measured, it does not
+help); searching TMDb for visitors without an account (as decided on 2026-12-25).
+
+---
+
 ## 2026-12-27 — Ratings from Letterboxd
 
 **Decision:** `/me/ratings/import` writes real rating events marked
@@ -630,6 +659,8 @@ together with the quality-prior change.
 ---
 
 ## 2026-11-22 — Quality prior on (0.05); language and TV caps sized to the person
+
+*The prior is 0.2 since 2026-12-30; the caps are unchanged.*
 
 ### Decision
 * `RankingWeights.quality` 0 → **0.05**: a vote-count-shrunk rating

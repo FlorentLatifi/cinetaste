@@ -371,6 +371,43 @@ five ratings, which is what `/try` and a new account look like.
 One ranking takes 2–5 ms longer (28 → 33 ms for a full history, 21 → 23 ms for a
 newcomer, on a laptop).
 
+### A deeper catalog (December 2026)
+
+Production on the titles today's catalog passes return (3,401) and on those plus the
+most-voted and region passes (5,367), TV included. The same 507 users, k=20, counting
+held-out films in either catalog; Δ is against today, paired user by user. *Newcomer*
+is `--guest 5`.
+
+| | full history: hit rate | Δ | novelty | newcomer: hit rate | Δ | novelty |
+|---|---|---|---|---|---|---|
+| Today | 0.398 | — | 0.404 | 0.227 | — | 0.436 |
+| Deeper, `quality` 0.05 (as before) | 0.353 | −0.045 [−0.087, −0.008] | 0.410 | 0.219 | −0.008 [−0.036, +0.024] | 0.431 |
+| Deeper, `quality` 0.1 | 0.369 | −0.030 [−0.069, +0.010] | 0.390 | 0.229 | +0.002 [−0.024, +0.030] | 0.403 |
+| **Deeper, `quality` 0.2 (shipped)** | **0.385** | −0.014 [−0.049, +0.020] | 0.345 | **0.256** | +0.030 [+0.002, +0.059] | 0.351 |
+| Deeper, new films only if rated 6.5+ | 0.369 | −0.030 [−0.067, +0.006] | 0.431 | 0.227 | 0.000 [−0.026, +0.026] | 0.454 |
+| Deeper, new films only if rated 7.0+ | 0.355 | −0.043 [−0.077, −0.014] | 0.431 | 0.237 | +0.010 [−0.012, +0.032] | 0.463 |
+| Deeper, no new film in the picks | 0.381 | −0.018 [−0.034, −0.002] | 0.435 | 0.225 | −0.002 [−0.014, +0.012] | 0.472 |
+
+* **More films to choose from, fewer hits** for people with a long history. The new
+  films take 32% of their picks (24% for newcomers) and the mean rating of a pick falls
+  from 7.8 to 7.6.
+* **Leaving them out of the picks does not restore it.** Even with none, picks lose a
+  little, because percentiles are taken over the whole catalog.
+* **A stronger quality prior does**, by choosing better-known films. It also lets more
+  series in (2% to 7% of a long-history slate, under the 20% cap) and leaves 1.9
+  hidden-gem labels a slate instead of 2.4.
+* **A stretch pick has to fit without that bonus.** At 0.2 a highly rated film unlike
+  anything the person chose could pass the check for exploration picks on its rating
+  alone, so the check leaves the quality prior out (`fit_scores`). It changes 16 of 507
+  slates (68 for newcomers), and the shipped row above includes it.
+* **On the published benchmark** (581 users, 4,500 titles, the TMDb data of 2026-12-23),
+  0.05 → 0.2: recall@20 0.066 → 0.079, hit rate 0.436 → 0.482, novelty 0.305 → 0.197,
+  coverage 0.296 → 0.242.
+* Several variants were tried on the same users, so the best one looks a little better
+  than it is. MovieLens ends in 2018 and says nothing about newer or regional films.
+* Nothing else broke: no franchise repeats, no unasked children's films, no sequel
+  before its first film, no famous film called a hidden gem.
+
 ### Weight changes
 
 **Shipped 2026-11-22 — low-rating penalty `low_rating` 0 → 0.3.**

@@ -49,6 +49,7 @@ from app.recommendation.pipeline import (
     RankingWeights,
     blend_scores,
     candidate_channels,
+    fit_scores,
     made_for_kids,
     primary_genre,
     select_slate,
@@ -320,6 +321,7 @@ class RankingStrategy:
         return select_slate(
             channels,
             blend_scores(channels, self.weights),
+            fit=fit_scores(channels, self.weights),
             user_features=ctx.features,
             slate_size=k,
             mmr_lambda=self.mmr_lambda,

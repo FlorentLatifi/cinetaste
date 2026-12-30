@@ -12,6 +12,7 @@ import pytest
 from app.application.catalog_discovery import (
     DEFAULT_LANGUAGES,
     EARLIER_FILM_MIN_VOTES,
+    REGION_LANGUAGES,
     DiscoveryPlan,
     Throttle,
     build_passes,
@@ -55,12 +56,13 @@ def test_default_plan_passes_and_request_budget() -> None:
     assert [p.label for p in passes if ":decade:" in p.label] == [
         f"movie:decade:{d}s" for d in range(1940, 2030, 10)
     ]
-    # 4*10 mainstream + 30 rated + 12*6 languages + 9*10 decades + 8 tv rated + 12*2 tv languages
-    assert max_discover_requests(passes) == 264
+    # 4*10 mainstream + 100 most-voted + 6*10 region + 30 rated + 12*6 languages
+    # + 9*10 decades + 8 tv rated + 12*2 tv languages
+    assert max_discover_requests(passes) == 424
 
     movie_titles = sum(p.pages for p in passes if p.media_type == "movie") * 20
     tv_titles = sum(p.pages for p in passes if p.media_type == "tv") * 20
-    assert movie_titles == 4240  # raw ceiling before overlap; ~3.3-4k unique expected
+    assert movie_titles == 7440  # raw ceiling before overlap; ~4.5k unique in December 2026
     assert tv_titles < movie_titles / 2  # TV stays the smaller share
 
 
@@ -74,9 +76,31 @@ def test_discovery_passes_use_vote_floors_and_filters() -> None:
     assert by_label["tv:lang:ko"].kwargs["original_language"] == "ko"
 
 
+def test_films_people_have_seen_are_fetched_whatever_their_rating() -> None:
+    passes = {p.label: p for p in build_passes(pages=10, include_tv=True, plan=DiscoveryPlan())}
+    most_voted = passes["movie:most-voted"]
+    assert most_voted.pages * 20 == 2000
+    # Neither a rating nor a date narrows it: "Grown Ups" is a 6.
+    assert most_voted.kwargs == {"sort_by": "vote_count.desc"}
+
+
+def test_films_from_the_region_need_few_votes_and_come_most_voted_first() -> None:
+    passes = {p.label: p for p in build_passes(pages=10, include_tv=True, plan=DiscoveryPlan())}
+    assert {"sq", "mk", "sr", "bs", "tr"} <= set(REGION_LANGUAGES)
+    for lang in REGION_LANGUAGES:
+        assert passes[f"movie:region:{lang}"].kwargs == {
+            "sort_by": "vote_count.desc",
+            "vote_count_gte": 10,
+            "original_language": lang,
+        }
+
+
 @pytest.mark.parametrize(
     "kwargs",
     [
+        {"most_voted_pages": 501},
+        {"region_pages": -1},
+        {"region_min_votes": -1},
         {"rated_pages": 501},
         {"decade_pages": -1},
         {"rated_min_votes": -5},
@@ -93,7 +117,13 @@ def test_plan_rejects_bad_values(kwargs: dict[str, Any]) -> None:
 
 def test_zero_pages_switches_a_pass_off() -> None:
     plan = DiscoveryPlan(
-        rated_pages=0, language_pages=0, decade_pages=0, tv_rated_pages=0, tv_language_pages=0
+        most_voted_pages=0,
+        region_pages=0,
+        rated_pages=0,
+        language_pages=0,
+        decade_pages=0,
+        tv_rated_pages=0,
+        tv_language_pages=0,
     )
     assert len(build_passes(pages=3, include_tv=True, plan=plan)) == 4
 
@@ -244,8 +274,10 @@ def test_cli_defaults_equal_the_default_plan() -> None:
 def test_cli_flags_override_and_none_clears_lists() -> None:
     args = build_parser().parse_args(
         ["--languages", "ko,ja", "--decades", "none", "--rated-pages", "0", "--language-pages", "3"]
+        + ["--most-voted-pages", "7", "--region-pages", "0"]
     )
     plan = plan_from_args(args)
+    assert plan.most_voted_pages == 7 and plan.region_pages == 0
     assert plan.languages == ("ko", "ja") and plan.decades == () and plan.rated_pages == 0
     assert plan.language_pages == 3
 

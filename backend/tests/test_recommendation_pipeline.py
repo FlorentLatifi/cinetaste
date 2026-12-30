@@ -27,6 +27,7 @@ from app.recommendation.pipeline import (
     catalog_percentiles,
     director_cap_for,
     fame,
+    fit_scores,
     gem_boost,
     low_rating_penalty,
     mmr_select,
@@ -429,8 +430,8 @@ def test_quality_percentiles_shrink_thin_ratings_toward_the_mean() -> None:
 
 
 def test_quality_weight_is_on_by_default_and_promotes() -> None:
-    """0.05 by default (owner's decision, docs/EVALUATION.md); it promotes."""
-    assert DEFAULT_WEIGHTS.quality == pytest.approx(0.05)
+    """0.2 by default (owner's decision, docs/EVALUATION.md); it promotes."""
+    assert DEFAULT_WEIGHTS.quality == pytest.approx(0.2)
     # Both below the gem threshold (★7.2), so only the quality prior separates them.
     better = FakeTitle(name="Better", genres=["Drama"], keywords=["family"], vote_average=7.1)
     worse = FakeTitle(name="Worse", genres=["Drama"], keywords=["family"], vote_average=6.0)
@@ -468,7 +469,13 @@ def test_rank_titles_is_channels_then_blend_then_select(thriller_catalog: list[F
         user_vector=vector, user_features=features, titles=thriller_catalog, exclude_ids=set()
     )
     assert channels is not None
-    measured = select_slate(channels, blend_scores(channels), user_features=features, **kwargs)
+    measured = select_slate(
+        channels,
+        blend_scores(channels),
+        fit=fit_scores(channels),
+        user_features=features,
+        **kwargs,
+    )
     assert [(r.title_id, r.hidden_gem) for r in served] == [
         (r.title_id, r.hidden_gem) for r in measured
     ]

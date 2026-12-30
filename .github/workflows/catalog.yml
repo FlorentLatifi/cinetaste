@@ -28,6 +28,10 @@ on:
         description: "Mainstream discover pages per sort and media type (20 titles each)"
         type: number
         default: 10
+      most_voted_pages:
+        description: "Pages of the movies most people voted on, whatever their rating. Empty = 100, 0 = off"
+        type: string
+        default: ""
       rated_pages:
         description: "Top-rated movie pages (vote_average.desc, 250+ votes). Empty = 30, 0 = off"
         type: string
@@ -127,6 +131,7 @@ jobs:
         env:
           MODE: ${{ inputs.mode || 'popular' }}
           PAGES: ${{ inputs.pages || 10 }}
+          MOST_VOTED_PAGES: ${{ inputs.most_voted_pages }}
           RATED_PAGES: ${{ inputs.rated_pages }}
           LANGUAGE_PAGES: ${{ inputs.language_pages }}
           LANGUAGES: ${{ inputs.languages }}
@@ -144,6 +149,7 @@ jobs:
           fi
           args=(--pages "$PAGES")
           [ "$MODE" = "plan" ] && args+=(--dry-run)
+          [ -n "$MOST_VOTED_PAGES" ] && args+=(--most-voted-pages "$MOST_VOTED_PAGES")
           [ -n "$RATED_PAGES" ] && args+=(--rated-pages "$RATED_PAGES")
           [ -n "$LANGUAGE_PAGES" ] && args+=(--language-pages "$LANGUAGE_PAGES")
           [ -n "$LANGUAGES" ] && args+=(--languages "$LANGUAGES")

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import type { OnboardingAction, Title } from "../../api/titles";
 import { typeset } from "../../lib/typeset";
 import { Tile, TileSkeletons } from "../onboarding/Tile";
@@ -99,6 +100,12 @@ export function FilmSearch({ reactionFor, onRate }: Props) {
         <button type="button" className="btn find-again" onClick={tryAgain}>
           Try again
         </button>
+      )}
+
+      {state.step === "done" && films.length === 0 && (
+        <Link className="btn find-again" to="/register">
+          Create a free account
+        </Link>
       )}
 
       {films.length > 0 ? (

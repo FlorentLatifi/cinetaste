@@ -12,9 +12,11 @@ from uuid import UUID, uuid4
 
 import pytest
 
+from app.application.catalog_discovery import REGION_LANGUAGES
 from app.domain.taste_signals import SIGNAL_POLICIES, EffectiveSignal
 from app.recommendation.embeddings import PersonSignal
 from app.recommendation.explanations import (
+    _LANGUAGE_NAMES,
     build_anchor_from_title,
     build_reasons,
     lead_match,
@@ -347,6 +349,15 @@ def test_reasons_leave_out_what_is_true_of_most_films() -> None:
     text = " ".join(r.message for r in _reasons(title, title, [_anchor("Heat", kw__heist=1.0)]))
     for filler in ("American", "English", "1990", "center of your taste", "vein"):
         assert filler not in text
+
+
+@pytest.mark.parametrize("code", REGION_LANGUAGES)
+def test_a_film_from_the_region_can_be_explained_by_its_language(code: str) -> None:
+    """The catalog fetches these on purpose, so a reason has to have a word for them."""
+    title = {"genre:drama": 1.0, f"lang:{code}": 0.8}
+    anchor = _anchor("Before the Rain", **{f"lang__{code}": 0.8})
+    text = " ".join(r.message for r in _reasons(title, title, [anchor]))
+    assert f"In {_LANGUAGE_NAMES[code]}, like Before the Rain" in text
 
 
 def test_a_mood_tag_or_a_format_is_not_a_shared_theme() -> None:
