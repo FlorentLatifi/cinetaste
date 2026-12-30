@@ -6,11 +6,15 @@ database): ``--dry-run`` uses it to report what a run *would* fetch.
 Passes, in priority order (a run stopped halfway keeps the most valuable ones):
 
 1. ``mainstream`` -- popularity.desc and vote_count.desc, the original catalog.
-2. ``rated``      -- vote_average.desc above a vote floor: well-rated films that
+2. ``most-voted`` -- vote_count.desc, much deeper and films only: what people have
+                     seen and will look for, whatever its rating.
+3. ``region``     -- most-voted films in Albanian, Macedonian, Serbian, Bosnian and
+                     Turkish, with a low vote floor.
+4. ``rated``      -- vote_average.desc above a vote floor: well-rated films that
                      are not currently popular.
-3. ``language``   -- top-rated films per original language (non-English cinema).
-4. ``decade``     -- top-rated films per decade, so older films are reachable.
-5. TV gets the ``rated`` and ``language`` passes only, at a fraction of the
+5. ``language``   -- top-rated films per original language (non-English cinema).
+6. ``decade``     -- top-rated films per decade, so older films are reachable.
+7. TV gets the ``rated`` and ``language`` passes only, at a fraction of the
    movie depth: the catalog stays movie-first.
 
 Vote floors matter: TMDb's vote_average.desc without one is dominated by titles
@@ -40,6 +44,10 @@ DISCOVER_PAGE_SIZE = 20
 
 DEFAULT_LANGUAGES = ("ko", "ja", "fr", "es", "it", "de", "hi", "pt", "zh", "da", "sv", "fa")
 DEFAULT_DECADES = tuple(range(1940, 2030, 10))
+# Cinema from our users' own region. Few people vote on it on TMDb, so the language
+# passes above would never see it. "sh" is TMDb's old code for Serbo-Croatian, which
+# most Yugoslav films still carry.
+REGION_LANGUAGES = ("sq", "mk", "sr", "bs", "sh", "tr")
 
 # The floor of the mainstream passes. A sequel waits for its earlier films, so one
 # hardly anyone has seen would keep it waiting for good.
@@ -57,9 +65,14 @@ class DiscoveryPlan:
     """Depth of the discovery passes beyond the mainstream ones.
 
     Pages are 20 titles each; 0 switches a pass off. Defaults target roughly
-    3,500-4,500 unique movies and under a quarter as many TV shows.
+    4,500 unique movies and under a quarter as many TV shows.
     """
 
+    # What people have seen, whatever they thought of it. The other passes go by
+    # rating, so without this one a film everybody knows and rates 6 is missing.
+    most_voted_pages: int = 100
+    region_pages: int = 10
+    region_min_votes: int = 10
     rated_pages: int = 30
     rated_min_votes: int = 250
     decades: tuple[int, ...] = DEFAULT_DECADES
@@ -75,6 +88,8 @@ class DiscoveryPlan:
 
     def __post_init__(self) -> None:
         for name in (
+            "most_voted_pages",
+            "region_pages",
             "rated_pages",
             "decade_pages",
             "language_pages",
@@ -85,6 +100,7 @@ class DiscoveryPlan:
             if not 0 <= value <= MAX_DISCOVER_PAGE:
                 raise ValueError(f"{name} must be 0..{MAX_DISCOVER_PAGE}, got {value}")
         for name in (
+            "region_min_votes",
             "rated_min_votes",
             "decade_min_votes",
             "language_min_votes",
@@ -107,7 +123,13 @@ class DiscoveryPlan:
     def disabled(cls) -> DiscoveryPlan:
         """Mainstream passes only (the pre-discovery behaviour)."""
         return cls(
-            rated_pages=0, decade_pages=0, language_pages=0, tv_rated_pages=0, tv_language_pages=0
+            most_voted_pages=0,
+            region_pages=0,
+            rated_pages=0,
+            decade_pages=0,
+            language_pages=0,
+            tv_rated_pages=0,
+            tv_language_pages=0,
         )
 
 
@@ -143,6 +165,16 @@ def build_passes(
         if n_pages > 0:
             passes.append(DiscoverPass(label, media_type, n_pages, False, kwargs))
 
+    add("movie:most-voted", "movie", plan.most_voted_pages, sort_by="vote_count.desc")
+    for lang in REGION_LANGUAGES:
+        add(
+            f"movie:region:{lang}",
+            "movie",
+            plan.region_pages,
+            sort_by="vote_count.desc",
+            vote_count_gte=plan.region_min_votes,
+            original_language=lang,
+        )
     add(
         "movie:rated",
         "movie",

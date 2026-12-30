@@ -3,12 +3,13 @@
 Usage (from backend/ with env loaded):
 
     python -m app.scripts.ingest_catalog --dry-run    # plan only: TMDb discover, no database
-    python -m app.scripts.ingest_catalog              # defaults: ~4-4.7k titles (movies + smaller TV share)
+    python -m app.scripts.ingest_catalog              # defaults: ~5.3k titles (movies + smaller TV share)
     python -m app.scripts.ingest_catalog --no-discovery   # mainstream only (~800 titles)
     python -m app.scripts.ingest_catalog --languages ko,ja --decades none
     python -m app.scripts.ingest_catalog --seed-only
 
-Passes (priority order): mainstream popularity/vote-count (``--pages``), top-rated
+Passes (priority order): mainstream popularity/vote-count (``--pages``), most-voted
+movies (``--most-voted-pages``), Balkan and Turkish movies (``--region-pages``), top-rated
 above a vote floor (``--rated-pages``), top-rated per original language
 (``--languages``), top-rated per decade (``--decades``), then a smaller TV share.
 Every depth flag takes 0 to switch that pass off.
@@ -81,6 +82,18 @@ def build_parser() -> argparse.ArgumentParser:
         help="Skip every discovery pass below (mainstream pages only)",
     )
     parser.add_argument(
+        "--most-voted-pages",
+        type=int,
+        default=_defaults.most_voted_pages,
+        help="Pages of the movies most people voted on, whatever their rating; 0 = off",
+    )
+    parser.add_argument(
+        "--region-pages",
+        type=int,
+        default=_defaults.region_pages,
+        help="Pages of movies per Balkan language and Turkish, most-voted first; 0 = off",
+    )
+    parser.add_argument(
         "--rated-pages",
         type=int,
         default=_defaults.rated_pages,
@@ -136,6 +149,8 @@ def plan_from_args(args: argparse.Namespace) -> DiscoveryPlan:
     except ValueError as exc:
         raise ValueError(f"--decades must be comma-separated years, got {args.decades!r}") from exc
     return DiscoveryPlan(
+        most_voted_pages=args.most_voted_pages,
+        region_pages=args.region_pages,
         rated_pages=args.rated_pages,
         rated_min_votes=args.rated_min_votes,
         decades=decades,

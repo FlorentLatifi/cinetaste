@@ -216,7 +216,10 @@ describe("searchStatus", () => {
     [{ step: "searching" }, "Searching…"],
     [done(1), "1 result for “matrix”"],
     [done(4), "4 results for “matrix”"],
-    [done(0), "Nothing here called “matrix”. Check the spelling, or tap a film above."],
+    [
+      done(0),
+      "Nothing here called “matrix”. Check the spelling. If it’s right, we don’t have that one yet: with a free account you can add it.",
+    ],
     [{ step: "failed", message: "No." }, "No."],
   ] as [FilmSearchState, string][])("says %j as %j", (state, line) => {
     expect(searchStatus(state)).toBe(line);

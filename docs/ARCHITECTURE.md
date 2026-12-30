@@ -90,7 +90,7 @@ account is as it was before.
    (an exact scan: the HNSW index filters after it searches).
 5. **Ranking** (`recommendation/pipeline.py`, `rank_titles` =
    `candidate_channels` → `blend_scores` → `select_slate`) —
-   `0.2·cosine + 0.6·overlap − 0.5·penalty + gem + 0.05·quality − 0.3·low rating + cold prior`, then MMR
+   `0.2·cosine + 0.6·overlap − 0.5·penalty + gem + 0.2·quality − 0.3·low rating + cold prior`, then MMR
    (λ=0.8), a per-genre cap of 40% of the slate, a per-director cap of 10%
    (2 in 20) and a per-collection (franchise) cap of 5% (1 in 20, 2 in 40),
    exploration slots interleaved, and score-ordered backfill under the same
@@ -134,7 +134,8 @@ account is as it was before.
    **Loved films**: when no pick stands for one of the person's most loved
    films, a card that does replaces the weakest pick (`_cover_loved_films`, up
    to a quarter of the slate, under the same caps). Exploration picks must score
-   at least half the median of the main picks and be well rated after allowing
+   at least half the median of the main picks, not counting how well rated they
+   are (`fit_scores`), and be well rated after allowing
    for few votes (`trusted_rating`); only a genre the slate lacks is labelled
    `discovery`.
 6. **Explanations** (`recommendation/explanations.py`) — templates fed only by
@@ -196,7 +197,8 @@ A visitor without an account looks for a film we didn't offer, in the field unde
 the films on the front page (`features/guest/searchAsYouType.ts`: one request per
 300 ms pause, the one before it cancelled). On the server
 (`application/guest_search.py`) it runs the same query as `/titles/search` over
-our own catalog, never TMDb, and writes nothing. The answer is cached for five
+our own catalog, never TMDb, and writes nothing. When it finds nothing, the page says
+that an account can add the film. The answer is cached for five
 minutes under a hash of the text (case and extra spaces ignored), and only the
 ids are kept, so many different searches cannot fill the small in-process store
 with film descriptions. Two run at once at most, on a gate of their own so that

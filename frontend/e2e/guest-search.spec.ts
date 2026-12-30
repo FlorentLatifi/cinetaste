@@ -116,6 +116,11 @@ test("nothing found says what was searched, and one letter searches nothing", as
   await expect(page.getByText("Nothing here called “zzzz”.", { exact: false })).toBeVisible();
   await expect(results(page)).toHaveCount(0);
   expect(asked).toEqual(["zzzz"]);
+  await expectNoViolations(page);
+
+  // A film we lack can be added by someone with an account.
+  await page.locator("section.find").getByRole("link", { name: "Create a free account" }).click();
+  await expect(page).toHaveURL(/\/register$/);
 });
 
 test("a failed search offers to try again", async ({ page }) => {

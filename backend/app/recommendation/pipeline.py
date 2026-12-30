@@ -10,7 +10,7 @@ from __future__ import annotations
 import math
 from collections import Counter
 from collections.abc import Callable, Collection, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 from uuid import UUID
 
@@ -38,6 +38,7 @@ __all__ = [
     "RankingWeights",
     "annotate_discovery_reasons",
     "blend_scores",
+    "fit_scores",
     "candidate_channels",
     "catalog_percentiles",
     "collection_cap_for",
@@ -103,11 +104,12 @@ class RankingWeights:
     # Quality prior: percentile, within the candidate pool, of a vote-count-
     # shrunk rating (quality_percentiles) — "rated well", not "widely known".
     # Until hidden gems moved to catalog percentiles, the gem bonus fired on
-    # almost every well-rated film and was this prior in disguise. 0.05 is the
-    # halfway point measured in docs/EVALUATION.md: it recovers part of the
-    # accuracy the caps cost and stops weak sequels (★6.3) leading a slate,
-    # while keeping most of the novelty. Watch engagement_report after deploy.
-    quality: float = 0.05
+    # almost every well-rated film and was this prior in disguise. 0.05 until the
+    # catalog took in the most-voted films whatever their rating: those then filled
+    # a third of a slate and long-time users found fewer films they loved. 0.2 makes
+    # up for it (docs/EVALUATION.md, "A deeper catalog"); the price is novelty, as
+    # picks lean towards better-known films.
+    quality: float = 0.2
 
 
 DEFAULT_WEIGHTS = RankingWeights()
@@ -1019,7 +1021,7 @@ def blend_scores(
 ) -> np.ndarray:
     """Score = weighted dense similarity + sparse overlap − sparse penalty
     + hidden-gem bonus + popularity prior (cold start, or warm when enabled)
-    − low-rating penalty + quality prior (both off by default)."""
+    − low-rating penalty + quality prior."""
     n = len(channels.pool)
     popularity = channels.popularity
     prior = COLD_PRIOR_MAX * channels.fame if channels.cold else np.zeros(n)
@@ -1043,6 +1045,13 @@ def blend_scores(
         - weights.low_rating * channels.low_rated
         + weights.quality * quality
     )
+
+
+def fit_scores(
+    channels: CandidateChannels, weights: RankingWeights = DEFAULT_WEIGHTS
+) -> np.ndarray:
+    """The score without the quality prior: being well rated is not fitting the person."""
+    return blend_scores(channels, replace(weights, quality=0.0))
 
 
 def rank_titles(
@@ -1103,6 +1112,7 @@ def rank_titles(
     return select_slate(
         channels,
         blend_scores(channels, weights),
+        fit=fit_scores(channels, weights),
         user_features=user_features,
         slate_size=slate_size,
         mmr_lambda=mmr_lambda,
@@ -1124,6 +1134,7 @@ def select_slate(
     channels: CandidateChannels,
     scores: np.ndarray,
     *,
+    fit: np.ndarray,
     user_features: dict[str, Any],
     slate_size: int,
     mmr_lambda: float,
@@ -1141,6 +1152,8 @@ def select_slate(
 ) -> list[RankedItem]:
     """Steps 2–5 of ``rank_titles`` over already-scored candidates.
 
+    ``fit`` (``fit_scores``) decides only whether an exploration pick suits the
+    person at all; the order comes from ``scores``.
     ``max_per_language`` overrides the base language cap (each language still
     gets its taste-mix share if larger); ``max_tv`` replaces the TV cap
     outright (0 = films only unless nothing else can fill the slate).
@@ -1222,14 +1235,14 @@ def select_slate(
     stretches: set[int] = set()
     if slots:
         window = order[slate_size : slate_size * 5]
-        typical = float(np.median(scores[core])) if core else 0.0
+        typical = float(np.median(fit[core])) if core else 0.0
         # A profile of mostly dislikes scores everything below zero: no floor then.
         floor = EXPLORATION_MIN_FIT * typical if typical > 0 else -np.inf
         eligible = [
             i
             for i in window
             if i not in chosen
-            and scores[i] >= floor
+            and fit[i] >= floor
             and trusted_rating(float(pool[i].vote_average), getattr(pool[i], "vote_count", None))
             >= EXPLORATION_MIN_VOTE
         ]

@@ -92,17 +92,20 @@ details, 581 users, production-sized 4,500-title catalog, slate of 20):
 |---|---|---|---|---|
 | random | 0.003 | 0.053 | 0.508 | 0.918 |
 | most popular on TMDb | 0.035 | 0.275 | 0.003 | 0.013 |
-| most rated by MovieLens users | **0.093** | **0.444** | 0.064 | 0.034 |
-| **production** (quality prior 0.05, low-rating penalty 0.3, language/TV caps) | 0.063 | 0.418 | **0.326** | **0.274** |
+| most rated by MovieLens users | **0.093** | 0.444 | 0.064 | 0.034 |
+| **production** (quality prior 0.2, since Dec 30) | 0.079 | **0.482** | **0.197** | **0.242** |
+| production with the quality prior at 0.05 (Nov 22 to Dec 29) | 0.066 | 0.436 | 0.305 | 0.296 |
 | production before the quality prior (Nov 21) | 0.052 | 0.377 | 0.390 | 0.328 |
 | production + popularity prior (opt-in, off) | 0.077 | 0.482 | 0.100 | 0.211 |
 
-The popularity-prior row was measured with the previous `sparse_negative` (0.12).
+The popularity-prior row was measured with the previous `sparse_negative` (0.12). The
+first two production rows are from December, on newer TMDb data; the others are from
+November, so compare across the two groups with care.
 
 The honest headline: **with directors, cast, keywords and synopses, the
-recommender beats the popularity it can see by half again, but "what this
+recommender finds about twice what the popularity it can see does, but "what this
 population rated most" still finds more held-out favourites** — by
-recommending the charts (a sixth of the novelty, a tenth of the coverage).
+recommending the charts (a third of the novelty, a seventh of the coverage).
 Offline recall rewards re-finding what people would have found anyway, so
 every lever that favours famous films raises it; the ones that ship are the
 ones that keep discovery.
@@ -118,7 +121,9 @@ What the evaluation changed or found:
   slates cap directors (2 in 20) and franchises (1 in 20): both launch checks
   pass, at a measured 25% of offline recall — half of it the old gem rule
   having doubled as a quality prior. An explicit quality prior (0.05, Nov 22)
-  buys a third of it back (+21% recall) for a sixth of the novelty.
+  bought a third of it back (+21% recall) for a sixth of the novelty. It is 0.2
+  since Dec 30, when the catalog took in the most-voted films: better-known picks
+  are the price.
   Details in [docs/EVALUATION.md](docs/EVALUATION.md).
 - On a synthetic benchmark where taste is learnable from metadata, the same
   ranker finds 3–4× more held-out favourites than random or popular.

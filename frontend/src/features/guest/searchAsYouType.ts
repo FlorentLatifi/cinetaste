@@ -116,7 +116,7 @@ export function searchStatus(state: FilmSearchState): string {
     case "done": {
       const count = state.films.length;
       if (count === 0) {
-        return `Nothing here called “${state.asked}”. Check the spelling, or tap a film above.`;
+        return `Nothing here called “${state.asked}”. Check the spelling. If it’s right, we don’t have that one yet: with a free account you can add it.`;
       }
       return `${count} ${count === 1 ? "result" : "results"} for “${state.asked}”`;
     }

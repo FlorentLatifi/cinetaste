@@ -342,7 +342,7 @@ the original fill:
 python -m app.scripts.ingest_catalog --refresh-existing
 ```
 
-This costs about as many TMDb requests as a first fill (~4,600–5,300). It
+This costs about as many TMDb requests as a first fill (~5,900). It
 re-fetches what this run's discover lists return, so a title that has since left
 every list keeps no collection until it reappears. Re-embedding never removes the
 field.
@@ -386,6 +386,8 @@ the most valuable titles:
 | Pass | Default | Query |
 |------|---------|-------|
 | Mainstream (`pages`) | 10 pages × popularity, vote count × movie, TV | 100+ votes |
+| Most-voted movies (`most_voted_pages`) | 100 pages = 2,000 | `vote_count.desc`, whatever the rating |
+| Movies from the region (CLI only: `--region-pages`) | 6 language codes × up to 10 pages | original language `sq mk sr bs sh tr`, most-voted first, 10+ votes (`sh` is TMDb's old code for Serbo-Croatian) |
 | Top-rated movies (`rated_pages`) | 30 pages = 600 | `vote_average.desc`, 250+ votes |
 | Top-rated per language (`languages`, `language_pages`) | 12 languages × 6 pages | original language `ko ja fr es it de hi pt zh da sv fa`, 150+ votes |
 | Top-rated per decade (`decades`, `decade_pages`) | 1940s–2020s × 10 pages | release date within the decade, 200+ votes |
@@ -394,14 +396,13 @@ the most valuable titles:
 Pages hold 20 titles. Every depth input takes `0` to switch that pass off;
 `languages` and `decades` take `none`. Leave an input empty to use the default.
 
-**Default run size (estimate, not measured against live TMDb: re-check with `plan`):**
-the ceiling is 4,240 movie and 1,040 TV slots; overlap between passes should leave
-roughly 3,000–3,800 movies and 700–900 TV shows, about 4,000–4,700 titles in all.
-TV stays under a quarter of the catalog.
+**Default run size (counted against live TMDb on 2026-12-30, re-check with `plan`):**
+4,661 movies and 706 TV shows after overlap, 5,367 titles in all. Without the
+most-voted and region passes it was 3,401.
 
-**TMDb requests, first run:** 264 discover pages + 2 genre lists + about one detail
+**TMDb requests, first run:** up to 424 discover pages + 2 genre lists + about one detail
 request per unique title (plus the 62-title onboarding deck fetched first), so
-roughly 4,600–5,300. A re-run costs roughly 950: the same 264 discover pages, the
+roughly 5,900. A re-run costs roughly 1,100: the same discover pages, the
 deck, and the mainstream titles, which are refreshed. Titles found only by a
 discovery pass are **not** fetched again once stored, so an interrupted run resumes
 where it stopped. Set `refresh_existing` to re-fetch everything (also how existing
@@ -435,13 +436,13 @@ python tools/profile_catalog_ingest.py --payloads ~/cinetaste-ingest-payloads.js
 
 | Want | Inputs |
 |------|--------|
-| Default fill (≈3.5–4.5k titles) | `mode: popular`, rest empty |
-| Smaller catalog | `rated_pages: 10`, `language_pages: 2`, `decade_pages: 3`, `tv_pages: 2` |
-| Only Korean and Japanese depth | `languages: ko,ja`, `language_pages: 15`, `decades: none`, `rated_pages: 0` |
-| Original ~800-title catalog | `rated_pages: 0`, `language_pages: 0`, `decade_pages: 0`, `tv_pages: 0` |
+| Default fill (≈5.4k titles) | `mode: popular`, rest empty |
+| Smaller catalog | `most_voted_pages: 25`, `rated_pages: 10`, `language_pages: 2`, `decade_pages: 3`, `tv_pages: 2` |
+| Only Korean and Japanese depth | `languages: ko,ja`, `language_pages: 15`, `decades: none`, `rated_pages: 0`, `most_voted_pages: 0` |
+| Original ~800-title catalog, plus the region's films | `most_voted_pages: 0`, `rated_pages: 0`, `language_pages: 0`, `decade_pages: 0`, `tv_pages: 0` |
 
 The same options exist on the CLI (`python -m app.scripts.ingest_catalog --help`):
-`--rated-pages`, `--rated-min-votes`, `--languages`, `--language-pages`,
+`--most-voted-pages`, `--region-pages`, `--rated-pages`, `--rated-min-votes`, `--languages`, `--language-pages`,
 `--language-min-votes`, `--decades`, `--decade-pages`, `--decade-min-votes`,
 `--tv-rated-pages`, `--tv-language-pages`, `--no-discovery`, `--refresh-existing`,
 `--max-rps`, `--dry-run`.
