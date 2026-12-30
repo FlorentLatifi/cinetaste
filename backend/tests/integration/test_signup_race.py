@@ -22,6 +22,7 @@ from app.api.deps import get_settings_dep
 from app.application import auth_service
 from app.core.config import get_settings
 from app.infrastructure.db.models.user import PendingRegistration, User
+from app.infrastructure.db.session import engine
 from app.main import app
 from tests import test_sentry_enabled
 from tests.test_sentry_enabled import MemoryTransport
@@ -148,3 +149,75 @@ async def test_simultaneous_verify_first_sign_ups_all_get_the_same_answer(
         for r in results
     ]
     assert sorted(c.status_code for c in confirmations) == [201] + [400] * (SIMULTANEOUS - 1)
+
+
+async def _confirm(client: AsyncClient, api: str, token: str) -> Response:
+    return await client.post(
+        f"{api}/auth/confirm-registration", json={"token": token, "password": PASSWORD}
+    )
+
+
+async def test_simultaneous_correct_confirmations_make_one_account(
+    client: AsyncClient,
+    db_session: AsyncSession,
+    api_prefix: str,
+    verification_required: None,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    token = (await _register(client, api_prefix)).json()["dev_confirmation_token"]
+    real_verify = auth_service.verify_password_async
+    everyone_checking = asyncio.Event()
+    connections_held: list[int] = []
+
+    async def verify_together(password: str, password_hash: str) -> bool:
+        connections_held.append(engine.pool.checkedout())
+        if len(connections_held) == SIMULTANEOUS:
+            everyone_checking.set()
+        # Never reached by all of them if one holds the row while it checks.
+        async with asyncio.timeout(10):
+            await everyone_checking.wait()
+        return await real_verify(password, password_hash)
+
+    monkeypatch.setattr(auth_service, "verify_password_async", verify_together)
+
+    results = await asyncio.gather(
+        *(_confirm(client, api_prefix, token) for _ in range(SIMULTANEOUS))
+    )
+
+    assert sorted(r.status_code for r in results) == [201] + [400] * (SIMULTANEOUS - 1)
+    assert {r.json()["code"] for r in results if r.status_code == 400} == {
+        "invalid_confirmation_token"
+    }
+    assert await _count(db_session, User) == 1
+    assert await _count(db_session, PendingRegistration) == 0
+    # By the last check, every request had given its connection back.
+    assert connections_held[-1] == 0
+
+
+async def test_a_link_replaced_during_the_password_check_creates_nothing(
+    client: AsyncClient,
+    db_session: AsyncSession,
+    api_prefix: str,
+    verification_required: None,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    old = (await _register(client, api_prefix)).json()["dev_confirmation_token"]
+    real_verify = auth_service.verify_password_async
+    newer: list[str] = []
+
+    async def sign_up_again_meanwhile(password: str, password_hash: str) -> bool:
+        if not newer:
+            # Would wait forever if the row were locked during the check.
+            async with asyncio.timeout(10):
+                again = await _register(client, api_prefix)
+            newer.append(again.json()["dev_confirmation_token"])
+        return await real_verify(password, password_hash)
+
+    monkeypatch.setattr(auth_service, "verify_password_async", sign_up_again_meanwhile)
+
+    late = await _confirm(client, api_prefix, old)
+
+    assert late.status_code == 400
+    assert late.json()["code"] == "invalid_confirmation_token"
+    assert await _count(db_session, User) == 0
+    assert (await _confirm(client, api_prefix, newer[0])).status_code == 201

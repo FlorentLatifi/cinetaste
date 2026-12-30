@@ -5,7 +5,7 @@ import secrets
 from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -185,38 +185,49 @@ class AuthService:
 
     async def confirm_registration(self, *, token: str, password: str) -> tuple[User, str, str]:
         """Create the account from a pending sign-up: link opened + password known."""
-        stored = await self._session.scalar(
-            select(PendingRegistration)
-            .where(PendingRegistration.token_hash == hash_token(token.strip()))
-            .with_for_update()
+        still_open = (
+            PendingRegistration.token_hash == hash_token(token.strip()),
+            PendingRegistration.expires_at >= func.now(),
         )
         invalid = AppError(
             "This link is invalid or has expired. Sign up again to get a new one.",
             status_code=400,
             code="invalid_confirmation_token",
         )
-        if stored is None:
+        attempt = (
+            await self._session.execute(
+                select(PendingRegistration.email, PendingRegistration.password_hash).where(
+                    *still_open
+                )
+            )
+        ).one_or_none()
+        if attempt is None:
             raise invalid
-        now = datetime.now(UTC)
-        expires = stored.expires_at
-        if expires.tzinfo is None:
-            expires = expires.replace(tzinfo=UTC)
-        if expires < now:
-            raise invalid
+        # The password check is slow and needs no database. End the transaction now:
+        # guesses sent all at once would otherwise hold every pooled connection.
+        await self._session.commit()
 
         # The token alone is not enough: someone signing up as another person
         # gets the link sent to that person, who must not be able to finish an
         # account whose password the impostor chose.
         if not await check_password(
-            stored.email,
+            attempt.email,
             scope="confirm",
             settings=self._settings,
-            check=lambda: verify_password_async(password, stored.password_hash),
+            check=lambda: verify_password_async(password, attempt.password_hash),
         ):
             raise UnauthorizedError(
                 "That isn't the password you chose when signing up.",
                 code="invalid_credentials",
             )
+
+        # Row lock, and the same conditions again: during the check the link may have
+        # been used, replaced by a newer sign-up, or expired. Only one request gets it.
+        stored = await self._session.scalar(
+            select(PendingRegistration).where(*still_open).with_for_update()
+        )
+        if stored is None:
+            raise invalid
 
         if await self._session.scalar(select(User.id).where(User.email == stored.email)):
             await self._session.delete(stored)
@@ -226,7 +237,7 @@ class AuthService:
             email=stored.email,
             password_hash=stored.password_hash,
             display_name=stored.display_name,
-            email_verified_at=now,
+            email_verified_at=datetime.now(UTC),
         )
         self._session.add(user)
         await self._session.delete(stored)
