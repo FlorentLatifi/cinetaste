@@ -250,7 +250,7 @@ there the page opens with the site's own card.
 front page and those films as XML. The CDN keeps both answers for a day, then up
 to a week more while a new copy is made. When the API can't answer, the sitemap
 is a 503 that asks to come back, never a shorter list. One file holds 50,000
-addresses; the catalog has about 3,750.
+addresses; the catalog has about 5,650.
 
 `robots.txt` names the sitemap and lets a search engine read
 `/api/v1/guest/titles/`. A film's page is drawn in the browser from that answer,
