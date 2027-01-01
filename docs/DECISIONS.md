@@ -4,6 +4,25 @@ Lightweight ADR-style log. Newest first.
 
 ---
 
+## 2027-01-01 — Search reads initials
+
+**Decision:** a search of one short word (two to six letters or digits) also finds the
+titles with those initials: "GoT", "LOTR", "HP", "TDK". A subtitle counts as a name of
+its own ("ROTK"), a leading article may be left out, and so may a sequel's number or
+what follows "and the". They rank just below an exact name, by popularity.
+**Why:** on the live site "lotr", "tdk", "bttf" and "himym" found nothing, and "got"
+gave *Gotham* and *Forgotten*, although the catalog holds all of them.
+**Measured** on 3,485 titles: "dune", "alien", "matrix", "star", "war" and "big" answer
+exactly as before. A short word takes about 22 ms longer, because every name is read.
+**The price:** a two-letter word that is also a film brings a few strangers after it
+("it" gives *It*, then *Impossible Things*).
+**Rejected:** a list of nicknames (someone has to keep it, and it only knows what we
+thought of); a stored column of initials (a migration for 22 ms).
+**Not covered:** initials with more words ("lotr two towers") and nicknames that are not
+initials ("B99").
+
+---
+
 ## 2026-12-30 — The catalog holds what people have seen; a film's rating counts for more
 
 **Decision:** each catalog run also takes the 2,000 films with the most votes on

@@ -581,6 +581,50 @@ async def test_search_leaves_out_titles_that_only_look_alike(
     assert await search("spiderman") == ["Spider-Man", "The Amazing Spider-Man"]
 
 
+async def test_search_finds_titles_by_their_initials(
+    client: AsyncClient, db_session: AsyncSession, api_prefix: str
+) -> None:
+    # Most popular first, which is the order among titles with the same initials.
+    names = [
+        "Forgotten",
+        "Gotham",
+        "Game of Thrones",
+        "The Lord of the Rings: The Two Towers",
+        "The Lord of the Rings: The Return of the King",
+        "Impossible Things",
+        "It",
+        "Alien",
+        "Aliens",
+    ]
+    db_session.add_all(
+        Title(
+            media_type="movie",
+            name=name,
+            original_name=name,
+            popularity=float(50 - i),
+            external_tmdb_id=820_000 + i,
+        )
+        for i, name in enumerate(names)
+    )
+    await db_session.commit()
+    headers = _auth(await _register(client, api_prefix))
+
+    async def search(q: str) -> list[str]:
+        response = await client.get(f"{api_prefix}/titles/search", params={"q": q}, headers=headers)
+        assert response.status_code == 200
+        return [t["name"] for t in response.json()]
+
+    assert await search("LOTR") == names[3:5]
+    assert await search("rotk") == ["The Lord of the Rings: The Return of the King"]
+    # Ahead of names that only contain the letters, which are still there.
+    got = await search("GoT")
+    assert got[0] == "Game of Thrones"
+    assert {"Gotham", "Forgotten"} <= set(got)
+    # A word that is a name stays first, and one that is no initials is unchanged.
+    assert (await search("it"))[:2] == ["It", "Impossible Things"]
+    assert await search("alien") == ["Alien", "Aliens"]
+
+
 async def test_rating_from_search_completes_onboarding(
     client: AsyncClient, api_prefix: str, db_session: AsyncSession
 ) -> None:
