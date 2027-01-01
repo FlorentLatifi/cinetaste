@@ -9,7 +9,7 @@ from typing import Any
 from uuid import UUID, uuid4
 
 from anyio import to_thread
-from sqlalchemy import ColumnElement, and_, func, literal, or_, select
+from sqlalchemy import ColumnElement, and_, case, false, func, literal, or_, select, union
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -19,6 +19,7 @@ from app.application.history_cursor import (
     encode_history_cursor,
 )
 from app.application.popular_pool import PopularPool, candidate_query
+from app.application.search_initials import initials_pattern
 from app.application.story_cache import get_stories
 from app.application.taste_service import load_profile_titles
 from app.application.theme_cache import get_theme_counts
@@ -71,6 +72,9 @@ _WATCHLIST_LIMIT = 200
 # best match. Measured on 9,619 titles: an exact title brought 6.2 others with
 # it, now 0.6, and typos still find their film (docs/DECISIONS.md, 2026-12-24).
 _SEARCH_FUZZY_SHARE = 0.5
+# Where a match on initials ranks: an exact name has similarity 1, and the letters
+# initials share with a name say nothing. Among them popularity decides.
+_INITIALS_RANK = 0.99
 
 
 def _escape_like(value: str) -> str:
@@ -580,11 +584,14 @@ class RecommendationService:
     # ------------------------------------------------------------------ Catalog
 
     async def search(self, query: str, *, limit: int = 20) -> list[Title]:
-        """Title search: substring match plus pg_trgm fuzzy match (typos),
-        ordered by trigram similarity, then popularity.
+        """Title search: substring match, pg_trgm fuzzy match (typos) and initials
+        ("LOTR"), ordered by trigram similarity, then popularity.
 
         A fuzzy match has to come close to the best match of the same search
         (``_SEARCH_FUZZY_SHARE``), so an exact title doesn't bring in others.
+
+        Initials rank just below an exact name: "It" is *It* first, and "GoT" is not
+        "Forgotten".
         """
         raw = query.strip()
         if len(raw) < 2:
@@ -595,6 +602,23 @@ class RecommendationService:
             Title.name.ilike(pattern, escape="\\"),
             Title.original_name.ilike(pattern, escape="\\"),
         )
+        found: ColumnElement[bool] = or_(contains, Title.name.op("%")(raw))
+        by_initials: ColumnElement[bool] = false()
+        initials = initials_pattern(raw)
+        if initials:
+            by_initials = or_(
+                Title.name.op("~*")(initials),
+                # Most names are the original name: no need to read those twice.
+                and_(original_name != Title.name, original_name.op("~*")(initials)),
+            )
+            # Initials need every name read. A plain OR would give up the trigram
+            # index for the other two as well, and take about twice as long.
+            found = Title.id.in_(
+                union(
+                    select(Title.id).where(found).correlate(None),
+                    select(Title.id).where(by_initials).correlate(None),
+                )
+            )
         bare_query = _without_article(literal(raw))
         closeness = func.greatest(
             func.similarity(_without_article(Title.name), bare_query),
@@ -604,14 +628,22 @@ class RecommendationService:
             select(
                 Title.id,
                 contains.label("contains"),
+                by_initials.label("by_initials"),
                 closeness.label("closeness"),
                 func.max(closeness).over().label("best"),
                 func.greatest(
                     func.similarity(Title.name, raw), func.similarity(original_name, raw)
                 ).label("similarity"),
             )
-            .where(or_(contains, Title.name.op("%")(raw)))
+            .where(found)
             .subquery()
+        )
+        rank = case(
+            (
+                and_(matches.c.by_initials, matches.c.similarity < _INITIALS_RANK),
+                _INITIALS_RANK,
+            ),
+            else_=matches.c.similarity,
         )
         return list(
             (
@@ -621,11 +653,12 @@ class RecommendationService:
                     .where(
                         or_(
                             matches.c.contains,
+                            matches.c.by_initials,
                             matches.c.closeness >= _SEARCH_FUZZY_SHARE * matches.c.best,
                         )
                     )
                     .options(selectinload(Title.genres))
-                    .order_by(matches.c.similarity.desc(), Title.popularity.desc())
+                    .order_by(rank.desc(), Title.popularity.desc())
                     .limit(limit)
                 )
             ).all()

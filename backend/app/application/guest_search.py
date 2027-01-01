@@ -22,7 +22,7 @@ logger = logging.getLogger(__name__)
 # ingest shows up within minutes.
 _TTL_SECONDS = 300
 # Bumped when search ranks or filters differently: Redis outlives deploys.
-_VERSION = "v1"
+_VERSION = "v2"
 
 
 def guest_search_cache_key(query: str, limit: int, secret: str) -> str:

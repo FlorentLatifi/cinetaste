@@ -197,7 +197,8 @@ A visitor without an account looks for a film we didn't offer, in the field unde
 the films on the front page (`features/guest/searchAsYouType.ts`: one request per
 300 ms pause, the one before it cancelled). On the server
 (`application/guest_search.py`) it runs the same query as `/titles/search` over
-our own catalog, never TMDb, and writes nothing. When it finds nothing, the page says
+our own catalog, never TMDb, and writes nothing. One short word is also read as
+initials, so "LOTR" finds its films (`application/search_initials.py`). When it finds nothing, the page says
 that an account can add the film. The answer is cached for five
 minutes under a hash of the text (case and extra spaces ignored), and only the
 ids are kept, so many different searches cannot fill the small in-process store
